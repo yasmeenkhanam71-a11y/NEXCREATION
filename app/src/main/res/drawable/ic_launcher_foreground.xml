@@ -1,0 +1,91 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Outer Glow Ring / Bubble Outline -->
+    <path
+        android:strokeWidth="3.2"
+        android:strokeColor="#38BDF8"
+        android:fillColor="#00000000"
+        android:pathData="M 52,24 C 67.46,24 80,36.54 80,52 C 80,67.46 67.46,80 52,80 C 47.2,80 42.7,78.8 38.8,76.6 L 30,82 L 32.5,73.5 C 27.5,68.5 24,60.8 24,52 C 24,36.54 36.54,24 52,24 Z" />
+
+    <!-- Top-Right Cyber Pixel Blocks from Nexora Logo -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M 72,25 h 4 v 4 h -4 z" />
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M 78,21 h 4 v 4 h -4 z" />
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="M 72,31 h 4 v 4 h -4 z" />
+    <path
+        android:fillColor="#A855F7"
+        android:pathData="M 78,27 h 4 v 4 h -4 z" />
+    <path
+        android:fillColor="#C084FC"
+        android:pathData="M 83,32 h 3.5 v 3.5 h -3.5 z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M 83,23 h 3.5 v 3.5 h -3.5 z" />
+
+    <!-- Central 3D Stylized Nexora N Shape with Cyber Gradient -->
+    <!-- Left Ribbon Column & Fold -->
+    <path
+        android:pathData="M 37,42 C 37,36 41,32 46,31 L 49,32 C 44,34 43,37 43,42 L 43,68 C 43,71 40,71 37,71 L 37,42 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="37"
+                android:startY="31"
+                android:endX="49"
+                android:endY="71"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#38BDF8" />
+                <item android:offset="0.6" android:color="#6366F1" />
+                <item android:offset="1.0" android:color="#A855F7" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Main Diagonal Ribbon Fold of N -->
+    <path
+        android:pathData="M 44,33 C 49,31 54,34 57,38 L 68,58 L 68,68 C 68,73 63,73 59,69 L 41,41 C 40,39 41,35 44,33 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="41"
+                android:startY="31"
+                android:endX="68"
+                android:endY="73"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#00E5FF" />
+                <item android:offset="0.4" android:color="#3B82F6" />
+                <item android:offset="0.8" android:color="#8B5CF6" />
+                <item android:offset="1.0" android:color="#EC4899" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right Column of N -->
+    <path
+        android:pathData="M 61,42 L 61,37 C 61,33 64,31 68,31 L 68,66 C 68,71 64,71 61,68 L 61,42 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="61"
+                android:startY="31"
+                android:endX="68"
+                android:endY="71"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#38BDF8" />
+                <item android:offset="1.0" android:color="#60A5FA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Gold Cyber Dot / Accent Core -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M 52,18 L 53.5,21.5 L 57,23 L 53.5,24.5 L 52,28 L 50.5,24.5 L 47,23 L 50.5,21.5 Z" />
+</vector>

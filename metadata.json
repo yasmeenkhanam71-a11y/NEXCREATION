@@ -1,0 +1,6 @@
+{
+  "name": "CreatorBot",
+  "description": "Modern, mobile-friendly AI chatbot with a professional ChatGPT-style interface and Gemini Nano Banana 2.1 image generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">CreatorBot</string>
+    <string name="flashcards_title">Study Flashcards</string>
+    <string name="flashcards_generate_cta">Generate Flashcards</string>
+    <string name="flashcards_study_deck_tab">Study Deck</string>
+    <string name="flashcards_saved_decks_tab">Saved Decks</string>
+    <string name="flashcards_export_csv">Export CSV (Anki)</string>
+    <string name="flashcards_share_deck">Share Deck</string>
+    <string name="flashcards_got_it">Got It</string>
+    <string name="flashcards_study_again">Study Again</string>
+    <string name="flashcards_studio_title">Flashcard Decks</string>
+</resources>
