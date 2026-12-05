@@ -25,6 +25,8 @@ import com.example.data.repository.QuizRepository
 import com.example.service.VoiceManager
 import com.example.service.DeviceControlManager
 import com.example.service.AutomationWorkStudioEngine
+import com.example.service.NexarvisCommandEngine
+import com.example.service.NexarvisPluginRegistry
 import com.example.ui.navigation.Screen
 import com.example.ui.screens.admin.AdminScreen
 import com.example.ui.screens.agent.AgentModeScreen
@@ -43,6 +45,7 @@ import com.example.ui.screens.engineering.EngineeringStudiesScreen
 import com.example.ui.screens.files.FileAnalysisScreen
 import com.example.ui.screens.image.ImageStudioScreen
 import com.example.ui.screens.music.MusicStudioScreen
+import com.example.ui.screens.nexarvis.NexarvisCommandCentreScreen
 import com.example.ui.screens.office.OfficeToolsScreen
 import com.example.ui.screens.plugins.PluginHubScreen
 import com.example.ui.screens.profile.ProfileScreen
@@ -67,6 +70,7 @@ import com.example.ui.viewmodel.AdminViewModel
 import com.example.ui.viewmodel.AuthViewModel
 import com.example.ui.viewmodel.ChatViewModel
 import com.example.ui.viewmodel.DashboardViewModel
+import com.example.ui.viewmodel.NexarvisViewModel
 import com.example.ui.viewmodel.NexoraPlatformViewModel
 
 class MainActivity : ComponentActivity() {
@@ -102,6 +106,33 @@ class MainActivity : ComponentActivity() {
         val platformViewModel = NexoraPlatformViewModel(database.nexoraPlatformDao())
         val deviceControlManager = DeviceControlManager(applicationContext)
         val automationEngine = AutomationWorkStudioEngine(applicationContext, deviceControlManager, aiRepository)
+        val nexarvisPluginRegistry = NexarvisPluginRegistry(applicationContext, deviceControlManager)
+        val nexarvisCommandEngine = NexarvisCommandEngine(
+            context = applicationContext,
+            deviceControlManager = deviceControlManager,
+            automationEngine = automationEngine,
+            pluginRegistry = nexarvisPluginRegistry
+        )
+        val nexarvisRepository = com.example.data.repository.NexarvisRepository(database.nexarvisDao())
+        val nexarvisToolRegistry = com.example.nexarvis.core.NexarvisToolRegistry()
+        com.example.nexarvis.android.NexarvisCapabilityBridge.registerAllTools(
+            registry = nexarvisToolRegistry,
+            commandEngine = nexarvisCommandEngine,
+            platformDao = database.nexoraPlatformDao(),
+            nexarvisRepository = nexarvisRepository
+        )
+        val nexarvisOrchestrator = com.example.nexarvis.core.NexarvisIntelligenceOrchestrator(nexarvisToolRegistry)
+        val nexarvisViewModel = NexarvisViewModel(
+            appContext = applicationContext,
+            commandEngine = nexarvisCommandEngine,
+            deviceControlManager = deviceControlManager,
+            automationEngine = automationEngine,
+            pluginRegistry = nexarvisPluginRegistry,
+            voiceManager = voiceManager,
+            toolRegistry = nexarvisToolRegistry,
+            orchestrator = nexarvisOrchestrator,
+            repository = nexarvisRepository
+        )
 
         // Initialize Daily Study Notification Channel & Reschedule if active
         com.example.notification.NotificationHelper.createNotificationChannel(applicationContext)
@@ -121,6 +152,7 @@ class MainActivity : ComponentActivity() {
                         dashboardViewModel = dashboardViewModel,
                         adminViewModel = adminViewModel,
                         platformViewModel = platformViewModel,
+                        nexarvisViewModel = nexarvisViewModel,
                         aiRepository = aiRepository,
                         deviceControlManager = deviceControlManager,
                         automationEngine = automationEngine,
@@ -139,6 +171,7 @@ fun NexoraAiApp(
     dashboardViewModel: DashboardViewModel,
     adminViewModel: AdminViewModel,
     platformViewModel: NexoraPlatformViewModel,
+    nexarvisViewModel: NexarvisViewModel,
     aiRepository: AiRepository,
     deviceControlManager: DeviceControlManager,
     automationEngine: AutomationWorkStudioEngine,
@@ -161,9 +194,10 @@ fun NexoraAiApp(
     }
 
     LaunchedEffect(initialNavTarget, currentUser) {
-        if (currentUser != null && initialNavTarget == "study_mode") {
-            navController.navigate(Screen.StudyMode.route) {
-                launchSingleTop = true
+        if (currentUser != null) {
+            when (initialNavTarget) {
+                "study_mode" -> navController.navigate(Screen.StudyMode.route) { launchSingleTop = true }
+                "nexarvis" -> navController.navigate(Screen.Nexarvis.route) { launchSingleTop = true }
             }
         }
     }
@@ -200,6 +234,7 @@ fun NexoraAiApp(
             "nexora_solutions" -> navController.navigate(Screen.NexoraSolutions.route) { launchSingleTop = true }
             "nexora_labs" -> navController.navigate(Screen.NexoraLabs.route) { launchSingleTop = true }
             "nexora_academy" -> navController.navigate(Screen.NexoraAcademy.route) { launchSingleTop = true }
+            "nexarvis" -> navController.navigate(Screen.Nexarvis.route) { launchSingleTop = true }
             else -> navController.navigate(route) { launchSingleTop = true }
         }
     }
@@ -553,6 +588,15 @@ fun NexoraAiApp(
                     navController.navigate(Screen.Chat.route) { launchSingleTop = true }
                     chatViewModel.openFlashcardsDialog()
                 }
+            )
+        }
+
+        composable(Screen.Nexarvis.route) {
+            NexarvisCommandCentreScreen(
+                viewModel = nexarvisViewModel,
+                operatorName = currentUser?.name,
+                onNavigate = navigateToRoute,
+                onBack = { navController.popBackStack() }
             )
         }
     }

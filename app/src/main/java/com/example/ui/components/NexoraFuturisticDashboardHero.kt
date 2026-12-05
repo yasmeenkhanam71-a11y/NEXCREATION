@@ -2,14 +2,11 @@ package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,26 +22,26 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.ChatBubble
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Style
-import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.FolderSpecial
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.MovieCreation
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.Web
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,16 +53,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -78,29 +74,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.InterFontFamily
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.Nexarvis3DBevelBorderGradient
+import com.example.ui.theme.Nexarvis3DCardSurfaceGradient
+import com.example.ui.theme.Nexarvis3DPrimaryGradient
+import com.example.ui.theme.Nexarvis3DWhiteGlowHighlight
+import com.example.ui.theme.NexarvisCyan
+import com.example.ui.theme.NexarvisMutedText
+import com.example.ui.theme.NexarvisPrimaryBlue
+import com.example.ui.theme.NexarvisSecondaryText
+import com.example.ui.theme.NexarvisSuccess
+import com.example.ui.theme.NexarvisSurface
+import com.example.ui.theme.NexarvisViolet
+import com.example.ui.theme.NexarvisWarning
+import com.example.ui.theme.NexarvisWhiteText
 import com.example.ui.theme.SpaceGroteskFontFamily
-import com.example.ui.theme.SwissAmber
-import com.example.ui.theme.SwissBackground
-import com.example.ui.theme.SwissBlueWash
-import com.example.ui.theme.SwissBorder
-import com.example.ui.theme.SwissCoral
-import com.example.ui.theme.SwissDeepNavyTop
-import com.example.ui.theme.SwissEmerald
-import com.example.ui.theme.SwissPrimaryBlue
-import com.example.ui.theme.SwissPrimaryBlueDark
-import com.example.ui.theme.SwissPrimaryBlueLight
-import com.example.ui.theme.SwissSkyAccent
-import com.example.ui.theme.SwissSurface
-import com.example.ui.theme.SwissTextMuted
-import com.example.ui.theme.SwissTextPrimary
-import com.example.ui.theme.SwissTextSecondary
-import com.example.ui.theme.SwissViolet
 import java.util.Calendar
 
-/**
- * Neo-Swiss Futurism Greeting Header ("Good morning, Alex! / Your AI workspace is ready.")
- * paired with the sleek white-and-blue cybernetic AI companion silhouette.
- */
 @Composable
 fun NexoraCosmicBrandHeader(
     modifier: Modifier = Modifier,
@@ -115,179 +104,138 @@ fun NexoraCosmicBrandHeader(
         }
     }
     val displayFirstName = remember(userName) {
-        userName?.trim()?.substringBefore(" ")?.takeIf { it.isNotBlank() } ?: "Creator"
+        userName?.trim()?.substringBefore(" ")?.takeIf { it.isNotBlank() } ?: "Commander"
     }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
             .testTag("nexora_cosmic_brand_header"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Text(
-                text = "$greeting,\n$displayFirstName!",
-                fontFamily = SpaceGroteskFontFamily,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = SwissTextPrimary,
-                lineHeight = 33.sp
+                text = "NEXORA • CREATED BY S.K NEXTEAM",
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.2.sp,
+                color = NexarvisCyan,
+                modifier = Modifier.testTag("nexora_creator_credit_dashboard")
             )
-            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Your AI workspace is ready.",
+                text = "$greeting, $displayFirstName",
+                fontFamily = SpaceGroteskFontFamily,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = NexarvisWhiteText,
+                lineHeight = 30.sp
+            )
+            Text(
+                text = "Dark-blue 3D AI command centre ready for voice & tool execution.",
                 fontFamily = InterFontFamily,
-                fontSize = 14.5.sp,
-                color = SwissTextSecondary
+                fontSize = 13.sp,
+                color = NexarvisSecondaryText
             )
         }
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        NexoraRobotMascotView(size = 96.dp)
+        NexoraRobotMascotView(size = 62.dp)
     }
 }
 
-/**
- * Neo-Swiss porcelain-and-sapphire AI assistant avatar with subtle blue telemetry glow.
- */
 @Composable
 fun NexoraRobotMascotView(
     modifier: Modifier = Modifier,
-    size: Dp = 96.dp
+    size: Dp = 62.dp
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "swiss_bot")
-    val floatOffset by infiniteTransition.animateFloat(
-        initialValue = -2.5f,
-        targetValue = 2.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "bot_float"
-    )
-
     Box(
         modifier = modifier
             .size(size)
+            .shadow(elevation = 12.dp, shape = RoundedCornerShape(16.dp), ambientColor = NexarvisPrimaryBlue, spotColor = NexarvisCyan)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Nexarvis3DCardSurfaceGradient)
+            .border(1.2.dp, Nexarvis3DBevelBorderGradient, RoundedCornerShape(16.dp))
             .testTag("nexora_robot_mascot"),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawSwissAssistantAvatar(floatY = floatOffset)
+            val w = this.size.width
+            val h = this.size.height
+
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
+                    startY = 0f,
+                    endY = h * 0.45f
+                ),
+                cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx())
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(NexarvisCyan.copy(alpha = 0.35f), Color.Transparent),
+                    center = Offset(w / 2f, h * 0.54f),
+                    radius = w * 0.45f
+                )
+            )
+
+            val headW = w * 0.62f
+            val headH = h * 0.48f
+            val left = (w - headW) / 2f
+            val top = (h - headH) / 2f + h * 0.06f
+
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color(0xFF2B457A), Color(0xFF132240)),
+                    startY = top,
+                    endY = top + headH
+                ),
+                topLeft = Offset(left, top),
+                size = Size(headW, headH),
+                cornerRadius = CornerRadius(headH * 0.38f, headH * 0.38f)
+            )
+            drawRoundRect(
+                brush = Brush.linearGradient(listOf(NexarvisWhiteText.copy(alpha = 0.7f), NexarvisCyan)),
+                topLeft = Offset(left, top),
+                size = Size(headW, headH),
+                cornerRadius = CornerRadius(headH * 0.38f, headH * 0.38f),
+                style = Stroke(width = 1.5.dp.toPx())
+            )
+
+            val visorW = headW * 0.74f
+            val visorH = headH * 0.44f
+            val visorL = (w - visorW) / 2f
+            val visorT = top + (headH - visorH) / 2f
+            drawRoundRect(
+                color = Color(0xFF060C1A),
+                topLeft = Offset(visorL, visorT),
+                size = Size(visorW, visorH),
+                cornerRadius = CornerRadius(visorH * 0.5f, visorH * 0.5f)
+            )
+
+            drawLine(
+                color = NexarvisCyan,
+                start = Offset(w / 2f, top),
+                end = Offset(w / 2f, top - h * 0.14f),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            drawCircle(color = NexarvisWhiteText, radius = 3.dp.toPx(), center = Offset(w / 2f, top - h * 0.16f))
+
+            val eyeY = visorT + visorH * 0.5f
+            drawCircle(color = NexarvisCyan, radius = 3.2.dp.toPx(), center = Offset(visorL + visorW * 0.30f, eyeY))
+            drawCircle(color = NexarvisWhiteText, radius = 1.3.dp.toPx(), center = Offset(visorL + visorW * 0.30f, eyeY))
+            drawCircle(color = NexarvisCyan, radius = 3.2.dp.toPx(), center = Offset(visorL + visorW * 0.70f, eyeY))
+            drawCircle(color = NexarvisWhiteText, radius = 1.3.dp.toPx(), center = Offset(visorL + visorW * 0.70f, eyeY))
         }
     }
 }
 
-private fun DrawScope.drawSwissAssistantAvatar(floatY: Float) {
-    val w = size.width
-    val h = size.height
-
-    // Soft cool-blue atmospheric halo
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(
-                SwissPrimaryBlue.copy(alpha = 0.22f),
-                SwissSkyAccent.copy(alpha = 0.10f),
-                Color.Transparent
-            ),
-            center = Offset(w * 0.52f, h * 0.50f + floatY),
-            radius = w * 0.50f
-        ),
-        radius = w * 0.48f,
-        center = Offset(w * 0.52f, h * 0.50f + floatY)
-    )
-
-    // Subtle orbital ring
-    drawOval(
-        brush = Brush.sweepGradient(
-            listOf(
-                SwissPrimaryBlue.copy(alpha = 0.45f),
-                SwissSkyAccent.copy(alpha = 0.25f),
-                SwissPrimaryBlue.copy(alpha = 0.45f)
-            )
-        ),
-        topLeft = Offset(w * 0.08f, h * 0.34f + floatY),
-        size = Size(w * 0.84f, h * 0.34f),
-        style = Stroke(width = 1.8f)
-    )
-
-    // White porcelain shoulders
-    val bodyCenter = Offset(w * 0.52f, h * 0.74f + floatY)
-    drawRoundRect(
-        brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFDCE5F5))),
-        topLeft = Offset(bodyCenter.x - w * 0.22f, bodyCenter.y - h * 0.11f),
-        size = Size(w * 0.44f, h * 0.22f),
-        cornerRadius = CornerRadius(18f, 18f)
-    )
-
-    // Sculpted ceramic head
-    val headCenter = Offset(w * 0.52f, h * 0.42f + floatY)
-    val headW = w * 0.46f
-    val headH = h * 0.40f
-    drawRoundRect(
-        brush = Brush.linearGradient(
-            colors = listOf(Color.White, Color(0xFFE6EEFA), Color(0xFFCAD8F5)),
-            start = Offset(headCenter.x - headW * 0.5f, headCenter.y - headH * 0.5f),
-            end = Offset(headCenter.x + headW * 0.5f, headCenter.y + headH * 0.5f)
-        ),
-        topLeft = Offset(headCenter.x - headW * 0.5f, headCenter.y - headH * 0.5f),
-        size = Size(headW, headH),
-        cornerRadius = CornerRadius(headW * 0.42f, headW * 0.42f)
-    )
-
-    // Sapphire ear nodes
-    drawRoundRect(
-        color = SwissPrimaryBlue,
-        topLeft = Offset(headCenter.x - headW * 0.55f, headCenter.y - headH * 0.16f),
-        size = Size(headW * 0.11f, headH * 0.34f),
-        cornerRadius = CornerRadius(6f, 6f)
-    )
-    drawRoundRect(
-        color = SwissPrimaryBlue,
-        topLeft = Offset(headCenter.x + headW * 0.44f, headCenter.y - headH * 0.16f),
-        size = Size(headW * 0.11f, headH * 0.34f),
-        cornerRadius = CornerRadius(6f, 6f)
-    )
-
-    // Deep sapphire glass visor
-    val visorW = headW * 0.78f
-    val visorH = headH * 0.62f
-    drawRoundRect(
-        brush = Brush.linearGradient(listOf(SwissDeepNavyTop, SwissPrimaryBlueDark)),
-        topLeft = Offset(headCenter.x - visorW * 0.5f, headCenter.y - visorH * 0.5f + 2f),
-        size = Size(visorW, visorH),
-        cornerRadius = CornerRadius(visorW * 0.34f, visorW * 0.34f)
-    )
-
-    // Glowing sky-blue friendly eyes
-    val eyeY = headCenter.y + 1f
-    val leftEye = Path().apply {
-        moveTo(headCenter.x - visorW * 0.28f, eyeY + 2f)
-        cubicTo(
-            headCenter.x - visorW * 0.22f, eyeY - 5f,
-            headCenter.x - visorW * 0.13f, eyeY - 5f,
-            headCenter.x - visorW * 0.07f, eyeY + 2f
-        )
-    }
-    drawPath(path = leftEye, color = SwissSkyAccent, style = Stroke(width = 2.8f, cap = StrokeCap.Round))
-
-    val rightEye = Path().apply {
-        moveTo(headCenter.x + visorW * 0.07f, eyeY + 2f)
-        cubicTo(
-            headCenter.x + visorW * 0.13f, eyeY - 5f,
-            headCenter.x + visorW * 0.22f, eyeY - 5f,
-            headCenter.x + visorW * 0.28f, eyeY + 2f
-        )
-    }
-    drawPath(path = rightEye, color = SwissSkyAccent, style = Stroke(width = 2.8f, cap = StrokeCap.Round))
-}
-
-/**
- * Clean Neo-Swiss Quick Prompt Capsule Bar.
- */
 @Composable
 fun NexoraFuturisticHeroBanner(
     promptText: String,
@@ -297,104 +245,96 @@ fun NexoraFuturisticHeroBanner(
     modifier: Modifier = Modifier
 ) {
     var isPromptFocused by remember { mutableStateOf(false) }
-    val capsuleBorderColor by animateColorAsState(
-        targetValue = if (isPromptFocused) SwissPrimaryBlue else SwissBorder,
-        animationSpec = tween(200),
-        label = "swiss_hero_border"
+    val borderColor by animateColorAsState(
+        targetValue = if (isPromptFocused) NexarvisCyan else NexarvisPrimaryBlue.copy(alpha = 0.55f),
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "prompt_border"
     )
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(
+                elevation = if (isPromptFocused) 14.dp else 8.dp,
+                shape = RoundedCornerShape(18.dp),
+                ambientColor = NexarvisPrimaryBlue,
+                spotColor = NexarvisCyan
+            )
             .testTag("nexora_futuristic_hero_banner"),
         shape = RoundedCornerShape(18.dp),
-        color = SwissSurface,
-        border = BorderStroke(1.dp, capsuleBorderColor),
-        shadowElevation = 2.dp
+        color = NexarvisSurface,
+        border = BorderStroke(1.2.dp, borderColor)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 56.dp)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = "Ask NEXORA",
-                tint = if (isPromptFocused) SwissPrimaryBlue else SwissTextMuted,
-                modifier = Modifier.size(20.dp)
-            )
-
-            Spacer(modifier = Modifier.width(10.dp))
-
-            BasicTextField(
-                value = promptText,
-                onValueChange = onPromptChange,
-                textStyle = TextStyle(
-                    fontFamily = InterFontFamily,
-                    color = SwissTextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                ),
-                cursorBrush = SolidColor(SwissPrimaryBlue),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = {
-                    if (promptText.isNotBlank()) onSubmitPrompt(promptText)
-                }),
+        Box(modifier = Modifier.fillMaxWidth().background(Nexarvis3DCardSurfaceGradient)) {
+            Box(modifier = Modifier.fillMaxWidth().height(22.dp).background(Nexarvis3DWhiteGlowHighlight))
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .onFocusChanged { isPromptFocused = it.isFocused }
-                    .testTag("futuristic_prompt_input"),
-                decorationBox = { innerTextField ->
-                    if (promptText.isEmpty()) {
-                        Text(
-                            text = "Ask NEXORA anything or start creating...",
-                            fontFamily = InterFontFamily,
-                            fontSize = 13.5.sp,
-                            color = SwissTextMuted
-                        )
-                    }
-                    innerTextField()
-                }
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Surface(
-                shape = RoundedCornerShape(999.dp),
-                color = SwissPrimaryBlue,
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 40.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .clickable {
-                        if (promptText.isNotBlank()) {
-                            onSubmitPrompt(promptText)
-                        } else {
-                            onNavigate("chat")
-                        }
-                    }
-                    .testTag("get_started_hero_button")
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 58.dp)
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Go",
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = "Ask NEXARVIS",
+                    tint = if (isPromptFocused) NexarvisCyan else NexarvisPrimaryBlue,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                BasicTextField(
+                    value = promptText,
+                    onValueChange = onPromptChange,
+                    textStyle = TextStyle(
                         fontFamily = InterFontFamily,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(14.dp)
-                    )
+                        color = NexarvisWhiteText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    cursorBrush = SolidColor(NexarvisCyan),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = {
+                        if (promptText.isNotBlank()) onSubmitPrompt(promptText)
+                    }),
+                    modifier = Modifier
+                        .weight(1f)
+                        .onFocusChanged { isPromptFocused = it.isFocused }
+                        .testTag("futuristic_prompt_input"),
+                    decorationBox = { innerTextField ->
+                        if (promptText.isEmpty()) {
+                            Text(
+                                text = "Issue a NEXARVIS command or ask AI...",
+                                fontFamily = InterFontFamily,
+                                fontSize = 14.sp,
+                                color = NexarvisMutedText
+                            )
+                        }
+                        innerTextField()
+                    }
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 42.dp)
+                        .shadow(6.dp, RoundedCornerShape(11.dp), spotColor = NexarvisCyan)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(Nexarvis3DPrimaryGradient)
+                        .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(11.dp))
+                        .clickable {
+                            if (promptText.isNotBlank()) onSubmitPrompt(promptText) else onNavigate("nexarvis")
+                        }
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .testTag("get_started_hero_button"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text("Run", fontFamily = SpaceGroteskFontFamily, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    }
                 }
             }
         }
@@ -412,105 +352,19 @@ data class FuturisticStudioCard(
 )
 
 val FUTURISTIC_STUDIO_CARDS = listOf(
-    FuturisticStudioCard(
-        title = "Chat with AI",
-        subtitle = "Instant reasoning, memory & smart answers",
-        route = "chat",
-        icon = Icons.Default.ChatBubble,
-        gradientColors = listOf(SwissViolet, SwissPrimaryBlue),
-        iconContainerColor = SwissViolet
-    ),
-    FuturisticStudioCard(
-        title = "Flashcard Decks",
-        subtitle = "Turn chat concepts into 3D active-recall cards",
-        route = "flashcards",
-        icon = Icons.Default.Style,
-        gradientColors = listOf(SwissEmerald, SwissPrimaryBlue),
-        iconContainerColor = SwissEmerald
-    ),
-    FuturisticStudioCard(
-        title = "PDF & Office Suite",
-        subtitle = "Generate PDF, Word (.docx) & spreadsheets",
-        route = "office_tools",
-        icon = Icons.Default.Description,
-        gradientColors = listOf(SwissCoral, SwissPrimaryBlue),
-        iconContainerColor = SwissCoral
-    ),
-    FuturisticStudioCard(
-        title = "Web & App Builder",
-        subtitle = "Design websites & mobile apps from prompts",
-        route = "app_web_studio",
-        icon = Icons.Default.Code,
-        gradientColors = listOf(SwissAmber, SwissPrimaryBlue),
-        iconContainerColor = SwissAmber,
-        isVip = true
-    ),
-    FuturisticStudioCard(
-        title = "Code Studio",
-        subtitle = "Full-stack code generation, IDE & terminal",
-        route = "code_studio",
-        icon = Icons.Default.Terminal,
-        gradientColors = listOf(SwissPrimaryBlue, SwissPrimaryBlueDark),
-        iconContainerColor = SwissPrimaryBlue,
-        isVip = true
-    ),
-    FuturisticStudioCard(
-        title = "Project Workspace",
-        subtitle = "Organize multi-file projects & saved assets",
-        route = "project_workspace",
-        icon = Icons.Default.Folder,
-        gradientColors = listOf(SwissPrimaryBlueLight, SwissPrimaryBlue),
-        iconContainerColor = SwissPrimaryBlue,
-        isVip = true
-    ),
-    FuturisticStudioCard(
-        title = "Automation Studio",
-        subtitle = "Automate device workflows & app actions",
-        route = "automation_studio",
-        icon = Icons.Default.AutoAwesome,
-        gradientColors = listOf(SwissEmerald, SwissSkyAccent),
-        iconContainerColor = SwissEmerald
-    ),
-    FuturisticStudioCard(
-        title = "Device Control",
-        subtitle = "Camera, flashlight, volume, apps & sensors",
-        route = "device_control",
-        icon = Icons.Default.Smartphone,
-        gradientColors = listOf(SwissSkyAccent, SwissPrimaryBlue),
-        iconContainerColor = SwissSkyAccent
-    ),
-    FuturisticStudioCard(
-        title = "Image Generator",
-        subtitle = "Turn ideas into crisp visual artwork",
-        route = "image_studio",
-        icon = Icons.Default.Image,
-        gradientColors = listOf(SwissViolet, SwissPrimaryBlue),
-        iconContainerColor = SwissViolet
-    ),
-    FuturisticStudioCard(
-        title = "Video Generator",
-        subtitle = "Create motion scenes from text or images",
-        route = "video_studio",
-        icon = Icons.Default.PlayArrow,
-        gradientColors = listOf(SwissPrimaryBlue, SwissViolet),
-        iconContainerColor = SwissPrimaryBlueLight
-    ),
-    FuturisticStudioCard(
-        title = "Music Generator",
-        subtitle = "Compose instrumentals & tracks with AI",
-        route = "music_studio",
-        icon = Icons.Default.MusicNote,
-        gradientColors = listOf(SwissEmerald, SwissPrimaryBlue),
-        iconContainerColor = SwissEmerald
-    ),
-    FuturisticStudioCard(
-        title = "All AI Tools",
-        subtitle = "Access specialized agents in one place",
-        route = "agent_mode",
-        icon = Icons.Default.GridView,
-        gradientColors = listOf(SwissPrimaryBlue, SwissSkyAccent),
-        iconContainerColor = SwissPrimaryBlue
-    )
+    FuturisticStudioCard("NEXARVIS Core", "Voice command centre, AI tools, memory & automations", "nexarvis", Icons.Rounded.Sensors, listOf(NexarvisPrimaryBlue, NexarvisCyan), NexarvisCyan),
+    FuturisticStudioCard("Chat with AI", "Instant reasoning, memory & answers", "chat", Icons.Rounded.Forum, listOf(NexarvisPrimaryBlue, NexarvisViolet), NexarvisPrimaryBlue),
+    FuturisticStudioCard("Flashcard Decks", "Turn notes into active-recall 3D study cards", "flashcards", Icons.Rounded.Style, listOf(NexarvisCyan, NexarvisSuccess), NexarvisCyan),
+    FuturisticStudioCard("PDF & Office Suite", "Generate PDF, Word (.docx) & spreadsheets", "office_tools", Icons.Rounded.Description, listOf(NexarvisPrimaryBlue, Color(0xFF3B82F6)), NexarvisPrimaryBlue),
+    FuturisticStudioCard("Web & App Builder", "Design websites & mobile apps from prompts", "app_web_studio", Icons.Rounded.Web, listOf(NexarvisViolet, NexarvisPrimaryBlue), NexarvisViolet, isVip = true),
+    FuturisticStudioCard("Code Studio", "Full-stack code generation & sandbox", "code_studio", Icons.Rounded.Terminal, listOf(NexarvisCyan, NexarvisPrimaryBlue), NexarvisCyan, isVip = true),
+    FuturisticStudioCard("Project Workspace", "Organize multi-file projects & saved assets", "project_workspace", Icons.Rounded.FolderSpecial, listOf(NexarvisPrimaryBlue, NexarvisViolet), NexarvisViolet, isVip = true),
+    FuturisticStudioCard("Automation Studio", "Automate device workflows & app actions", "automation_studio", Icons.Rounded.AccountTree, listOf(NexarvisSuccess, NexarvisCyan), NexarvisSuccess),
+    FuturisticStudioCard("Device Control", "Camera, flashlight, volume, apps & sensors", "device_control", Icons.Rounded.Devices, listOf(NexarvisWarning, NexarvisPrimaryBlue), NexarvisWarning),
+    FuturisticStudioCard("Image Generator", "Create artwork from text prompts", "image_studio", Icons.Rounded.Image, listOf(NexarvisViolet, NexarvisCyan), NexarvisViolet),
+    FuturisticStudioCard("Video Generator", "Create motion scenes from text or images", "video_studio", Icons.Rounded.MovieCreation, listOf(NexarvisPrimaryBlue, NexarvisCyan), NexarvisPrimaryBlue),
+    FuturisticStudioCard("Music Generator", "Compose instrumentals & tracks", "music_studio", Icons.Rounded.LibraryMusic, listOf(NexarvisCyan, NexarvisViolet), NexarvisCyan),
+    FuturisticStudioCard("All Modules", "Access specialized agents in one place", "agent_mode", Icons.Rounded.Apps, listOf(NexarvisPrimaryBlue, NexarvisCyan), NexarvisPrimaryBlue)
 )
 
 @Composable
@@ -518,27 +372,17 @@ fun NexoraStudioCardsSection(
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        QuantumSectionHeader(
-            index = "02",
-            title = "Creative Studios",
-            trailing = "${FUTURISTIC_STUDIO_CARDS.size} modules",
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
-
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        QuantumSectionHeader(index = "02", title = "Command Modules & Studios", trailing = "${FUTURISTIC_STUDIO_CARDS.size} active")
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(
-                items = FUTURISTIC_STUDIO_CARDS,
-                key = { "${it.route}_${it.title}" }
-            ) { card ->
-                FuturisticStudioCardItem(
-                    card = card,
-                    onClick = { onNavigate(card.route) },
-                    modifier = Modifier.width(170.dp)
-                )
+            items(items = FUTURISTIC_STUDIO_CARDS, key = { "${it.route}_${it.title}" }) { card ->
+                FuturisticStudioCardItem(card = card, onClick = { onNavigate(card.route) }, modifier = Modifier.width(182.dp))
             }
         }
     }
@@ -550,132 +394,65 @@ fun FuturisticStudioCardItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val iconBrush = Brush.linearGradient(card.gradientColors)
     Surface(
         modifier = modifier
-            .height(142.dp)
+            .height(136.dp)
+            .shadow(10.dp, RoundedCornerShape(18.dp), ambientColor = card.iconContainerColor, spotColor = NexarvisPrimaryBlue)
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
             .testTag("futuristic_card_${card.title.replace(" ", "_").lowercase()}"),
         shape = RoundedCornerShape(18.dp),
-        color = SwissSurface,
-        border = BorderStroke(1.dp, SwissBorder),
-        shadowElevation = 2.dp
+        color = NexarvisSurface,
+        border = BorderStroke(1.1.dp, Nexarvis3DBevelBorderGradient)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+        Box(modifier = Modifier.fillMaxSize().background(Nexarvis3DCardSurfaceGradient)) {
+            Box(modifier = Modifier.fillMaxWidth().height(34.dp).background(Nexarvis3DWhiteGlowHighlight))
+            Column(
+                modifier = Modifier.fillMaxSize().padding(14.dp),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(card.iconContainerColor.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = card.icon,
-                        contentDescription = card.title,
-                        tint = card.iconContainerColor,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .shadow(6.dp, RoundedCornerShape(11.dp), spotColor = card.iconContainerColor)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(iconBrush)
+                            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(11.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(imageVector = card.icon, contentDescription = card.title, tint = Color.White, modifier = Modifier.size(20.dp))
+                    }
+                    Icon(imageVector = Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = NexarvisCyan, modifier = Modifier.size(18.dp))
                 }
-
-                if (card.isVip) {
-                    QuantumTagPill(
-                        text = "PRO",
-                        accentColor = SwissPrimaryBlue,
-                        backgroundColor = SwissBlueWash
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = SwissTextMuted,
-                        modifier = Modifier.size(15.dp)
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(card.title, fontFamily = SpaceGroteskFontFamily, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = NexarvisWhiteText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(card.subtitle, fontFamily = InterFontFamily, fontSize = 11.5.sp, color = NexarvisSecondaryText, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-            }
-
-            Column {
-                Text(
-                    text = card.title,
-                    fontFamily = SpaceGroteskFontFamily,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SwissTextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(3.dp))
-                Text(
-                    text = card.subtitle,
-                    fontFamily = InterFontFamily,
-                    fontSize = 11.5.sp,
-                    color = SwissTextSecondary,
-                    lineHeight = 15.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }
 }
 
 @Composable
-fun NexoraBottomSloganBar(
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = SwissSurface,
-        border = BorderStroke(1.dp, SwissBorder)
+fun NexoraBottomSloganBar(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(SwissPrimaryBlue)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "NEXORA — Intelligent. Minimal. Powerful.",
-                    fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = SwissTextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Spacer(modifier = Modifier.width(10.dp))
-
-            QuantumTagPill(
-                text = "S.K AI TECH",
-                accentColor = SwissPrimaryBlue,
-                backgroundColor = SwissBlueWash
-            )
-        }
+        Text(
+            text = "NEXARVIS // PERSONAL AI COMMAND CENTRE",
+            fontFamily = JetBrainsMonoFontFamily,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 1.sp,
+            color = NexarvisMutedText
+        )
     }
 }

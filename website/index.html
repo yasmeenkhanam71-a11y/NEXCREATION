@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA — Created by S.K Nexteam | Personal AI Command Centre</title>
+  <meta name="description" content="NEXORA (Created by S.K Nexteam) — NEXARVIS Personal AI Command Centre, PRISM, TOOLS, SOLUTIONS, LABS, and 54-book Science & Mathematics Academy." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080D19;
+      --surface: #111A2B;
+      --elevated: #19243A;
+      --primary: #4778FF;
+      --cyan: #28C5F5;
+      --violet: #7565FF;
+      --text: #F5F7FF;
+      --secondary: #929DB4;
+      --success: #00D6A0;
+      --warning: #FFB547;
+      --error: #FF647C;
+      --border: rgba(146, 157, 180, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(71, 120, 255, 0.22), transparent 44%),
+        radial-gradient(circle at 86% 12%, rgba(40, 197, 245, 0.16), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(117, 101, 255, 0.12), transparent 46%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, h4, .display { font-family: 'Space Grotesk', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      background: rgba(8, 13, 25, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      box-shadow: 0 8px 24px rgba(71, 120, 255, 0.45), inset 0 1px 0 rgba(255,255,255,0.45);
+      display: grid;
+      place-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      color: #060B14;
+    }
+    .brand-title { font-weight: 700; letter-spacing: 1.4px; font-size: 16px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--cyan); letter-spacing: 0.4px; }
+
+    nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    nav a {
+      color: var(--secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+    nav a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 12px;
+      padding: 11px 18px;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #060B14;
+      box-shadow: 0 10px 26px rgba(71, 120, 255, 0.38);
+    }
+    .btn-outline {
+      background: var(--elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(255, 100, 124, 0.15);
+      color: var(--error);
+      border: 1px solid rgba(255, 100, 124, 0.45);
+    }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 36px 20px 80px; }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      background: linear-gradient(145deg, rgba(25, 36, 58, 0.95), rgba(14, 22, 39, 0.95));
+      border: 1px solid rgba(71, 120, 255, 0.45);
+      border-radius: 26px;
+      padding: 40px 34px;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 28px 20px; } }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      background: rgba(40, 197, 245, 0.12);
+      border: 1px solid rgba(40, 197, 245, 0.35);
+      border-radius: 999px;
+      padding: 6px 13px;
+      margin-bottom: 16px;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--success); box-shadow: 0 0 10px var(--success);
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .hero h1 span { color: var(--cyan); }
+    .hero p { color: var(--secondary); font-size: 15.5px; margin-bottom: 24px; max-width: 580px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* 3D Orb Visual */
+    .orb-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      border-radius: 22px;
+      background: rgba(8, 13, 25, 0.65);
+      border: 1px solid var(--border);
+    }
+    .orb {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      position: relative;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9), rgba(40,197,245,0.65) 28%, rgba(71,120,255,0.85) 62%, rgba(17,26,43,0.95) 100%);
+      box-shadow:
+        0 0 42px rgba(40, 197, 245, 0.42),
+        0 0 84px rgba(71, 120, 255, 0.25),
+        inset 0 -14px 28px rgba(8, 13, 25, 0.72);
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .orb.listening {
+      transform: scale(1.06);
+      box-shadow: 0 0 58px rgba(0, 214, 160, 0.65), 0 0 96px rgba(40, 197, 245, 0.4);
+    }
+    .orb-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 2px dashed rgba(40, 197, 245, 0.48);
+      animation: spin 16s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .orb-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+    }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+    .stat-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-chip strong { display: block; font-size: 16px; color: var(--text); }
+    .stat-chip span { font-size: 11px; color: var(--secondary); }
+
+    /* Sections */
+    section.block { margin-top: 52px; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .section-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .section-head h2 { font-size: 26px; }
+    .section-head p { color: var(--secondary); font-size: 14px; }
+
+    /* Interactive Command Console */
+    .console-card {
+      background: linear-gradient(160deg, var(--elevated), var(--surface));
+      border: 1px solid rgba(71, 120, 255, 0.4);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    }
+    .chip-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .cmd-chip {
+      background: rgba(8, 13, 25, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .cmd-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .input-row input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .input-row input:focus { border-color: var(--cyan); }
+    .console-log {
+      margin-top: 16px;
+      display: grid;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .log-entry {
+      background: rgba(8, 13, 25, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+    .log-cmd { font-size: 12px; color: var(--secondary); margin-bottom: 4px; }
+    .log-out { font-size: 14px; color: var(--text); }
+
+    /* Approval Banner */
+    .approval-box {
+      display: none;
+      margin-top: 14px;
+      background: rgba(255, 181, 71, 0.1);
+      border: 1px solid rgba(255, 181, 71, 0.55);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .approval-box.active { display: block; }
+    .approval-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+    /* Cards & Tabs */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: linear-gradient(160deg, var(--elevated), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .card h3 { font-size: 18px; }
+    .card p { font-size: 13.5px; color: var(--secondary); }
+
+    /* Academy Interactive Quiz */
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: rgba(8, 13, 25, 0.7);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      margin-top: 6px;
+    }
+    .quiz-opt.correct { border-color: var(--success); background: rgba(0, 214, 160, 0.14); }
+    .quiz-opt.wrong { border-color: var(--error); background: rgba(255, 100, 124, 0.14); }
+
+    details.qa {
+      background: rgba(8, 13, 25, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    details.qa summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+    details.qa p { margin-top: 8px; font-size: 13px; color: var(--secondary); }
+
+    /* Download & Windows Guide */
+    .download-panel {
+      background: linear-gradient(135deg, rgba(71, 120, 255, 0.18), rgba(40, 197, 245, 0.1));
+      border: 1px solid rgba(71, 120, 255, 0.45);
+      border-radius: 22px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 820px) { .download-panel { grid-template-columns: 1fr; } }
+
+    .steps { padding-left: 20px; display: grid; gap: 8px; color: var(--secondary); font-size: 14px; }
+    .steps strong { color: var(--text); }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: rgba(8, 13, 25, 0.85);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--secondary);
+      font-size: 13px;
+    }
+    footer strong { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#top">
+        <div class="brand-mark">N</div>
+        <div>
+          <div class="brand-title">NEXORA</div>
+          <div class="brand-sub">Created by S.K Nexteam</div>
+        </div>
+      </a>
+      <nav>
+        <a href="#command-centre">NEXARVIS Demo</a>
+        <a href="#divisions">Divisions</a>
+        <a href="#academy">Academy</a>
+        <a href="#download">Download APK</a>
+      </nav>
+      <a class="btn btn-primary" href="../.build-outputs/app-debug.apk" download="NEXORA-NEXARVIS-app-debug.apk">
+        &#11015; Get Android APK
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="pill mono"><span class="live-dot"></span> NEXORA • CREATED BY S.K NEXTEAM</div>
+        <h1>Your Personal <span>AI Command Centre</span> for Mobile &amp; Beyond</h1>
+        <p>
+          Meet <strong>NEXARVIS</strong> inside <strong>NEXORA</strong> — a dark-blue 3D futuristic intelligence workspace uniting voice &amp; typed tool execution, approval-gated automations, persistent Room memory, and 54 Science &amp; Mathematics textbooks with built-in lesson quizzes and Q&amp;A.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#command-centre">Try NEXARVIS Live Demo</a>
+          <a class="btn btn-outline" href="#download">Download APK &amp; Windows Guide</a>
+        </div>
+      </div>
+
+      <div class="orb-stage">
+        <div id="heroOrb" class="orb">
+          <div class="orb-ring"></div>
+          <span class="mono" style="font-weight:700;font-size:13px;color:#060B14;">CORE</span>
+        </div>
+        <div id="orbStatus" class="orb-label mono">STANDBY • READY FOR DIRECTIVE</div>
+        <div class="stat-row">
+          <div class="stat-chip"><strong>18+</strong><span>Verified Tools</span></div>
+          <div class="stat-chip"><strong>54</strong><span>STEM Books</span></div>
+          <div class="stat-chip"><strong>Zero-Trust</strong><span>Approval Gate</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive NEXARVIS Web Command Console -->
+    <section id="command-centre" class="block">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow mono">INTERACTIVE WEB CONSOLE</div>
+          <h2>Test NEXARVIS Core Directly in Your Browser</h2>
+        </div>
+        <p>Try math, unit conversion, project scope estimation, Academy search, or an approval-gated BTC price alert.</p>
+      </div>
+
+      <div class="console-card">
+        <div class="chip-bar">
+          <button class="cmd-chip" onclick="runQuick('Calculate 256 * 18 + sqrt(144)')">Calculate 256 * 18 + sqrt(144)</button>
+          <button class="cmd-chip" onclick="runQuick('Convert 100 km to miles')">Convert 100 km to miles</button>
+          <button class="cmd-chip" onclick="runQuick('Search academy calculus')">Search Academy Calculus</button>
+          <button class="cmd-chip" onclick="runQuick('Estimate project scope for NEXORA Mobile')">Estimate Project Scope</button>
+          <button class="cmd-chip" onclick="runQuick('Set PRISM price alert BTC 120000')">Set BTC Alert (Approval Gate)</button>
+          <button class="cmd-chip" onclick="runQuick('System status')">System Status</button>
+        </div>
+
+        <div class="input-row">
+          <input id="cmdInput" type="text" placeholder="Type a NEXARVIS command (e.g. Calculate 48 * 12 or Convert 25 c to f)..." onkeydown="if(event.key==='Enter') submitCommand()" />
+          <button class="btn btn-outline" id="voiceBtn" onclick="toggleVoice()">&#127908; Voice</button>
+          <button class="btn btn-primary" onclick="submitCommand()">Execute</button>
+        </div>
+
+        <div id="approvalBox" class="approval-box">
+          <div class="mono" style="font-size:12px;color:var(--warning);font-weight:700;">OPERATOR APPROVAL REQUIRED</div>
+          <p id="approvalText" style="font-size:13.5px;margin-top:4px;"></p>
+          <div class="approval-actions">
+            <button class="btn btn-primary" onclick="resolveApproval(true)">Approve &amp; Execute</button>
+            <button class="btn btn-danger" onclick="resolveApproval(false)">Deny Action</button>
+          </div>
+        </div>
+
+        <div id="consoleLog" class="console-log">
+          <div class="log-entry">
+            <div class="log-meta mono"><span>CORE ONLINE</span><span>BOOT</span></div>
+            <div class="log-cmd mono">&gt; SYSTEM BOOT // NEXORA CREATED BY S.K NEXTEAM</div>
+            <div class="log-out">NEXARVIS Web Console initialized. Registered local tools: Calculator, Unit Converter, Academy Search, Solutions Estimator, and Approval-Gated PRISM Alerts.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEXORA Divisions -->
+    <section id="divisions" class="block">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow mono">ECOSYSTEM ARCHITECTURE</div>
+          <h2>Five Connected NEXORA Divisions</h2>
+        </div>
+        <p>Every capability connects through the same typed NEXARVIS tool registry and permission layer.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-tag mono">01 // PRISM</div>
+          <h3>Market Intelligence &amp; Portfolio</h3>
+          <p>Live informational market search, custom watchlist, portfolio valuation &amp; PnL analytics, watch-only public wallet tracker, and approval-gated price alerts.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag mono">02 // TOOLS</div>
+          <h3>Local Utility &amp; Studio Suite</h3>
+          <p>Scientific &amp; financial calculators, precision unit converter, date planner, local PDF &amp; QR generation, image and text processing — all running privately on-device.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag mono">03 // SOLUTIONS</div>
+          <h3>Project Scope &amp; Brief Builder</h3>
+          <p>Estimate project budgets and timelines, generate structured engineering briefs, and track delivery milestones across custom builds.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag mono">04 // LABS</div>
+          <h3>Research &amp; Prototype Hub</h3>
+          <p>Explore experimental tools, AI workflow prototypes, risk simulations, and research summaries with quick launch actions.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag mono">05 // ACADEMY</div>
+          <h3>54-Book Science &amp; Math Library</h3>
+          <p>Curated open textbooks from OpenStax, MIT OpenCourseWare, LibreTexts, and CK-12 with interactive Lesson Quizzes, Q&amp;A cards, and Flashcard Studio integration.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag mono">06 // MEMORY &amp; SAFETY</div>
+          <h3>Room v8 Persistence &amp; Zero-Trust</h3>
+          <p>User-controlled memory across 6 categories, auditable activity logs, idempotency keys, PBKDF2 authentication, and zero arbitrary shell execution.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Academy Sample -->
+    <section id="academy" class="block">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow mono">NEXORA ACADEMY PREVIEW</div>
+          <h2>Interactive Lesson Quiz &amp; Q&amp;A Sample</h2>
+        </div>
+        <p>Every chapter of all 54 Science &amp; Math books in the Android app includes a graded quiz and active-recall Q&amp;A.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-tag mono">CALCULUS VOL. 1 — CHAPTER QUIZ</div>
+          <h3>What is the derivative of f(x) = 3x&sup2; + 5x?</h3>
+          <button class="quiz-opt" onclick="gradeQuiz(this, false)">A) 3x + 5</button>
+          <button class="quiz-opt" onclick="gradeQuiz(this, true)">B) 6x + 5</button>
+          <button class="quiz-opt" onclick="gradeQuiz(this, false)">C) 6x&sup2; + 5</button>
+          <p id="quizFeedback" class="mono" style="font-size:12px;margin-top:6px;color:var(--cyan);"></p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag mono">UNIVERSITY PHYSICS — ACTIVE RECALL Q&amp;A</div>
+          <h3>Tap to reveal lesson answers</h3>
+          <details class="qa">
+            <summary>Q1: Why does an object in circular motion accelerate even at constant speed?</summary>
+            <p>Because velocity is a vector. Its direction changes continuously toward the center, producing centripetal acceleration a = v&sup2; / r.</p>
+          </details>
+          <details class="qa">
+            <summary>Q2: What does Newton's Second Law state in momentum form?</summary>
+            <p>Net external force equals the rate of change of momentum: F<sub>net</sub> = dp / dt (which simplifies to F = ma when mass is constant).</p>
+          </details>
+        </article>
+
+        <article class="card">
+          <div class="card-tag mono">FEATURED OPEN TEXTBOOKS</div>
+          <h3>54 Curated STEM Titles</h3>
+          <p>&bull; Algebra &amp; Trigonometry 2e (OpenStax)<br/>
+             &bull; Calculus Volumes 1, 2 &amp; 3 (OpenStax)<br/>
+             &bull; University Physics Volumes 1–3<br/>
+             &bull; Chemistry 2e &amp; Organic Chemistry<br/>
+             &bull; Biology 2e, Microbiology &amp; Astronomy 2e<br/>
+             &bull; MIT OCW Linear Algebra &amp; Algorithms</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Download APK & Windows Guide -->
+    <section id="download" class="block">
+      <div class="download-panel">
+        <div>
+          <div class="section-eyebrow mono">INSTALL NEXORA</div>
+          <h2 style="font-size:28px;margin-bottom:10px;">Download Android APK or Launch on Windows</h2>
+          <p style="color:var(--secondary);font-size:14.5px;margin-bottom:18px;">
+            Install the compiled Android APK directly on Android 8.0+ devices, or launch the APK on Windows using Android Studio Emulator or BlueStacks.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="../.build-outputs/app-debug.apk" download="NEXORA-NEXARVIS-app-debug.apk">&#11015; Download app-debug.apk</a>
+            <a class="btn btn-outline" href="../nexarvis-download.html">Open Quick Installer Card</a>
+          </div>
+        </div>
+        <div>
+          <ol class="steps">
+            <li><strong>On Android:</strong> Transfer <code>app-debug.apk</code> to your phone, tap it, and allow <em>Install unknown apps</em>.</li>
+            <li><strong>On Windows:</strong> Open <strong>BlueStacks</strong> or <strong>Android Studio Emulator</strong> and drag-and-drop <code>app-debug.apk</code> onto the emulator window to launch NEXORA.</li>
+            <li><strong>Build from Source:</strong> Run <code>.\gradlew.bat assembleDebug</code> in PowerShell inside the exported project folder.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div><strong>NEXORA</strong> • Created by <strong>S.K Nexteam</strong></div>
+      <div class="mono">NEXARVIS Personal AI Command Centre • Dark Blue 3D Edition</div>
+    </footer>
+  </main>
+
+  <script>
+    let pendingAlertCommand = null;
+
+    function addLog(badge, cmd, reply) {
+      const log = document.getElementById('consoleLog');
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const el = document.createElement('div');
+      el.className = 'log-entry';
+      el.innerHTML =
+        '<div class="log-meta mono"><span>' + badge + '</span><span>' + time + '</span></div>' +
+        '<div class="log-cmd mono">&gt; ' + escapeHtml(cmd) + '</div>' +
+        '<div class="log-out">' + escapeHtml(reply) + '</div>';
+      log.prepend(el);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function runQuick(cmd) {
+      document.getElementById('cmdInput').value = cmd;
+      submitCommand();
+    }
+
+    function safeCalc(expr) {
+      const cleaned = expr.replace(/sqrt\(([^)]+)\)/gi, 'Math.sqrt($1)');
+      if (!/^[0-9+\-*/().\sMathsqrt]+$/.test(cleaned)) return null;
+      try {
+        const val = Function('"use strict"; return (' + cleaned + ');')();
+        return (typeof val === 'number' && isFinite(val)) ? val : null;
+      } catch (e) { return null; }
+    }
+
+    function submitCommand() {
+      const input = document.getElementById('cmdInput');
+      const raw = input.value.trim();
+      if (!raw) return;
+      input.value = '';
+      const lower = raw.toLowerCase();
+
+      if (lower.includes('alert') && (lower.includes('btc') || lower.includes('eth') || lower.includes('prism'))) {
+        pendingAlertCommand = raw;
+        document.getElementById('approvalText').textContent =
+          'Consequential action detected: "' + raw + '". Approve before creating informational PRISM price alert?';
+        document.getElementById('approvalBox').classList.add('active');
+        document.getElementById('orbStatus').textContent = 'AWAITING OPERATOR APPROVAL';
+        addLog('APPROVAL GATE', raw, 'Paused execution pending explicit operator approval.');
+        return;
+      }
+
+      if (lower.startsWith('calculate') || lower.startsWith('calc') || /^[0-9(].*[+\-*/]/.test(lower)) {
+        const expr = raw.replace(/^(calculate|calc)\s*/i, '');
+        const res = safeCalc(expr);
+        const msg = res !== null
+          ? 'Computed ' + expr + ' = ' + (Number.isInteger(res) ? res : res.toFixed(4))
+          : 'Could not evaluate math expression safely. Use numbers, +, -, *, /, parentheses, and sqrt().';
+        addLog('TOOLS.CALCULATE', raw, msg);
+        return;
+      }
+
+      const conv = lower.match(/convert\s+([\d.]+)\s*([a-z]+)\s+to\s+([a-z]+)/);
+      if (conv) {
+        const val = parseFloat(conv[1]);
+        const from = conv[2], to = conv[3];
+        let out = null;
+        if (from === 'km' && (to === 'miles' || to === 'mi')) out = (val * 0.621371).toFixed(3) + ' miles';
+        else if ((from === 'miles' || from === 'mi') && to === 'km') out = (val * 1.60934).toFixed(3) + ' km';
+        else if (from === 'c' && to === 'f') out = ((val * 9/5) + 32).toFixed(2) + ' °F';
+        else if (from === 'f' && to === 'c') out = ((val - 32) * 5/9).toFixed(2) + ' °C';
+        else if (from === 'kg' && to === 'lb') out = (val * 2.20462).toFixed(3) + ' lb';
+        addLog('TOOLS.CONVERT', raw, out ? (val + ' ' + from + ' = ' + out) : 'Try km to miles, c to f, or kg to lb.');
+        return;
+      }
+
+      if (lower.includes('academy') || lower.includes('calculus') || lower.includes('physics') || lower.includes('book')) {
+        addLog('ACADEMY.SEARCH', raw, 'Matched OpenStax Calculus Vol. 1–3, Algebra & Trigonometry 2e, University Physics Vol. 1–3, and MIT OCW Linear Algebra (54 total STEM textbooks with lesson quizzes & Q&A).');
+        return;
+      }
+
+      if (lower.includes('estimate') || lower.includes('scope')) {
+        addLog('SOLUTIONS.ESTIMATE', raw, 'Estimated scope: 6–8 weeks, architecture + mobile + QA milestones ($6,500–$11,000 informational range). Ready to generate brief in NEXORA Solutions.');
+        return;
+      }
+
+      if (lower.includes('status')) {
+        addLog('CORE.STATUS', raw, 'NEXORA (Created by S.K Nexteam) online • Browser mode active • 18+ Android tools & 54 Academy books ready in the APK.');
+        return;
+      }
+
+      addLog('NEXARVIS CORE', raw, 'Command parsed by NEXARVIS Web Preview. Install the NEXORA Android APK for full offline Room v8 memory, hardware telemetry, workflows, and app plugins.');
+    }
+
+    function resolveApproval(approved) {
+      const box = document.getElementById('approvalBox');
+      box.classList.remove('active');
+      document.getElementById('orbStatus').textContent = 'STANDBY • READY FOR DIRECTIVE';
+      if (approved && pendingAlertCommand) {
+        addLog('APPROVED • PRISM', pendingAlertCommand, 'Operator approved. Informational PRISM price alert registered.');
+      } else if (pendingAlertCommand) {
+        addLog('DENIED', pendingAlertCommand, 'Action cancelled by operator. No changes made.');
+      }
+      pendingAlertCommand = null;
+    }
+
+    function toggleVoice() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const orb = document.getElementById('heroOrb');
+      const status = document.getElementById('orbStatus');
+      if (!SpeechRec) {
+        addLog('VOICE NOTICE', 'Microphone activation', 'Web Speech API is not supported in this browser; typed command input remains active.');
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      orb.classList.add('listening');
+      status.textContent = 'LISTENING FOR DIRECTIVE...';
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('cmdInput').value = transcript;
+        orb.classList.remove('listening');
+        status.textContent = 'TRANSCRIPT READY — PRESS EXECUTE';
+      };
+      rec.onerror = () => {
+        orb.classList.remove('listening');
+        status.textContent = 'STANDBY • READY FOR DIRECTIVE';
+      };
+      rec.onend = () => { orb.classList.remove('listening'); };
+      rec.start();
+    }
+
+    function gradeQuiz(btn, isCorrect) {
+      document.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      document.getElementById('quizFeedback').textContent = isCorrect
+        ? 'Correct! By the power rule, d/dx(3x² + 5x) = 6x + 5.'
+        : 'Not quite — apply the power rule d/dx(xⁿ) = n·xⁿ⁻¹ to each term.';
+    }
+  </script>
+</body>
+</html>

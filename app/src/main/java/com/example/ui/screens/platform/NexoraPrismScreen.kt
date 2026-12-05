@@ -1053,7 +1053,7 @@ fun NexoraPrismScreen(
                                         color = if (pnlPositive) SwissEmeraldWash else SwissCoralWash
                                     ) {
                                         Text(
-                                            text = String.format(Locale.US, "%+$%,.2f (%+.2f%%)", totalPnl, totalPnlPct),
+                                            text = "${formatSignedUsd(totalPnl)} (${String.format(Locale.US, "%+.2f%%", totalPnlPct)})",
                                             fontFamily = JetBrainsMonoFontFamily,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 11.5.sp,
@@ -1243,7 +1243,7 @@ fun NexoraPrismScreen(
                                             color = SwissTextPrimary
                                         )
                                         Text(
-                                            text = String.format(Locale.US, "%+$%,.2f (%+.1f%%)", pnl, pnlPct),
+                                            text = "${formatSignedUsd(pnl)} (${String.format(Locale.US, "%+.1f%%", pnlPct)})",
                                             fontFamily = JetBrainsMonoFontFamily,
                                             fontSize = 10.5.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -1283,4 +1283,9 @@ private fun formatCompactUsd(value: Double): String = when {
     value >= 1_000_000_000.0 -> String.format(Locale.US, "%.1fB", value / 1_000_000_000.0)
     value >= 1_000_000.0 -> String.format(Locale.US, "%.1fM", value / 1_000_000.0)
     else -> String.format(Locale.US, "%.0f", value)
+}
+
+private fun formatSignedUsd(value: Double): String {
+    val sign = if (value >= 0.0) "+" else "-"
+    return "$sign$${String.format(Locale.US, "%,.2f", kotlin.math.abs(value))}"
 }

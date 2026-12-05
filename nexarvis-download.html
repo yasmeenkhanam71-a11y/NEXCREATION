@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXARVIS — Android APK & Command Centre Installer</title>
+  <style>
+    :root {
+      --bg: #080D19;
+      --surface: #111A2B;
+      --elevated: #19243A;
+      --primary: #4778FF;
+      --cyan: #28C5F5;
+      --violet: #7565FF;
+      --text: #F5F7FF;
+      --muted: #929DB4;
+      --success: #00D6A0;
+      --warning: #FFB547;
+      --border: rgba(146, 157, 180, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(71, 120, 255, 0.24), transparent 45%),
+                  radial-gradient(circle at 85% 20%, rgba(40, 197, 245, 0.18), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 32px 18px 64px;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(145deg, #16233B 0%, #0E1627 100%);
+      border: 1px solid rgba(71, 120, 255, 0.45);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      background: rgba(40, 197, 245, 0.12);
+      border: 1px solid rgba(40, 197, 245, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    h1 span { color: var(--cyan); }
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 680px;
+      margin-bottom: 26px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #060B14;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(71, 120, 255, 0.42);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      background: var(--elevated);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-item {
+      background: rgba(8, 13, 25, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .meta-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .meta-value { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 4px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .card {
+      background: linear-gradient(160deg, var(--elevated), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .card h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .card p, .card li { color: var(--muted); font-size: 14px; }
+    .card ul, .card ol { padding-left: 18px; margin-top: 8px; display: grid; gap: 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: rgba(8, 13, 25, 0.8);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .note {
+      margin-top: 22px;
+      background: rgba(71, 120, 255, 0.1);
+      border: 1px solid rgba(71, 120, 255, 0.35);
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .note strong { color: var(--cyan); }
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="badge"><span class="dot"></span> ANDROID APK READY • NEXARVIS CORE</div>
+      <h1>NEXARVIS <span>Command Centre</span></h1>
+      <p class="subtitle">
+        Personal AI Command Centre with Dark Blue &amp; White 3D UI, voice &amp; typed tool execution,
+        explicit approval gates, persistent Room v8 memory &amp; automation workflows, and the
+        54-book Science &amp; Mathematics NEXORA Academy with per-lesson quizzes and Q&amp;A.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="./.build-outputs/app-debug.apk" download="NEXARVIS-app-debug.apk">
+          &#11015; Download Android APK (app-debug.apk)
+        </a>
+        <a class="btn-secondary" href="#install-guide">
+          Installation Instructions
+        </a>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-item">
+          <div class="meta-label">APK Artifact Path</div>
+          <div class="meta-value">.build-outputs/app-debug.apk</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Architecture</div>
+          <div class="meta-value">NEXARVIS Core + Room v8</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">NEXORA Academy</div>
+          <div class="meta-value">54 Open Textbooks + Quiz/Q&amp;A</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Visual Theme</div>
+          <div class="meta-value">Dark Blue &amp; White 3D</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>NEXARVIS Command Centre</h2>
+        <ul>
+          <li>Push-to-talk speech recognition, transcript review, and interruptible TTS replies.</li>
+          <li>Multi-step planner with strict tool registry, schema checks, and approval dialogs.</li>
+          <li>7 workspace sections: Command Centre, Tasks, Automations, Capabilities, Memory, Activity, Settings.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Connected NEXORA Divisions</h2>
+        <ul>
+          <li><strong>PRISM:</strong> Informational market search, watchlist, portfolio, and approval-gated price alerts.</li>
+          <li><strong>TOOLS:</strong> Local math calculator, unit converter, text summary, and reports.</li>
+          <li><strong>SOLUTIONS &amp; LABS:</strong> Project scope estimator, brief generation, and research lookup.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>NEXORA Academy (Science &amp; Math)</h2>
+        <ul>
+          <li>54 curated open textbooks across Mathematics, Physics, Chemistry, Biology, Astronomy, CS &amp; Engineering.</li>
+          <li>Every single lesson includes a graded 3-question Quiz with worked solutions and 3 interactive Q&amp;A cards.</li>
+          <li>One-tap flashcard generation and offline/PDF export for openly licensed titles.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="install-guide" class="note">
+      <strong>How to download &amp; install the APK:</strong>
+      <ol style="margin-top: 10px; padding-left: 20px; display: grid; gap: 6px;">
+        <li>In Google AI Studio, open the <strong>Settings menu</strong> and select <strong>Generate APK</strong> (or export the project ZIP and open <code>app/build/outputs/apk/debug/app-debug.apk</code> alongside this HTML file).</li>
+        <li>Transfer <code>app-debug.apk</code> to your Android phone (Android 8.0+).</li>
+        <li>Tap the APK file on your phone and allow <em>Install unknown apps</em> for your file manager or browser when prompted.</li>
+        <li>Launch <strong>NEXORA AI / NEXARVIS</strong> and sign in or use the Command Centre immediately.</li>
+      </ol>
+    </section>
+
+    <footer>
+      NEXORA • Created by S.K Nexteam — NEXARVIS Personal AI Command Centre
+    </footer>
+  </main>
+</body>
+</html>

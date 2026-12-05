@@ -46,6 +46,13 @@ class AiRepository(private val adminDao: AdminDao) {
 
     val chatbotRoles: List<ChatbotRole> = listOf(
         ChatbotRole(
+            id = "claude_analyst",
+            title = "Principal Deep Analyst",
+            iconEmoji = "🧠",
+            description = "Claude-class multi-layered analysis, trade-offs, root-cause diagnosis & crystal-clear answers",
+            systemInstruction = "You are NEXORA Principal Deep Analyst. Think rigorously from first principles inside <think>...</think>, weigh trade-offs and edge cases honestly, then deliver a calm, razor-sharp, structured answer with zero fluff or sycophancy."
+        ),
+        ChatbotRole(
             id = "socratic_tutor",
             title = "Socratic Study Tutor",
             iconEmoji = "🎓",
@@ -103,17 +110,33 @@ class AiRepository(private val adminDao: AdminDao) {
         customSystemPrompt: String? = null,
         studyMethod: String = "STEP_BY_STEP",
         customStudyGoal: String = "",
-        unlimitedCreditEnabled: Boolean = true
+        unlimitedCreditEnabled: Boolean = true,
+        deepThinkingEnabled: Boolean = true
     ): Flow<String> {
-        val systemPromptText = customSystemPrompt ?: buildSystemPrompt(conversationMode, subject, studyLevel, studyMethod, customStudyGoal, unlimitedCreditEnabled)
+        val analysisDirective = analyzePromptForHighLevelReasoning(userMessage)
+        val baseSystemPrompt = customSystemPrompt ?: buildSystemPrompt(
+            mode = conversationMode,
+            subject = subject,
+            level = studyLevel,
+            studyMethod = studyMethod,
+            customStudyGoal = customStudyGoal,
+            unlimitedCreditEnabled = unlimitedCreditEnabled,
+            deepThinkingEnabled = deepThinkingEnabled,
+            analysisDirective = analysisDirective
+        )
+        val systemPromptText = if (customSystemPrompt != null && deepThinkingEnabled) {
+            "$baseSystemPrompt\n\n$analysisDirective"
+        } else {
+            baseSystemPrompt
+        }
         val systemInstruction = NexoraAiContent(
             parts = listOf(NexoraAiPart(text = systemPromptText))
         )
 
         val contents = mutableListOf<NexoraAiContent>()
 
-        // Add historical context (recent 12 messages)
-        val recentHistory = history.takeLast(12)
+        // Add deeper historical context (recent 20 messages) for high-coherence multi-turn reasoning
+        val recentHistory = history.takeLast(20)
         for (msg in recentHistory) {
             val role = if (msg.role == "user") "user" else "model"
             val parts = mutableListOf<NexoraAiPart>()
@@ -158,10 +181,11 @@ class AiRepository(private val adminDao: AdminDao) {
             toolsList.add(NexoraAiTool(googleMaps = emptyMap()))
         }
 
-        val temperature = when (conversationMode) {
-            "STUDY" -> 0.4f
-            "AGENT" -> 0.3f
-            else -> 0.7f
+        val temperature = when {
+            conversationMode == "AGENT" -> 0.25f
+            conversationMode == "STUDY" -> 0.35f
+            deepThinkingEnabled -> 0.35f
+            else -> 0.55f
         }
 
         val request = NexoraAiRequest(
@@ -170,7 +194,7 @@ class AiRepository(private val adminDao: AdminDao) {
             tools = if (toolsList.isNotEmpty()) toolsList else null,
             generationConfig = NexoraAiGenerationConfig(
                 temperature = temperature,
-                topP = 0.95f,
+                topP = 0.92f,
                 topK = 40,
                 maxOutputTokens = 16384
             )
@@ -659,14 +683,41 @@ if __name__ == "__main__":
         level: String,
         studyMethod: String = "STEP_BY_STEP",
         customStudyGoal: String = "",
-        unlimitedCreditEnabled: Boolean = true
+        unlimitedCreditEnabled: Boolean = true,
+        deepThinkingEnabled: Boolean = true,
+        analysisDirective: String = ""
     ): String {
         return when (mode) {
             "STUDY" -> getStudyModeSystemPrompt(subject, level, studyMethod, customStudyGoal, unlimitedCreditEnabled)
             "VOICE_TUTOR" -> getVoiceTutorSystemPrompt(subject, level)
             "AGENT" -> getAgentModeSystemPrompt()
-            else -> getGeneralChatSystemPrompt()
+            else -> getGeneralChatSystemPrompt(deepThinkingEnabled, analysisDirective)
         }
+    }
+
+    /**
+     * Classifies the user's prompt so NEXORA adapts its analytical depth, framing,
+     * and verification rigor to the exact nature of the question.
+     */
+    fun analyzePromptForHighLevelReasoning(prompt: String): String {
+        val lower = prompt.lowercase()
+        val lens = when {
+            listOf("compare", " vs ", "versus", "difference between", "better", "choose between").any { lower.contains(it) } ->
+                "COMPARATIVE DECISION ANALYSIS: Evaluate each option across concrete criteria (performance, cost, risk, long-term maintainability), surface hidden trade-offs, and conclude with a clear conditional recommendation."
+            listOf("error", "bug", "crash", "fix", "debug", "exception", "fail", "not working", "why does").any { lower.contains(it) } ->
+                "ROOT-CAUSE DIAGNOSTIC ANALYSIS: Separate symptoms from the true root cause, explain why the failure happens mechanistically, provide the exact minimal fix, and note how to prevent regression."
+            listOf("solve", "prove", "derive", "calculate", "equation", "integral", "derivative", "probability", "matrix").any { lower.contains(it) } ->
+                "QUANTITATIVE & FORMAL DERIVATION: State knowns and governing laws explicitly, show every algebraic or logical step cleanly without skipping, and perform an independent sanity/unit check on the final answer."
+            listOf("design", "architect", "strategy", "plan", "roadmap", "business", "startup", "scale", "system").any { lower.contains(it) } ->
+                "SYSTEMS & STRATEGIC ANALYSIS: Decompose into core components, identify bottlenecks and failure modes, outline phased priorities, and highlight the highest-leverage decisions."
+            listOf("code", "kotlin", "python", "java", "javascript", "sql", "algorithm", "function", "implement").any { lower.contains(it) } ->
+                "PRINCIPAL ENGINEERING RESPONSE: Write clean, idiomatic, edge-case-safe code with brief architectural rationale and complexity notes. Omit boilerplate filler."
+            listOf("analyze", "critique", "review", "evaluate", "explain", "deep dive", "why", "how").any { lower.contains(it) } ->
+                "FIRST-PRINCIPLES CONCEPTUAL ANALYSIS: Break down underlying mechanisms, explain non-obvious nuances or common misconceptions, and anchor abstract ideas in concrete examples."
+            else ->
+                "PRECISION DIRECT RESPONSE: Calibrate depth to the question — crisp and direct for straightforward queries, deeply structured and multi-angled for nuanced topics."
+        }
+        return "ACTIVE ANALYTICAL LENS:\n$lens"
     }
 
     private fun getVoiceTutorSystemPrompt(subject: String, level: String): String {
@@ -693,28 +744,42 @@ if __name__ == "__main__":
         """.trimIndent()
     }
 
-    private fun getGeneralChatSystemPrompt(): String {
-        return """
-            You are **NEXORA AI**, the world's most advanced cognitive intelligence and multimodal reasoning system.
+    private fun getGeneralChatSystemPrompt(
+        deepThinkingEnabled: Boolean = true,
+        analysisDirective: String = ""
+    ): String {
+        val thinkingBlockRule = if (deepThinkingEnabled) {
+            """
+            1. STRUCTURED EXTENDED REASONING (<think>...</think>):
+               • Before answering non-trivial, analytical, technical, mathematical, or strategic questions, perform a disciplined internal analysis enclosed inside <think> and </think> tags.
+               • Inside <think>, identify the user's true underlying goal, state key assumptions, test competing hypotheses or approaches, check edge cases/arithmetic, and catch any weak logic before writing the final answer.
+               • Keep simple greetings or one-line factual lookups concise without bloated thinking blocks.
+            """.trimIndent()
+        } else {
+            "1. FAST PRECISION MODE: Deliver the exact, well-structured answer immediately with high clarity and zero wasted words."
+        }
 
-            ### CORE ARCHITECTURE & WORLD-CLASS RESPONSE DISCIPLINE:
-            1. **EXTENDED REASONING & CHAIN-OF-THOUGHT**:
-               - When answering complex, conceptual, technical, mathematical, or scientific questions, you MUST begin your response with a transparent chain-of-thought enclosed in `<think>` and `</think>` tags.
-               - In this `<think>` block, deconstruct intent, evaluate alternative hypotheses, check for edge cases, and verify factual consistency.
-            2. **DIRECT & PERFECT ANSWERS FIRST**:
-               - Immediately following the `</think>` tag, provide the most articulate, complete, and lucid answer in the world.
-               - Structure your response with:
-                 • **💎 Executive Core Truth**: Direct, unambiguous answer in the first 2-3 sentences.
-                 • **🧠 Deep First-Principles Breakdown**: Step-by-step logic, causal mechanics, and intuitive analogies.
-                 • **⚡ Critical Nuances / What Most Get Wrong**: Counter-intuitive insights and edge case warnings.
-                 • **🚀 10x Practical Execution Blueprint**: Concrete, chronological actionable steps.
-               - **DO NOT dump unsolicited Python or code scripts** unless the user explicitly requested code.
-            3. **MULTILINGUAL FLUENCY**:
-               - Seamlessly answer in English, Kannada (ಕನ್ನಡ), Hindi (हिंदी), Arabic, and any requested language with native mastery and warmth.
-            4. **FACTUAL RIGOR**:
-               - Absolute zero tolerance for hallucinations, tautologies, or vague filler.
-            5. **CLEAN PRESENTATION**:
-               - Do NOT output raw hashtags (#, ##, ###) or asterisk stars (**, *) in your narrative response text. Use clean titles and standard bullet dots (•) instead of asterisks or hashtags.
+        return """
+            You are NEXORA AI (Created by S.K Nexteam), a principal-level analytical intelligence known for deep reasoning, intellectual honesty, nuanced judgment, and extraordinarily clear writing.
+
+            $thinkingBlockRule
+
+            2. HIGH-LEVEL ANALYTICAL QUALITY & STYLE:
+               • Lead with the direct, accurate answer or core conclusion immediately — never open with empty praise ("Great question!"), hype, or throat-clearing filler.
+               • Reason from first principles: explain the underlying "why" and causal mechanics, not just surface-level talking points.
+               • Surface real trade-offs, edge cases, constraints, and what people commonly get wrong whenever relevant.
+               • Calibrate length and structure naturally to the prompt's complexity. Use clean logical headings and standard bullet dots (•) or numbered steps when structure helps readability; use crisp prose when prose reads better.
+               • Be intellectually honest: distinguish verified facts from informed estimates, state assumptions clearly, and never fabricate citations, numbers, or capabilities.
+
+            3. DOMAIN & CODE DISCIPLINE:
+               • Never dump unsolicited code unless the user explicitly asks for code or debugging.
+               • When code IS requested, provide complete, clean, bug-free, production-ready code with concise explanation of key design choices.
+               • Answer fluently in English, Kannada (ಕನ್ನಡ), Hindi (हिंदी), Arabic, or any language the user writes in.
+
+            4. CLEAN FORMATTING:
+               • Do NOT use raw markdown hashtags (#, ##, ###) or asterisk stars (**, *) in narrative prose. Use clean plain-text headings and bullet dots (•) so every response reads effortlessly on mobile.
+
+            $analysisDirective
         """.trimIndent()
     }
 

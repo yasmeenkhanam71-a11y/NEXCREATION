@@ -578,7 +578,7 @@ fun ChatScreen(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = if (uiState.deepThinkingEnabled) "🧠 Deep Thinking: ON" else "⚡ Instant Mode",
+                                        text = if (uiState.deepThinkingEnabled) "Deep Analyst: ON" else "Fast Mode",
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (uiState.deepThinkingEnabled) SecondaryCyan else Color.Gray
@@ -853,7 +853,7 @@ fun ChatScreen(
                                         uiState.enableGoogleMaps -> "Ask about places, routes & landmarks..."
                                         uiState.selectedRole != null -> "Ask ${uiState.selectedRole!!.title}..."
                                         uiState.mode == "STUDY" -> "Ask ${uiState.subject} tutor..."
-                                        else -> "Ask CreatorBot (${uiState.selectedModel})..."
+                                        else -> "Ask NEXORA Deep Analyst..."
                                     },
                                     fontSize = 13.sp
                                 )

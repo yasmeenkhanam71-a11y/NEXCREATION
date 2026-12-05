@@ -202,7 +202,7 @@ class NexoraRedesignAndSecurityTest {
     @Test
     fun primaryDestinations_andStudioCards_preserveAllKeyRoutesIncludingFlashcards() {
         val primaryRoutes = QUANTUM_PRIMARY_DESTINATIONS.map { it.route }
-        assertEquals(listOf("dashboard", "chat", "flashcards", "nexora_tools", "profile"), primaryRoutes)
+        assertEquals(listOf("dashboard", "nexarvis", "chat", "nexora_academy", "profile"), primaryRoutes)
 
         val divisionRoutes = com.example.ui.components.NEXORA_DIVISION_DESTINATIONS.map { it.route }
         assertEquals(

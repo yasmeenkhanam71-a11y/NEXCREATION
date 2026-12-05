@@ -26,7 +26,7 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    private val _appDarkMode = MutableStateFlow(false) // Neo-Swiss Futurism clean light mode by default
+    private val _appDarkMode = MutableStateFlow(true) // Dark Blue & White 3D NEXARVIS Command-Centre theme by default
     val appDarkMode: StateFlow<Boolean> = _appDarkMode.asStateFlow()
 
     private val _isSessionChecked = MutableStateFlow(false)

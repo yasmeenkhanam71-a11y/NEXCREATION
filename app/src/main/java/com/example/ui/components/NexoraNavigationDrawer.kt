@@ -1,7 +1,6 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,33 +21,34 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AltRoute
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Engineering
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ShowChart
-import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material.icons.filled.Style
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material.icons.outlined.AltRoute
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Engineering
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.material.icons.outlined.SmartToy
+import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,13 +67,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.InterFontFamily
-import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.SpaceGroteskFontFamily
 import com.example.ui.theme.SwissBackground
-import com.example.ui.theme.SwissBlueWash
 import com.example.ui.theme.SwissBorder
 import com.example.ui.theme.SwissEmerald
-import com.example.ui.theme.SwissEmeraldWash
 import com.example.ui.theme.SwissPrimaryBlue
 import com.example.ui.theme.SwissSurface
 import com.example.ui.theme.SwissSurfaceSubtle
@@ -97,66 +94,67 @@ data class DrawerNavSection(
 
 val NEXORA_DRAWER_SECTIONS = listOf(
     DrawerNavSection(
-        title = "NEXORA DIVISIONS",
+        title = "Platform divisions",
         items = listOf(
-            DrawerNavItem("nexora_prism", "NEXORA Prism", "nexora_prism", Icons.Default.ShowChart, badge = "Crypto"),
-            DrawerNavItem("nexora_tools", "NEXORA Tools", "nexora_tools", Icons.Default.Build, badge = "Local"),
-            DrawerNavItem("nexora_solutions", "NEXORA Solutions", "nexora_solutions", Icons.Default.Engineering, badge = "Builds"),
-            DrawerNavItem("nexora_labs", "NEXORA Labs", "nexora_labs", Icons.Default.Science, badge = "Research"),
-            DrawerNavItem("nexora_academy", "NEXORA Academy", "nexora_academy", Icons.Default.School, badge = "Free Books")
+            DrawerNavItem("nexora_prism", "NEXORA Prism", "nexora_prism", Icons.Outlined.ShowChart),
+            DrawerNavItem("nexora_tools", "NEXORA Tools", "nexora_tools", Icons.Outlined.Build),
+            DrawerNavItem("nexora_solutions", "NEXORA Solutions", "nexora_solutions", Icons.Outlined.Engineering),
+            DrawerNavItem("nexora_labs", "NEXORA Labs", "nexora_labs", Icons.Outlined.Science),
+            DrawerNavItem("nexora_academy", "NEXORA Academy", "nexora_academy", Icons.Outlined.School)
         )
     ),
     DrawerNavSection(
-        title = "MAIN WORKSPACE",
+        title = "Workspace",
         items = listOf(
-            DrawerNavItem("home", "Home Dashboard", "dashboard", Icons.Default.Home),
-            DrawerNavItem("chat", "AI Chat & Reasoning", "chat", Icons.Default.Chat, badge = "Smart"),
-            DrawerNavItem("flashcards", "Flashcard Decks", "flashcards", Icons.Default.Style, badge = "3D Recall"),
-            DrawerNavItem("study", "Study Hub", "study_mode", Icons.Default.Description, badge = "Degrees"),
-            DrawerNavItem("upgrade", "VIP Upgrade & Plans", "upgrade", Icons.Default.WorkspacePremium, badge = "Pro"),
-            DrawerNavItem("payment", "UPI Scan & Pay", "payment", Icons.Default.QrCodeScanner, badge = "Pay"),
-            DrawerNavItem("create", "Create Studio Center", "create_center", Icons.Default.AutoAwesome, badge = "Hub"),
-            DrawerNavItem("projects", "Project Workspace", "project_workspace", Icons.Default.Folder)
+            DrawerNavItem("home", "Home Dashboard", "dashboard", Icons.Outlined.Home),
+            DrawerNavItem("nexarvis", "NEXARVIS Command Centre", "nexarvis", Icons.Outlined.Sensors),
+            DrawerNavItem("chat", "AI Chat & Reasoning", "chat", Icons.Outlined.ChatBubbleOutline),
+            DrawerNavItem("flashcards", "Flashcard Decks", "flashcards", Icons.Outlined.Style),
+            DrawerNavItem("study", "Study Hub", "study_mode", Icons.Outlined.Description),
+            DrawerNavItem("upgrade", "Plans & Credits", "upgrade", Icons.Outlined.WorkspacePremium),
+            DrawerNavItem("payment", "UPI Scan & Pay", "payment", Icons.Outlined.QrCodeScanner),
+            DrawerNavItem("create", "Create Studio Center", "create_center", Icons.Outlined.AutoAwesome),
+            DrawerNavItem("projects", "Project Workspace", "project_workspace", Icons.Outlined.Folder)
         )
     ),
     DrawerNavSection(
-        title = "GENERATIVE MEDIA",
+        title = "Media",
         items = listOf(
-            DrawerNavItem("images", "Image Studio", "image_studio", Icons.Default.Image, badge = "Images"),
-            DrawerNavItem("video", "Video Studio", "video_studio", Icons.Default.Movie, badge = "Video"),
-            DrawerNavItem("music", "Music Studio", "music_studio", Icons.Default.MusicNote, badge = "Music"),
-            DrawerNavItem("voice", "Voice & Transcribe", "voice_conversation", Icons.Default.Mic, badge = "Audio")
+            DrawerNavItem("images", "Image Studio", "image_studio", Icons.Outlined.Image),
+            DrawerNavItem("video", "Video Studio", "video_studio", Icons.Outlined.Movie),
+            DrawerNavItem("music", "Music Studio", "music_studio", Icons.Outlined.MusicNote),
+            DrawerNavItem("voice", "Voice & Transcribe", "voice_conversation", Icons.Outlined.Mic)
         )
     ),
     DrawerNavSection(
-        title = "BUILD & CODE",
+        title = "Build & code",
         items = listOf(
-            DrawerNavItem("python", "Python Function & System", "python_system", Icons.Default.Code, badge = "Python"),
-            DrawerNavItem("code", "Code Studio IDE", "code_studio", Icons.Default.Code, badge = "Sandbox"),
-            DrawerNavItem("app_web", "App & Website Builder", "app_web_studio", Icons.Default.Language, badge = "Preview")
+            DrawerNavItem("python", "Python Function & System", "python_system", Icons.Outlined.Code),
+            DrawerNavItem("code", "Code Studio IDE", "code_studio", Icons.Outlined.Code),
+            DrawerNavItem("app_web", "App & Website Builder", "app_web_studio", Icons.Outlined.Language)
         )
     ),
     DrawerNavSection(
-        title = "DEVICE & AUTOMATION",
+        title = "Device & automation",
         items = listOf(
-            DrawerNavItem("device_control", "Device Controller", "device_control", Icons.Default.Tune, badge = "Device"),
-            DrawerNavItem("automation_studio", "Automation Work Studio", "automation_studio", Icons.Default.AltRoute, badge = "Flows")
+            DrawerNavItem("device_control", "Device Controller", "device_control", Icons.Outlined.Tune),
+            DrawerNavItem("automation_studio", "Automation Work Studio", "automation_studio", Icons.Outlined.AltRoute)
         )
     ),
     DrawerNavSection(
-        title = "INTELLIGENCE & PLUGINS",
+        title = "Intelligence & plugins",
         items = listOf(
-            DrawerNavItem("agents", "AI Agent Platform", "agent_mode", Icons.Default.SmartToy, badge = "8 Agents"),
-            DrawerNavItem("plugins", "Plugin Hub & Router", "plugin_hub", Icons.Default.Extension, badge = "15 APIs"),
-            DrawerNavItem("files", "File Analysis Studio", "file_analysis", Icons.Default.Description, badge = "Docs"),
-            DrawerNavItem("vision", "Camera & Vision OCR", "camera_vision", Icons.Default.PhotoCamera, badge = "Spatial")
+            DrawerNavItem("agents", "AI Agent Platform", "agent_mode", Icons.Outlined.SmartToy),
+            DrawerNavItem("plugins", "Plugin Hub & Router", "plugin_hub", Icons.Outlined.Extension),
+            DrawerNavItem("files", "File Analysis Studio", "file_analysis", Icons.Outlined.Description),
+            DrawerNavItem("vision", "Camera & Vision OCR", "camera_vision", Icons.Outlined.PhotoCamera)
         )
     ),
     DrawerNavSection(
-        title = "SYSTEM & PREFERENCES",
+        title = "System",
         items = listOf(
-            DrawerNavItem("profile", "Settings & Profile", "profile", Icons.Default.Settings),
-            DrawerNavItem("admin", "Admin Console", "admin", Icons.Default.Security, badge = "Monitor")
+            DrawerNavItem("profile", "Settings & Profile", "profile", Icons.Outlined.Settings),
+            DrawerNavItem("admin", "Admin Console", "admin", Icons.Outlined.Security)
         )
     )
 )
@@ -172,7 +170,7 @@ fun NexoraDrawerSheetContent(
 ) {
     ModalDrawerSheet(
         modifier = modifier
-            .width(316.dp)
+            .width(304.dp)
             .fillMaxHeight(),
         drawerContainerColor = SwissSurface,
         drawerContentColor = SwissTextPrimary
@@ -183,129 +181,76 @@ fun NexoraDrawerSheetContent(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            // Neo-Swiss Brand Header
-            Column(
+            // Header
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SwissBackground)
-                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                    .padding(start = 20.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        NexoraFoldedNMark(size = 32.dp)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(
-                                text = "NEXORA",
-                                fontFamily = SpaceGroteskFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                color = SwissTextPrimary,
-                                letterSpacing = 1.4.sp
-                            )
-                            Text(
-                                text = "MULTI-PRODUCT PLATFORM",
-                                fontFamily = JetBrainsMonoFontFamily,
-                                color = SwissPrimaryBlue,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 9.sp,
-                                letterSpacing = 0.8.sp
-                            )
-                        }
-                    }
-
-                    IconButton(
-                        onClick = onClose,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .testTag("close_drawer_button")
-                    ) {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = "Close Slidebar",
-                            tint = SwissTextSecondary,
-                            modifier = Modifier.size(20.dp)
+                    NexoraFoldedNMark(size = 28.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "NEXORA",
+                            fontFamily = SpaceGroteskFontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 17.sp,
+                            color = SwissTextPrimary,
+                            letterSpacing = 1.sp
+                        )
+                        Text(
+                            text = userName?.takeIf { it.isNotBlank() } ?: userEmail ?: "Workspace",
+                            fontFamily = InterFontFamily,
+                            fontSize = 12.sp,
+                            color = SwissTextSecondary,
+                            maxLines = 1
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // User Status Bar
-                Row(
+                IconButton(
+                    onClick = onClose,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(SwissSurface)
-                        .border(1.dp, SwissBorder, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .size(48.dp)
+                        .testTag("close_drawer_button")
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(SwissEmerald)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = userName?.takeIf { it.isNotBlank() } ?: userEmail ?: "NEXORA Member",
-                            fontFamily = InterFontFamily,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = SwissTextPrimary,
-                            maxLines = 1
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(SwissPrimaryBlue)
-                            .clickable {
-                                onClose()
-                                onNavigate("upgrade")
-                            }
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "PRO",
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = "Close Menu",
+                        tint = SwissTextSecondary,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
 
             HorizontalDivider(color = SwissBorder, thickness = 1.dp)
 
-            // Scrollable Sections (All 5 NEXORA Divisions at top + Core Workspace & Studios)
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .padding(horizontal = 12.dp, vertical = 12.dp)
             ) {
                 NEXORA_DRAWER_SECTIONS.forEachIndexed { sIdx, section ->
+                    if (sIdx > 0) {
+                        HorizontalDivider(
+                            color = SwissBorder,
+                            thickness = 1.dp,
+                            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp)
+                        )
+                    }
                     Text(
                         text = section.title,
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontFamily = InterFontFamily,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Medium,
                         color = SwissTextMuted,
-                        letterSpacing = 0.8.sp,
-                        modifier = Modifier.padding(start = 12.dp, top = if (sIdx == 0) 4.dp else 16.dp, bottom = 6.dp)
+                        modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)
                     )
 
                     section.items.forEach { item ->
@@ -317,7 +262,7 @@ fun NexoraDrawerSheetContent(
                                     imageVector = item.icon,
                                     contentDescription = item.label,
                                     tint = if (isSelected) SwissPrimaryBlue else SwissTextSecondary,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                             },
                             label = {
@@ -325,27 +270,9 @@ fun NexoraDrawerSheetContent(
                                     text = item.label,
                                     fontFamily = InterFontFamily,
                                     fontSize = 13.5.sp,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (isSelected) SwissPrimaryBlue else SwissTextPrimary
                                 )
-                            },
-                            badge = {
-                                item.badge?.let { b ->
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(999.dp))
-                                            .background(if (isSelected) SwissPrimaryBlue else SwissSurfaceSubtle)
-                                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = b,
-                                            fontFamily = JetBrainsMonoFontFamily,
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (isSelected) Color.White else SwissTextSecondary
-                                        )
-                                    }
-                                }
                             },
                             selected = isSelected,
                             onClick = {
@@ -353,12 +280,12 @@ fun NexoraDrawerSheetContent(
                                 onNavigate(item.route)
                             },
                             colors = NavigationDrawerItemDefaults.colors(
-                                selectedContainerColor = SwissBlueWash,
+                                selectedContainerColor = SwissSurfaceSubtle,
                                 unselectedContainerColor = Color.Transparent
                             ),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
-                                .padding(vertical = 2.dp)
+                                .padding(vertical = 1.dp)
                                 .testTag("drawer_item_${item.id}")
                         )
                     }
@@ -367,45 +294,30 @@ fun NexoraDrawerSheetContent(
 
             HorizontalDivider(color = SwissBorder, thickness = 1.dp)
 
-            // Footer Status Strip
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(SwissBackground)
+                    .clickable {
+                        onClose()
+                        onNavigate("profile")
+                    }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column {
-                    Text(
-                        text = "NEXORA Intelligence",
-                        fontFamily = SpaceGroteskFontFamily,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SwissTextPrimary
-                    )
-                    Text(
-                        text = "5 Divisions · Local + Cloud Ready",
-                        fontFamily = InterFontFamily,
-                        fontSize = 10.5.sp,
-                        color = SwissTextSecondary
-                    )
-                }
-
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(SwissEmeraldWash)
-                        .padding(horizontal = 9.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = "AI ACTIVE",
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SwissEmerald
-                    )
-                }
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(SwissEmerald)
+                )
+                Text(
+                    text = "Local & cloud ready",
+                    fontFamily = InterFontFamily,
+                    fontSize = 12.sp,
+                    color = SwissTextSecondary
+                )
             }
         }
     }

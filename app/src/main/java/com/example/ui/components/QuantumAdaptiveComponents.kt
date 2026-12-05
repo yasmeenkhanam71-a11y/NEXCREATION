@@ -18,25 +18,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.ChatBubble
-import androidx.compose.material.icons.filled.Engineering
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.ShowChart
-import androidx.compose.material.icons.filled.Style
-import androidx.compose.material.icons.outlined.Build
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Engineering
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.PersonOutline
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.ShowChart
-import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Engineering
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.ShowChart
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -55,6 +47,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -64,20 +57,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.InterFontFamily
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.Nexarvis3DPrimaryGradient
+import com.example.ui.theme.NexarvisBorder
+import com.example.ui.theme.NexarvisCyan
+import com.example.ui.theme.NexarvisMutedText
+import com.example.ui.theme.NexarvisPrimaryBlue
+import com.example.ui.theme.NexarvisSecondaryText
+import com.example.ui.theme.NexarvisSurface
+import com.example.ui.theme.NexarvisSurfaceElevated
+import com.example.ui.theme.NexarvisWhiteText
 import com.example.ui.theme.SpaceGroteskFontFamily
-import com.example.ui.theme.SwissBackground
-import com.example.ui.theme.SwissBlueWash
-import com.example.ui.theme.SwissBorder
-import com.example.ui.theme.SwissPrimaryBlue
-import com.example.ui.theme.SwissSurface
-import com.example.ui.theme.SwissTextMuted
-import com.example.ui.theme.SwissTextPrimary
 
-enum class QuantumWindowSize {
-    COMPACT,
-    MEDIUM,
-    EXPANDED
-}
+enum class QuantumWindowSize { COMPACT, MEDIUM, EXPANDED }
 
 fun quantumWindowSizeForWidth(width: Dp): QuantumWindowSize = when {
     width < 600.dp -> QuantumWindowSize.COMPACT
@@ -94,91 +85,32 @@ data class QuantumNavDestination(
 )
 
 val QUANTUM_PRIMARY_DESTINATIONS = listOf(
-    QuantumNavDestination(
-        route = "dashboard",
-        label = "Home",
-        selectedIcon = Icons.Filled.Home,
-        unselectedIcon = Icons.Outlined.Home
-    ),
-    QuantumNavDestination(
-        route = "chat",
-        label = "Chat",
-        selectedIcon = Icons.Filled.ChatBubble,
-        unselectedIcon = Icons.Outlined.ChatBubbleOutline
-    ),
-    QuantumNavDestination(
-        route = "flashcards",
-        label = "Cards",
-        selectedIcon = Icons.Filled.Style,
-        unselectedIcon = Icons.Outlined.Style
-    ),
-    QuantumNavDestination(
-        route = "nexora_tools",
-        label = "Tools",
-        selectedIcon = Icons.Filled.Build,
-        unselectedIcon = Icons.Outlined.Build
-    ),
-    QuantumNavDestination(
-        route = "profile",
-        label = "Profile",
-        selectedIcon = Icons.Filled.Person,
-        unselectedIcon = Icons.Outlined.PersonOutline
-    )
+    QuantumNavDestination("dashboard", "Home", Icons.Rounded.Home, Icons.Rounded.Home),
+    QuantumNavDestination("nexarvis", "NEXARVIS", Icons.Rounded.Sensors, Icons.Rounded.Sensors),
+    QuantumNavDestination("chat", "Chat", Icons.Rounded.Forum, Icons.Rounded.Forum),
+    QuantumNavDestination("nexora_academy", "Academy", Icons.Rounded.School, Icons.Rounded.School),
+    QuantumNavDestination("profile", "Profile", Icons.Rounded.Person, Icons.Rounded.Person)
 )
 
 val NEXORA_DIVISION_DESTINATIONS = listOf(
-    QuantumNavDestination(
-        route = "nexora_prism",
-        label = "Prism",
-        selectedIcon = Icons.Filled.ShowChart,
-        unselectedIcon = Icons.Outlined.ShowChart
-    ),
-    QuantumNavDestination(
-        route = "nexora_tools",
-        label = "Tools",
-        selectedIcon = Icons.Filled.Build,
-        unselectedIcon = Icons.Outlined.Build
-    ),
-    QuantumNavDestination(
-        route = "nexora_solutions",
-        label = "Solutions",
-        selectedIcon = Icons.Filled.Engineering,
-        unselectedIcon = Icons.Outlined.Engineering
-    ),
-    QuantumNavDestination(
-        route = "nexora_labs",
-        label = "Labs",
-        selectedIcon = Icons.Filled.Science,
-        unselectedIcon = Icons.Outlined.Science
-    ),
-    QuantumNavDestination(
-        route = "nexora_academy",
-        label = "Academy",
-        selectedIcon = Icons.Filled.School,
-        unselectedIcon = Icons.Outlined.School
-    )
+    QuantumNavDestination("nexora_prism", "Prism", Icons.Rounded.ShowChart, Icons.Rounded.ShowChart),
+    QuantumNavDestination("nexora_tools", "Tools", Icons.Rounded.Build, Icons.Rounded.Build),
+    QuantumNavDestination("nexora_solutions", "Solutions", Icons.Rounded.Engineering, Icons.Rounded.Engineering),
+    QuantumNavDestination("nexora_labs", "Labs", Icons.Rounded.Science, Icons.Rounded.Science),
+    QuantumNavDestination("nexora_academy", "Academy", Icons.Rounded.School, Icons.Rounded.School)
 )
 
-/**
- * Neo-Swiss Futurism white mobile bottom navigation bar with crisp hairline top rule
- * and royal blue active indicator.
- */
 @Composable
 fun QuantumBottomNavBar(
     currentRoute: String,
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SwissSurface)
-            .testTag("quantum_bottom_nav")
-    ) {
-        HorizontalDivider(thickness = 1.dp, color = SwissBorder)
+    Column(modifier = modifier.fillMaxWidth().background(NexarvisSurface).testTag("quantum_bottom_nav")) {
+        HorizontalDivider(thickness = 1.dp, color = NexarvisBorder)
         NavigationBar(
-            containerColor = SwissSurface,
-            contentColor = SwissTextPrimary,
+            containerColor = NexarvisSurface,
+            contentColor = NexarvisWhiteText,
             tonalElevation = 0.dp,
             windowInsets = NavigationBarDefaults.windowInsets
         ) {
@@ -186,32 +118,16 @@ fun QuantumBottomNavBar(
                 val selected = currentRoute == dest.route
                 NavigationBarItem(
                     selected = selected,
-                    onClick = {
-                        if (!selected) onNavigate(dest.route)
-                    },
+                    onClick = { if (!selected) onNavigate(dest.route) },
                     modifier = Modifier.testTag("quantum_bottom_nav_${dest.route}"),
-                    icon = {
-                        Icon(
-                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                            contentDescription = dest.label,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = dest.label,
-                            fontFamily = InterFontFamily,
-                            fontSize = 11.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            maxLines = 1
-                        )
-                    },
+                    icon = { Icon(if (selected) dest.selectedIcon else dest.unselectedIcon, dest.label, modifier = Modifier.size(21.dp)) },
+                    label = { Text(dest.label, fontFamily = InterFontFamily, fontSize = 10.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1) },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = SwissPrimaryBlue,
-                        selectedTextColor = SwissPrimaryBlue,
-                        indicatorColor = SwissBlueWash,
-                        unselectedIconColor = SwissTextMuted,
-                        unselectedTextColor = SwissTextMuted
+                        selectedIconColor = NexarvisCyan,
+                        selectedTextColor = NexarvisWhiteText,
+                        indicatorColor = NexarvisSurfaceElevated,
+                        unselectedIconColor = NexarvisMutedText,
+                        unselectedTextColor = NexarvisMutedText
                     )
                 )
             }
@@ -219,10 +135,6 @@ fun QuantumBottomNavBar(
     }
 }
 
-/**
- * Persistent Neo-Swiss white navigation rail for tablet, foldable, and landscape screens (>= 600.dp)
- * featuring Core Workspace + all five NEXORA Divisions (Prism, Tools, Solutions, Labs, Academy).
- */
 @Composable
 fun QuantumNavigationRail(
     currentRoute: String,
@@ -231,183 +143,90 @@ fun QuantumNavigationRail(
     modifier: Modifier = Modifier
 ) {
     val coreItems = listOf(
-        QuantumNavDestination("dashboard", "Home", Icons.Filled.Home, Icons.Outlined.Home),
-        QuantumNavDestination("chat", "Chat", Icons.Filled.ChatBubble, Icons.Outlined.ChatBubbleOutline),
-        QuantumNavDestination("flashcards", "Cards", Icons.Filled.Style, Icons.Outlined.Style)
+        QuantumNavDestination("dashboard", "Home", Icons.Rounded.Home, Icons.Rounded.Home),
+        QuantumNavDestination("nexarvis", "NEXARVIS", Icons.Rounded.Sensors, Icons.Rounded.Sensors),
+        QuantumNavDestination("chat", "Chat", Icons.Rounded.Forum, Icons.Rounded.Forum),
+        QuantumNavDestination("flashcards", "Cards", Icons.Rounded.Style, Icons.Rounded.Style)
     )
-    val profileItem = QuantumNavDestination("profile", "Profile", Icons.Filled.Person, Icons.Outlined.PersonOutline)
+    val profileItem = QuantumNavDestination("profile", "Profile", Icons.Rounded.Person, Icons.Rounded.Person)
 
-    Row(
-        modifier = modifier
-            .fillMaxHeight()
-            .background(SwissSurface)
-            .testTag("quantum_nav_rail")
-    ) {
+    Row(modifier = modifier.fillMaxHeight().background(NexarvisSurface).testTag("quantum_nav_rail")) {
         NavigationRail(
-            containerColor = SwissSurface,
-            contentColor = SwissTextPrimary,
+            containerColor = NexarvisSurface,
+            contentColor = NexarvisWhiteText,
             windowInsets = NavigationRailDefaults.windowInsets,
             header = {
                 Spacer(modifier = Modifier.height(10.dp))
                 Box(
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(SwissBackground)
-                        .border(1.dp, SwissBorder, RoundedCornerShape(14.dp))
+                        .shadow(6.dp, RoundedCornerShape(12.dp), spotColor = NexarvisPrimaryBlue)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Nexarvis3DPrimaryGradient)
+                        .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(12.dp))
                         .clickable(onClick = onOpenAllTools)
                         .testTag("quantum_rail_all_tools"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Menu,
-                        contentDescription = "All Modules Slidebar",
-                        tint = SwissPrimaryBlue,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Icon(Icons.Rounded.Menu, contentDescription = "All Modules Slidebar", tint = Color.White, modifier = Modifier.size(22.dp))
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }
         ) {
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                coreItems.forEach { dest ->
-                    RailNavItem(dest = dest, currentRoute = currentRoute, onNavigate = onNavigate)
-                }
-
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = SwissBorder,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                )
-
-                Text(
-                    text = "NEXORA",
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 8.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SwissTextMuted,
-                    letterSpacing = 0.8.sp,
-                    modifier = Modifier.padding(bottom = 2.dp)
-                )
-
-                NEXORA_DIVISION_DESTINATIONS.forEach { dest ->
-                    RailNavItem(dest = dest, currentRoute = currentRoute, onNavigate = onNavigate)
-                }
-
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = SwissBorder,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                )
-
-                RailNavItem(dest = profileItem, currentRoute = currentRoute, onNavigate = onNavigate)
+                coreItems.forEach { RailNavItem(it, currentRoute, onNavigate) }
+                HorizontalDivider(thickness = 1.dp, color = NexarvisBorder, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                NEXORA_DIVISION_DESTINATIONS.forEach { RailNavItem(it, currentRoute, onNavigate) }
+                HorizontalDivider(thickness = 1.dp, color = NexarvisBorder, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                RailNavItem(profileItem, currentRoute, onNavigate)
                 Spacer(modifier = Modifier.height(12.dp))
             }
         }
-        VerticalDivider(thickness = 1.dp, color = SwissBorder)
+        VerticalDivider(thickness = 1.dp, color = NexarvisBorder)
     }
 }
 
 @Composable
-private fun RailNavItem(
-    dest: QuantumNavDestination,
-    currentRoute: String,
-    onNavigate: (String) -> Unit
-) {
+private fun RailNavItem(dest: QuantumNavDestination, currentRoute: String, onNavigate: (String) -> Unit) {
     val selected = currentRoute == dest.route
     NavigationRailItem(
         selected = selected,
         onClick = { if (!selected) onNavigate(dest.route) },
         modifier = Modifier.testTag("quantum_nav_rail_${dest.route}"),
-        icon = {
-            Icon(
-                imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                contentDescription = dest.label,
-                modifier = Modifier.size(21.dp)
-            )
-        },
-        label = {
-            Text(
-                text = dest.label,
-                fontFamily = InterFontFamily,
-                fontSize = 10.5.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 1
-            )
-        },
+        icon = { Icon(if (selected) dest.selectedIcon else dest.unselectedIcon, dest.label, modifier = Modifier.size(20.dp)) },
+        label = { Text(dest.label, fontFamily = InterFontFamily, fontSize = 10.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1) },
         colors = NavigationRailItemDefaults.colors(
-            selectedIconColor = SwissPrimaryBlue,
-            selectedTextColor = SwissPrimaryBlue,
-            indicatorColor = SwissBlueWash,
-            unselectedIconColor = SwissTextMuted,
-            unselectedTextColor = SwissTextMuted
+            selectedIconColor = NexarvisCyan,
+            selectedTextColor = NexarvisWhiteText,
+            indicatorColor = NexarvisSurfaceElevated,
+            unselectedIconColor = NexarvisMutedText,
+            unselectedTextColor = NexarvisMutedText
         )
     )
 }
 
-/**
- * Reusable Neo-Swiss section header with clean Space Grotesk title and optional trailing action/tag.
- */
 @Composable
-fun QuantumSectionHeader(
-    index: String,
-    title: String,
-    trailing: String,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            fontFamily = SpaceGroteskFontFamily,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = SwissTextPrimary
-        )
-        Text(
-            text = trailing,
-            fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            color = SwissPrimaryBlue,
-            letterSpacing = 0.4.sp
-        )
+fun QuantumSectionHeader(index: String, title: String, trailing: String, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (index.isNotBlank()) {
+                Text(index, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = NexarvisCyan)
+            }
+            Text(title, fontFamily = SpaceGroteskFontFamily, fontSize = 16.5.sp, fontWeight = FontWeight.Bold, color = NexarvisWhiteText)
+        }
+        if (trailing.isNotBlank()) {
+            Text(trailing, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = NexarvisSecondaryText)
+        }
     }
 }
 
-/**
- * Reusable Neo-Swiss badge pill with JetBrains Mono typography.
- */
 @Composable
-fun QuantumTagPill(
-    text: String,
-    accentColor: Color = SwissPrimaryBlue,
-    backgroundColor: Color = SwissBlueWash,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(999.dp),
-        color = backgroundColor,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.22f))
-    ) {
-        Text(
-            text = text,
-            fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = accentColor,
-            letterSpacing = 0.6.sp,
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
-        )
+fun QuantumTagPill(text: String, accentColor: Color = NexarvisCyan, backgroundColor: Color = NexarvisSurfaceElevated, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(8.dp), color = backgroundColor, border = BorderStroke(1.dp, accentColor.copy(alpha = 0.40f))) {
+        Text(text, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = accentColor, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
     }
 }

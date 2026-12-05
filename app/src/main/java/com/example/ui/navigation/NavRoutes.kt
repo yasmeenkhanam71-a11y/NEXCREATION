@@ -35,4 +35,5 @@ sealed class Screen(val route: String) {
     object NexoraSolutions : Screen("nexora_solutions")
     object NexoraLabs : Screen("nexora_labs")
     object NexoraAcademy : Screen("nexora_academy")
+    object Nexarvis : Screen("nexarvis")
 }

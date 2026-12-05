@@ -7,6 +7,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -18,11 +19,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,49 +35,47 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AltRoute
-import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.ChatBubble
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Engineering
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Functions
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.ShowChart
-import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Style
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AltRoute
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Engineering
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Functions
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.material.icons.outlined.SmartToy
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
@@ -84,6 +85,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -111,6 +113,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.service.NexarvisRuntimeBridge
 import com.example.ui.components.NexoraBottomSloganBar
 import com.example.ui.components.NexoraCosmicBrandHeader
 import com.example.ui.components.NexoraDrawerSheetContent
@@ -127,20 +130,16 @@ import com.example.ui.screens.search.GlobalSearchDialog
 import com.example.ui.theme.InterFontFamily
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.SpaceGroteskFontFamily
-import com.example.ui.theme.SwissAmber
 import com.example.ui.theme.SwissBackground
-import com.example.ui.theme.SwissBlueWash
 import com.example.ui.theme.SwissBorder
-import com.example.ui.theme.SwissCoral
 import com.example.ui.theme.SwissEmerald
+import com.example.ui.theme.SwissEmeraldWash
 import com.example.ui.theme.SwissPrimaryBlue
-import com.example.ui.theme.SwissSkyAccent
 import com.example.ui.theme.SwissSurface
 import com.example.ui.theme.SwissSurfaceSubtle
 import com.example.ui.theme.SwissTextMuted
 import com.example.ui.theme.SwissTextPrimary
 import com.example.ui.theme.SwissTextSecondary
-import com.example.ui.theme.SwissViolet
 import com.example.ui.viewmodel.AuthViewModel
 import com.example.ui.viewmodel.ChatViewModel
 import com.example.ui.viewmodel.DashboardViewModel
@@ -149,6 +148,7 @@ import kotlinx.coroutines.launch
 
 val NAV_ITEMS = listOf(
     Pair("Home", "dashboard"),
+    Pair("NEXARVIS", "nexarvis"),
     Pair("AI Chat", "chat"),
     Pair("Flashcards", "flashcards"),
     Pair("Device Control", "device_control"),
@@ -170,51 +170,51 @@ val NAV_ITEMS = listOf(
 )
 
 private val DASHBOARD_PIPELINE_STEPS = listOf(
-    "UNDERSTANDING REQUEST",
-    "SELECTING AI ENGINE",
-    "PLANNING",
-    "GENERATING",
-    "QUALITY CHECK",
-    "FINAL RESULT"
+    "Understanding request",
+    "Selecting engine",
+    "Planning",
+    "Generating",
+    "Quality check",
+    "Complete"
 )
 
 private data class WorkspaceTileSpec(
     val title: String,
     val subtitle: String,
     val route: String,
-    val icon: ImageVector,
-    val accentColor: Color
+    val icon: ImageVector
 )
 
 private val CORE_WORKSPACE_TILES = listOf(
-    WorkspaceTileSpec("AI Chat", "Start chatting", "chat", Icons.Default.ChatBubble, SwissViolet),
-    WorkspaceTileSpec("Flashcards", "Study smarter", "flashcards", Icons.Default.Style, SwissEmerald),
-    WorkspaceTileSpec("Image Studio", "Create images", "image_studio", Icons.Default.Image, SwissPrimaryBlue),
-    WorkspaceTileSpec("Study Hub", "Learn & improve", "study_mode", Icons.Default.School, SwissSkyAccent),
-    WorkspaceTileSpec("Projects", "Manage projects", "project_workspace", Icons.Default.Folder, SwissPrimaryBlue),
-    WorkspaceTileSpec("NEXORA Tools", "Local utilities", "nexora_tools", Icons.Default.Build, SwissEmerald)
+    WorkspaceTileSpec("AI Chat", "Start chatting", "chat", Icons.Outlined.ChatBubbleOutline),
+    WorkspaceTileSpec("Flashcards", "Active recall", "flashcards", Icons.Outlined.Style),
+    WorkspaceTileSpec("Image Studio", "Generate visuals", "image_studio", Icons.Outlined.Image),
+    WorkspaceTileSpec("Study Hub", "Courses & notes", "study_mode", Icons.Outlined.School),
+    WorkspaceTileSpec("Projects", "Manage files", "project_workspace", Icons.Outlined.Folder),
+    WorkspaceTileSpec("NEXORA Tools", "Local utilities", "nexora_tools", Icons.Outlined.Build)
 )
 
 private val NEXORA_PLATFORM_DIVISIONS = listOf(
-    WorkspaceTileSpec("NEXORA Prism", "Crypto research & alerts", "nexora_prism", Icons.Default.ShowChart, SwissPrimaryBlue),
-    WorkspaceTileSpec("NEXORA Tools", "Zero-upload local suite", "nexora_tools", Icons.Default.Build, SwissEmerald),
-    WorkspaceTileSpec("NEXORA Solutions", "Custom builds & briefs", "nexora_solutions", Icons.Default.Engineering, SwissViolet),
-    WorkspaceTileSpec("NEXORA Labs", "Prism reports & sandbox", "nexora_labs", Icons.Default.Science, SwissAmber),
-    WorkspaceTileSpec("NEXORA Academy", "Free science & math", "nexora_academy", Icons.Default.School, SwissSkyAccent),
-    WorkspaceTileSpec("All Modules", "Browse full menu", "__all_tools__", Icons.Default.GridView, SwissPrimaryBlue)
+    WorkspaceTileSpec("NEXORA Prism", "Market research & alerts", "nexora_prism", Icons.Outlined.ShowChart),
+    WorkspaceTileSpec("NEXORA Tools", "Zero-upload local suite", "nexora_tools", Icons.Outlined.Build),
+    WorkspaceTileSpec("NEXORA Solutions", "Custom builds & briefs", "nexora_solutions", Icons.Outlined.Engineering),
+    WorkspaceTileSpec("NEXORA Labs", "Reports & sandbox", "nexora_labs", Icons.Outlined.Science),
+    WorkspaceTileSpec("NEXORA Academy", "Science & math library", "nexora_academy", Icons.Outlined.School),
+    WorkspaceTileSpec("All Modules", "Browse full menu", "__all_tools__", Icons.Outlined.GridView)
 )
 
 private val DASHBOARD_QUICK_ACTIONS = listOf(
-    Triple("Device Control", Icons.Default.Tune, "device_control"),
-    Triple("Automation Studio", Icons.Default.AltRoute, "automation_studio"),
-    Triple("Office Suite", Icons.Default.Description, "office_tools"),
-    Triple("Create Video", Icons.Default.Movie, "video_studio"),
-    Triple("Create Music", Icons.Default.MusicNote, "music_studio"),
-    Triple("Build Website", Icons.Default.Language, "app_web_studio"),
-    Triple("Python Studio", Icons.Default.Functions, "python_system"),
-    Triple("Write Code", Icons.Default.Code, "code_studio"),
-    Triple("Analyze File", Icons.Default.Folder, "file_analysis"),
-    Triple("Create AI Agent", Icons.Default.SmartToy, "agent_mode")
+    Triple("NEXARVIS", Icons.Outlined.Sensors, "nexarvis"),
+    Triple("Device Control", Icons.Outlined.Tune, "device_control"),
+    Triple("Automation", Icons.Outlined.AltRoute, "automation_studio"),
+    Triple("Office Suite", Icons.Outlined.Description, "office_tools"),
+    Triple("Video Studio", Icons.Outlined.Movie, "video_studio"),
+    Triple("Music Studio", Icons.Outlined.MusicNote, "music_studio"),
+    Triple("Web Builder", Icons.Outlined.Language, "app_web_studio"),
+    Triple("Python Studio", Icons.Outlined.Functions, "python_system"),
+    Triple("Code Studio", Icons.Outlined.Code, "code_studio"),
+    Triple("Analyze File", Icons.Outlined.Folder, "file_analysis"),
+    Triple("AI Agents", Icons.Outlined.SmartToy, "agent_mode")
 )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -234,6 +234,7 @@ fun DashboardScreen(
     val recentChats by dashboardViewModel.recentConversations.collectAsStateWithLifecycle()
     val favoriteChats by dashboardViewModel.favoriteConversations.collectAsStateWithLifecycle()
     val savedFlashcardDecks by chatViewModel.savedFlashcardDecks.collectAsStateWithLifecycle()
+    val nexarvisBgStatus by NexarvisRuntimeBridge.status.collectAsStateWithLifecycle()
 
     var universalPromptText by rememberSaveable { mutableStateOf("") }
     var isPromptBoxFocused by remember { mutableStateOf(false) }
@@ -249,7 +250,7 @@ fun DashboardScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         if (uri != null) {
-            Toast.makeText(context, "Image attached. Routing to Multimodal Vision.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Image attached. Opening Vision.", Toast.LENGTH_SHORT).show()
             onNavigate("camera_vision")
         }
     }
@@ -258,7 +259,7 @@ fun DashboardScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
-            Toast.makeText(context, "Document selected. Routing to File Analysis.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Document selected. Opening File Analysis.", Toast.LENGTH_SHORT).show()
             onNavigate("file_analysis")
         }
     }
@@ -275,13 +276,14 @@ fun DashboardScreen(
         scope.launch {
             for (step in 0..4) {
                 pipelineStepIndex = step
-                delay(160)
+                delay(150)
             }
             pipelineStepIndex = 5
-            delay(120)
+            delay(100)
             isProcessingPrompt = false
 
             when {
+                lower.contains("nexarvis") || lower.contains("jarvis") || lower.contains("command centre") || lower.contains("command center") || lower.contains("whatsapp") || lower.contains("plugin") -> onNavigate("nexarvis")
                 lower.contains("prism") || lower.contains("crypto") || lower.contains("wallet") || lower.contains("sentinel") -> onNavigate("nexora_prism")
                 lower.contains("solution") || lower.contains("quote") || lower.contains("scope") || lower.contains("brief") -> onNavigate("nexora_solutions")
                 lower.contains("academy") || lower.contains("textbook") || lower.contains("assessment paper") -> onNavigate("nexora_academy")
@@ -311,8 +313,8 @@ fun DashboardScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val promptBorderColor by animateColorAsState(
         targetValue = if (isPromptBoxFocused) SwissPrimaryBlue else SwissBorder,
-        animationSpec = tween(200),
-        label = "swiss_prompt_border"
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "prompt_border"
     )
 
     ModalNavigationDrawer(
@@ -357,7 +359,7 @@ fun DashboardScreen(
             val quickActionRows = remember(quickActionColumns) {
                 DASHBOARD_QUICK_ACTIONS.chunked(quickActionColumns)
             }
-            val recentPreview = remember(recentChats) { recentChats.take(4) }
+            val recentPreview = remember(recentChats) { recentChats.take(3) }
             val userInitials = remember(currentUser?.name) {
                 currentUser?.name
                     ?.trim()
@@ -381,77 +383,82 @@ fun DashboardScreen(
                     modifier = Modifier.weight(1f),
                     containerColor = Color.Transparent,
                     topBar = {
-                        CenterAlignedTopAppBar(
-                            navigationIcon = {
-                                if (isCompact) {
-                                    IconButton(
-                                        onClick = { scope.launch { drawerState.open() } },
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .testTag("open_nav_drawer_button")
+                        Column(modifier = Modifier.background(SwissSurface)) {
+                            CenterAlignedTopAppBar(
+                                navigationIcon = {
+                                    if (isCompact) {
+                                        IconButton(
+                                            onClick = { scope.launch { drawerState.open() } },
+                                            modifier = Modifier
+                                                .size(48.dp)
+                                                .testTag("open_nav_drawer_button")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Menu,
+                                                contentDescription = "Open Navigation Drawer",
+                                                tint = SwissTextPrimary,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                    }
+                                },
+                                title = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Icon(
-                                            Icons.Default.Menu,
-                                            contentDescription = "Open Navigation Drawer",
-                                            tint = SwissTextPrimary,
-                                            modifier = Modifier.size(22.dp)
+                                        NexoraFoldedNMark(size = 22.dp)
+                                        Text(
+                                            text = "NEXORA",
+                                            fontFamily = SpaceGroteskFontFamily,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 17.sp,
+                                            color = SwissTextPrimary,
+                                            letterSpacing = 1.2.sp
                                         )
                                     }
-                                }
-                            },
-                            title = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    NexoraFoldedNMark(size = 24.dp)
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "NEXORA",
-                                        fontFamily = SpaceGroteskFontFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 18.sp,
-                                        color = SwissTextPrimary,
-                                        letterSpacing = 1.6.sp
-                                    )
-                                }
-                            },
-                            actions = {
-                                IconButton(
-                                    onClick = { showGlobalSearch = true },
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .testTag("global_search_button")
-                                ) {
-                                    Icon(
-                                        Icons.Default.Search,
-                                        contentDescription = "Global Search",
-                                        tint = SwissTextPrimary,
-                                        modifier = Modifier.size(21.dp)
-                                    )
-                                }
+                                },
+                                actions = {
+                                    IconButton(
+                                        onClick = { showGlobalSearch = true },
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .testTag("global_search_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Search,
+                                            contentDescription = "Global Search",
+                                            tint = SwissTextPrimary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
 
-                                Box(
-                                    modifier = Modifier
-                                        .padding(end = 12.dp)
-                                        .size(36.dp)
-                                        .clip(CircleShape)
-                                        .background(SwissBlueWash)
-                                        .border(1.2.dp, SwissPrimaryBlue.copy(alpha = 0.35f), CircleShape)
-                                        .clickable { onNavigate("profile") }
-                                        .testTag("profile_icon_button"),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = userInitials,
-                                        fontFamily = SpaceGroteskFontFamily,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = SwissPrimaryBlue
-                                    )
-                                }
-                            },
-                            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                                containerColor = SwissBackground
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(end = 12.dp)
+                                            .size(36.dp)
+                                            .clip(CircleShape)
+                                            .background(SwissBackground)
+                                            .border(1.dp, SwissBorder, CircleShape)
+                                            .clickable { onNavigate("profile") }
+                                            .testTag("profile_icon_button"),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = userInitials,
+                                            fontFamily = InterFontFamily,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = SwissTextPrimary
+                                        )
+                                    }
+                                },
+                                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                                    containerColor = SwissSurface
+                                )
                             )
-                        )
+                            HorizontalDivider(thickness = 1.dp, color = SwissBorder)
+                        }
                     },
                     bottomBar = {
                         if (isCompact) {
@@ -470,28 +477,46 @@ fun DashboardScreen(
                             .imePadding(),
                         contentAlignment = Alignment.TopCenter
                     ) {
+                        // Sections separated by 24.dp (Rule 5)
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .widthIn(max = if (isCompact) 760.dp else 1080.dp)
                                 .testTag("dashboard_lazy_list"),
                             contentPadding = PaddingValues(
-                                horizontal = if (isCompact) 18.dp else 28.dp,
-                                vertical = 10.dp
+                                horizontal = if (isCompact) 16.dp else 28.dp,
+                                vertical = 20.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                            verticalArrangement = Arrangement.spacedBy(24.dp)
                         ) {
-                            // 1 & 2. Greeting Hero + Credits Card (Side-by-side on Expanded tablets)
-                            if (isExpanded) {
-                                item(key = "expanded_hero_credits") {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
+                            // 1. Greeting + Credits + NEXARVIS Launch (grouped logically)
+                            item(key = "hero_and_status") {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    if (isExpanded) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            NexoraCosmicBrandHeader(
+                                                userName = currentUser?.name,
+                                                modifier = Modifier.weight(1.1f)
+                                            )
+                                            NexoraFuturisticAuthDashboardCard(
+                                                userName = currentUser?.name,
+                                                userEmail = currentUser?.email,
+                                                isUnlimited = currentUser?.isUnlimited == true,
+                                                credits = currentUser?.credits ?: 150,
+                                                onNavigateToAuthLogin = { onNavigate("auth") },
+                                                onNavigateToAuthSignUp = { onNavigate("auth") },
+                                                onNavigateToUpgrade = { onNavigate("upgrade") },
+                                                modifier = Modifier.weight(0.9f)
+                                            )
+                                        }
+                                    } else {
                                         NexoraCosmicBrandHeader(
                                             userName = currentUser?.name,
-                                            modifier = Modifier.weight(1.1f)
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                         NexoraFuturisticAuthDashboardCard(
                                             userName = currentUser?.name,
@@ -501,237 +526,260 @@ fun DashboardScreen(
                                             onNavigateToAuthLogin = { onNavigate("auth") },
                                             onNavigateToAuthSignUp = { onNavigate("auth") },
                                             onNavigateToUpgrade = { onNavigate("upgrade") },
-                                            modifier = Modifier.weight(0.9f)
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                     }
-                                }
-                            } else {
-                                item(key = "greeting_hero") {
-                                    NexoraCosmicBrandHeader(
-                                        userName = currentUser?.name,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                                item(key = "credits_card") {
-                                    NexoraFuturisticAuthDashboardCard(
-                                        userName = currentUser?.name,
-                                        userEmail = currentUser?.email,
-                                        isUnlimited = currentUser?.isUnlimited == true,
-                                        credits = currentUser?.credits ?: 150,
-                                        onNavigateToAuthLogin = { onNavigate("auth") },
-                                        onNavigateToAuthSignUp = { onNavigate("auth") },
-                                        onNavigateToUpgrade = { onNavigate("upgrade") },
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                            }
 
-                            // 3. AI Workspace 2x3 (or 3x2 tablet) Core Grid matching the Neo-Swiss mockup
-                            item(key = "workspace_header") {
-                                Text(
-                                    text = "AI Workspace",
-                                    fontFamily = SpaceGroteskFontFamily,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = SwissTextPrimary,
-                                    modifier = Modifier.padding(top = 4.dp)
-                                )
-                            }
-
-                            items(
-                                items = workspaceRows,
-                                key = { row -> "ws_row_${row.first().title}" }
-                            ) { rowSpecs ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    rowSpecs.forEach { tile ->
-                                        SwissWorkspaceCard(
-                                            spec = tile,
-                                            modifier = Modifier.weight(1f),
-                                            onClick = {
-                                                if (tile.route == "__all_tools__") {
-                                                    scope.launch { drawerState.open() }
-                                                } else {
-                                                    onNavigate(tile.route)
-                                                }
-                                            }
-                                        )
-                                    }
-                                    repeat(workspaceColumns - rowSpecs.size) {
-                                        Spacer(modifier = Modifier.weight(1f))
-                                    }
-                                }
-                            }
-
-                            // 3B. NEXORA Platform Divisions (Prism, Tools, Solutions, Labs, Academy)
-                            item(key = "nexora_divisions_header") {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 6.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "NEXORA Platform",
-                                        fontFamily = SpaceGroteskFontFamily,
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = SwissTextPrimary
-                                    )
-                                    Text(
-                                        text = "5 DIVISIONS",
-                                        fontFamily = JetBrainsMonoFontFamily,
-                                        fontSize = 10.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = SwissPrimaryBlue
-                                    )
-                                }
-                            }
-
-                            items(
-                                items = divisionRows,
-                                key = { row -> "div_row_${row.first().title}" }
-                            ) { rowSpecs ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    rowSpecs.forEach { tile ->
-                                        SwissWorkspaceCard(
-                                            spec = tile,
-                                            modifier = Modifier.weight(1f),
-                                            onClick = {
-                                                if (tile.route == "__all_tools__") {
-                                                    scope.launch { drawerState.open() }
-                                                } else {
-                                                    onNavigate(tile.route)
-                                                }
-                                            }
-                                        )
-                                    }
-                                    repeat(workspaceColumns - rowSpecs.size) {
-                                        Spacer(modifier = Modifier.weight(1f))
-                                    }
-                                }
-                            }
-
-                            // 4. Recent Activity Section (Real Room Chats + Saved Flashcard Decks)
-                            item(key = "recent_activity_header") {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Recent Activity",
-                                        fontFamily = SpaceGroteskFontFamily,
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = SwissTextPrimary
-                                    )
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
+                                    // NEXARVIS Command Centre & Background Service Row (Single surface, actionable status)
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = SwissSurface,
+                                        border = BorderStroke(1.dp, SwissBorder),
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .clickable { onNavigate("chat") }
-                                            .padding(horizontal = 6.dp, vertical = 4.dp)
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .clickable { onNavigate("nexarvis") }
+                                            .testTag("dashboard_nexarvis_banner")
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(40.dp)
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(SwissPrimaryBlue),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Sensors,
+                                                    contentDescription = "Launch NEXARVIS",
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "NEXARVIS",
+                                                        fontFamily = SpaceGroteskFontFamily,
+                                                        fontSize = 15.sp,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = SwissTextPrimary
+                                                    )
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .clip(RoundedCornerShape(6.dp))
+                                                            .background(
+                                                                if (nexarvisBgStatus.isRunning) SwissEmeraldWash else SwissBackground
+                                                            )
+                                                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                    ) {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .size(6.dp)
+                                                                .clip(CircleShape)
+                                                                .background(
+                                                                    if (nexarvisBgStatus.isRunning) SwissEmerald else SwissPrimaryBlue
+                                                                )
+                                                        )
+                                                        Text(
+                                                            text = if (nexarvisBgStatus.isRunning) "Background live" else "Ready",
+                                                            fontFamily = InterFontFamily,
+                                                            fontSize = 11.sp,
+                                                            fontWeight = FontWeight.Medium,
+                                                            color = if (nexarvisBgStatus.isRunning) SwissEmerald else SwissTextSecondary
+                                                        )
+                                                    }
+                                                }
+                                                Text(
+                                                    text = "Voice commands, background service & app plugins",
+                                                    fontFamily = InterFontFamily,
+                                                    fontSize = 12.5.sp,
+                                                    color = SwissTextSecondary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                                                contentDescription = "Open NEXARVIS",
+                                                tint = SwissTextSecondary,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 2. AI Workspace (One surface per section, separated by 1.dp dividers)
+                            item(key = "workspace_section") {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    QuantumSectionHeader(
+                                        index = "01",
+                                        title = "Workspace",
+                                        trailing = ""
+                                    )
+                                    GroupedTileGridSurface(
+                                        rows = workspaceRows,
+                                        columns = workspaceColumns,
+                                        onTileClick = { route ->
+                                            if (route == "__all_tools__") {
+                                                scope.launch { drawerState.open() }
+                                            } else {
+                                                onNavigate(route)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+
+                            // 3. NEXORA Platform Divisions (One surface per section)
+                            item(key = "divisions_section") {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    QuantumSectionHeader(
+                                        index = "02",
+                                        title = "Platform",
+                                        trailing = ""
+                                    )
+                                    GroupedTileGridSurface(
+                                        rows = divisionRows,
+                                        columns = workspaceColumns,
+                                        onTileClick = { route ->
+                                            if (route == "__all_tools__") {
+                                                scope.launch { drawerState.open() }
+                                            } else {
+                                                onNavigate(route)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+
+                            // 4. Recent Activity (Single surface with 1.dp row dividers)
+                            item(key = "recent_activity_section") {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "See all",
-                                            fontFamily = InterFontFamily,
-                                            fontSize = 13.sp,
+                                            text = "Recent activity",
+                                            fontFamily = SpaceGroteskFontFamily,
+                                            fontSize = 16.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = SwissPrimaryBlue
+                                            color = SwissTextPrimary
                                         )
-                                        Spacer(modifier = Modifier.width(3.dp))
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                            contentDescription = null,
-                                            tint = SwissPrimaryBlue,
-                                            modifier = Modifier.size(14.dp)
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .clickable { onNavigate("chat") }
+                                                .padding(horizontal = 6.dp, vertical = 4.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                text = "See all",
+                                                fontFamily = InterFontFamily,
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                color = SwissTextSecondary
+                                            )
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                                                contentDescription = null,
+                                                tint = SwissTextSecondary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
                                     }
-                                }
-                            }
 
-                            if (recentPreview.isEmpty() && savedFlashcardDecks.isEmpty()) {
-                                item(key = "recent_empty") {
                                     Surface(
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(16.dp),
                                         color = SwissSurface,
                                         border = BorderStroke(1.dp, SwissBorder)
                                     ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(16.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Box(
+                                        if (recentPreview.isEmpty() && savedFlashcardDecks.isEmpty()) {
+                                            Row(
                                                 modifier = Modifier
-                                                    .size(38.dp)
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .background(SwissBlueWash),
-                                                contentAlignment = Alignment.Center
+                                                    .fillMaxWidth()
+                                                    .padding(16.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                                             ) {
-                                                Icon(
-                                                    Icons.Default.ChatBubble,
-                                                    contentDescription = null,
-                                                    tint = SwissPrimaryBlue,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(36.dp)
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .background(SwissBackground),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.ChatBubbleOutline,
+                                                        contentDescription = null,
+                                                        tint = SwissPrimaryBlue,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                }
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "Start your first session",
+                                                        fontFamily = InterFontFamily,
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight.Medium,
+                                                        color = SwissTextPrimary
+                                                    )
+                                                    Text(
+                                                        text = "Chats and flashcard decks will appear here.",
+                                                        fontFamily = InterFontFamily,
+                                                        fontSize = 12.5.sp,
+                                                        color = SwissTextSecondary
+                                                    )
+                                                }
                                             }
-                                            Spacer(modifier = Modifier.width(12.dp))
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = "Start your first AI session",
-                                                    fontFamily = InterFontFamily,
-                                                    fontSize = 14.sp,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = SwissTextPrimary
-                                                )
-                                                Text(
-                                                    text = "Chats and flashcard decks you create will appear here.",
-                                                    fontFamily = InterFontFamily,
-                                                    fontSize = 12.sp,
-                                                    color = SwissTextSecondary
-                                                )
+                                        } else {
+                                            Column(modifier = Modifier.fillMaxWidth()) {
+                                                recentPreview.forEachIndexed { idx, chat ->
+                                                    RecentActivityListRow(
+                                                        title = chat.title,
+                                                        meta = "${chat.mode} · ${chat.subject}",
+                                                        icon = Icons.Outlined.ChatBubbleOutline,
+                                                        onClick = {
+                                                            chatViewModel.selectConversation(chat.id)
+                                                            onNavigate("chat")
+                                                        }
+                                                    )
+                                                    if (idx < recentPreview.lastIndex || savedFlashcardDecks.isNotEmpty()) {
+                                                        HorizontalDivider(thickness = 1.dp, color = SwissBorder)
+                                                    }
+                                                }
+                                                savedFlashcardDecks.firstOrNull()?.let { latestDeck ->
+                                                    RecentActivityListRow(
+                                                        title = latestDeck.title,
+                                                        meta = "${latestDeck.cards.size} cards · ${(latestDeck.masteryProgress * 100f).toInt()}% mastered",
+                                                        icon = Icons.Outlined.Style,
+                                                        onClick = { onNavigate("flashcards") }
+                                                    )
+                                                }
                                             }
                                         }
-                                    }
-                                }
-                            } else {
-                                items(
-                                    items = recentPreview.take(3),
-                                    key = { chat -> "recent_chat_${chat.id}" }
-                                ) { chat ->
-                                    SwissRecentActivityRow(
-                                        title = chat.title,
-                                        meta = "${chat.mode} · ${chat.subject}",
-                                        icon = Icons.Default.ChatBubble,
-                                        accentColor = SwissPrimaryBlue,
-                                        onClick = {
-                                            chatViewModel.selectConversation(chat.id)
-                                            onNavigate("chat")
-                                        }
-                                    )
-                                }
-
-                                savedFlashcardDecks.firstOrNull()?.let { latestDeck ->
-                                    item(key = "recent_deck_${latestDeck.localId}") {
-                                        SwissRecentActivityRow(
-                                            title = latestDeck.title,
-                                            meta = "${latestDeck.cards.size} cards · ${(latestDeck.masteryProgress * 100f).toInt()}% mastered",
-                                            icon = Icons.Default.Style,
-                                            accentColor = SwissViolet,
-                                            onClick = { onNavigate("flashcards") }
-                                        )
                                     }
                                 }
                             }
@@ -747,7 +795,7 @@ fun DashboardScreen(
                                 )
                             }
 
-                            // 6. Creative Studios Carousel (LazyRow)
+                            // 6. Creative Studios Carousel
                             item(key = "studio_cards_section") {
                                 NexoraStudioCardsSection(
                                     onNavigate = onNavigate,
@@ -755,23 +803,24 @@ fun DashboardScreen(
                                 )
                             }
 
-                            // 7. Prompt Router & Multimodal Composer
+                            // 7. Prompt Studio (Single surface, nested 8.dp elements)
                             item(key = "prompt_router_composer") {
-                                Column {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     QuantumSectionHeader(
                                         index = "03",
-                                        title = "Prompt Studio",
-                                        trailing = "Auto-dispatch",
-                                        modifier = Modifier.padding(bottom = 8.dp)
+                                        title = "Prompt studio",
+                                        trailing = ""
                                     )
                                     Surface(
                                         modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(18.dp),
+                                        shape = RoundedCornerShape(16.dp),
                                         color = SwissSurface,
-                                        border = BorderStroke(1.dp, promptBorderColor),
-                                        shadowElevation = 2.dp
+                                        border = BorderStroke(1.dp, promptBorderColor)
                                     ) {
-                                        Column(modifier = Modifier.padding(14.dp)) {
+                                        Column(
+                                            modifier = Modifier.padding(12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
                                             OutlinedTextField(
                                                 value = universalPromptText,
                                                 onValueChange = { universalPromptText = it },
@@ -797,7 +846,7 @@ fun DashboardScreen(
                                                 keyboardActions = KeyboardActions(
                                                     onDone = { handleUniversalPromptSubmit(universalPromptText) }
                                                 ),
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = RoundedCornerShape(8.dp),
                                                 colors = OutlinedTextFieldDefaults.colors(
                                                     focusedBorderColor = SwissPrimaryBlue,
                                                     unfocusedBorderColor = SwissBorder,
@@ -807,52 +856,48 @@ fun DashboardScreen(
                                                 )
                                             )
 
-                                            Spacer(modifier = Modifier.height(10.dp))
-
                                             FlowRow(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
-                                                Surface(
-                                                    shape = RoundedCornerShape(999.dp),
-                                                    color = SwissPrimaryBlue,
+                                                Box(
                                                     modifier = Modifier
                                                         .defaultMinSize(minHeight = 40.dp)
-                                                        .clip(RoundedCornerShape(999.dp))
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .background(SwissPrimaryBlue)
                                                         .clickable { handleUniversalPromptSubmit(universalPromptText) }
+                                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                                    contentAlignment = Alignment.Center
                                                 ) {
                                                     Row(
-                                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                                                     ) {
                                                         Icon(
-                                                            Icons.Default.AutoAwesome,
+                                                            imageVector = Icons.Outlined.AutoAwesome,
                                                             contentDescription = null,
                                                             tint = Color.White,
-                                                            modifier = Modifier.size(15.dp)
+                                                            modifier = Modifier.size(16.dp)
                                                         )
-                                                        Spacer(modifier = Modifier.width(6.dp))
                                                         Text(
                                                             text = "Generate",
                                                             fontFamily = InterFontFamily,
                                                             fontWeight = FontWeight.SemiBold,
-                                                            fontSize = 12.5.sp,
+                                                            fontSize = 13.sp,
                                                             color = Color.White
                                                         )
                                                     }
                                                 }
 
                                                 SwissComposerChip(
-                                                    label = "Attach File",
-                                                    icon = Icons.Default.AttachFile,
-                                                    iconTint = SwissPrimaryBlue,
+                                                    label = "Attach file",
+                                                    icon = Icons.Outlined.AttachFile,
                                                     onClick = { filePickerLauncher.launch("*/*") }
                                                 )
                                                 SwissComposerChip(
                                                     label = "Photo",
-                                                    icon = Icons.Default.Image,
-                                                    iconTint = SwissViolet,
+                                                    icon = Icons.Outlined.Image,
                                                     onClick = {
                                                         imagePickerLauncher.launch(
                                                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -861,14 +906,12 @@ fun DashboardScreen(
                                                 )
                                                 SwissComposerChip(
                                                     label = "Voice",
-                                                    icon = Icons.Default.Mic,
-                                                    iconTint = SwissCoral,
+                                                    icon = Icons.Outlined.Mic,
                                                     onClick = { onNavigate("voice_conversation") }
                                                 )
                                                 SwissComposerChip(
-                                                    label = "Web Search",
-                                                    icon = Icons.Default.Public,
-                                                    iconTint = SwissEmerald,
+                                                    label = "Web search",
+                                                    icon = Icons.Outlined.Public,
                                                     onClick = {
                                                         handleUniversalPromptSubmit(
                                                             universalPromptText.ifBlank { "Search the latest AI breakthroughs" }
@@ -876,9 +919,8 @@ fun DashboardScreen(
                                                     }
                                                 )
                                                 SwissComposerChip(
-                                                    label = "Deep Reason",
-                                                    icon = Icons.Default.Psychology,
-                                                    iconTint = SwissPrimaryBlue,
+                                                    label = "Deep reason",
+                                                    icon = Icons.Outlined.Psychology,
                                                     onClick = {
                                                         chatViewModel.selectModel("nexora-reasoning")
                                                         handleUniversalPromptSubmit(
@@ -887,65 +929,53 @@ fun DashboardScreen(
                                                     }
                                                 )
                                             }
-                                        }
-                                    }
 
-                                    AnimatedVisibility(visible = isProcessingPrompt) {
-                                        Surface(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(top = 10.dp),
-                                            shape = RoundedCornerShape(16.dp),
-                                            color = SwissSurface,
-                                            border = BorderStroke(1.dp, SwissPrimaryBlue.copy(alpha = 0.35f))
-                                        ) {
-                                            Column(modifier = Modifier.padding(14.dp)) {
-                                                Text(
-                                                    text = "ROUTING PIPELINE",
-                                                    fontFamily = JetBrainsMonoFontFamily,
-                                                    fontSize = 10.sp,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = SwissPrimaryBlue,
-                                                    letterSpacing = 1.sp
-                                                )
-                                                Spacer(modifier = Modifier.height(8.dp))
-                                                DASHBOARD_PIPELINE_STEPS.forEachIndexed { idx, step ->
-                                                    val isDone = idx < pipelineStepIndex
-                                                    val isCurrent = idx == pipelineStepIndex
-                                                    Row(
-                                                        modifier = Modifier.padding(vertical = 2.dp),
-                                                        verticalAlignment = Alignment.CenterVertically
-                                                    ) {
-                                                        when {
-                                                            isDone -> Icon(
-                                                                Icons.Default.CheckCircle,
-                                                                contentDescription = null,
-                                                                tint = SwissEmerald,
-                                                                modifier = Modifier.size(15.dp)
-                                                            )
-                                                            isCurrent -> CircularProgressIndicator(
-                                                                modifier = Modifier.size(14.dp),
-                                                                strokeWidth = 2.dp,
-                                                                color = SwissPrimaryBlue
-                                                            )
-                                                            else -> Box(
-                                                                modifier = Modifier
-                                                                    .size(11.dp)
-                                                                    .clip(CircleShape)
-                                                                    .background(SwissBorder)
+                                            AnimatedVisibility(visible = isProcessingPrompt) {
+                                                Column(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(top = 6.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                ) {
+                                                    HorizontalDivider(thickness = 1.dp, color = SwissBorder)
+                                                    Spacer(modifier = Modifier.height(2.dp))
+                                                    DASHBOARD_PIPELINE_STEPS.forEachIndexed { idx, step ->
+                                                        val isDone = idx < pipelineStepIndex
+                                                        val isCurrent = idx == pipelineStepIndex
+                                                        Row(
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                        ) {
+                                                            when {
+                                                                isDone -> Icon(
+                                                                    imageVector = Icons.Outlined.CheckCircle,
+                                                                    contentDescription = null,
+                                                                    tint = SwissEmerald,
+                                                                    modifier = Modifier.size(16.dp)
+                                                                )
+                                                                isCurrent -> CircularProgressIndicator(
+                                                                    modifier = Modifier.size(14.dp),
+                                                                    strokeWidth = 1.75.dp,
+                                                                    color = SwissPrimaryBlue
+                                                                )
+                                                                else -> Box(
+                                                                    modifier = Modifier
+                                                                        .size(8.dp)
+                                                                        .clip(CircleShape)
+                                                                        .background(SwissBorder)
+                                                                )
+                                                            }
+                                                            Text(
+                                                                text = step,
+                                                                fontFamily = InterFontFamily,
+                                                                fontSize = 12.5.sp,
+                                                                color = when {
+                                                                    isDone -> SwissEmerald
+                                                                    isCurrent -> SwissTextPrimary
+                                                                    else -> SwissTextMuted
+                                                                }
                                                             )
                                                         }
-                                                        Spacer(modifier = Modifier.width(8.dp))
-                                                        Text(
-                                                            text = step,
-                                                            fontFamily = JetBrainsMonoFontFamily,
-                                                            fontSize = 10.5.sp,
-                                                            color = when {
-                                                                isDone -> SwissEmerald
-                                                                isCurrent -> SwissTextPrimary
-                                                                else -> SwissTextMuted
-                                                            }
-                                                        )
                                                     }
                                                 }
                                             }
@@ -954,71 +984,130 @@ fun DashboardScreen(
                                 }
                             }
 
-                            // 8. More Quick Actions (Adaptive 2/3/4 columns)
-                            item(key = "quick_actions_header") {
-                                QuantumSectionHeader(
-                                    index = "04",
-                                    title = "Specialized Tools",
-                                    trailing = "${DASHBOARD_QUICK_ACTIONS.size} shortcuts"
-                                )
-                            }
-
-                            items(
-                                items = quickActionRows,
-                                key = { row -> "qa_row_${row.first().first}" }
-                            ) { rowItems ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    rowItems.forEach { action ->
-                                        QuickActionTile(
-                                            title = action.first,
-                                            icon = action.second,
-                                            modifier = Modifier.weight(1f),
-                                            onClick = { onNavigate(action.third) }
-                                        )
-                                    }
-                                    repeat(quickActionColumns - rowItems.size) {
-                                        Spacer(modifier = Modifier.weight(1f))
+                            // 8. Specialized Tools (Single surface grid with 1.dp dividers)
+                            item(key = "quick_actions_section") {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    QuantumSectionHeader(
+                                        index = "04",
+                                        title = "Specialized tools",
+                                        trailing = "${DASHBOARD_QUICK_ACTIONS.size} shortcuts"
+                                    )
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = SwissSurface,
+                                        border = BorderStroke(1.dp, SwissBorder)
+                                    ) {
+                                        Column(modifier = Modifier.fillMaxWidth()) {
+                                            quickActionRows.forEachIndexed { rowIndex, rowItems ->
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .height(IntrinsicSize.Min)
+                                                ) {
+                                                    rowItems.forEachIndexed { colIndex, action ->
+                                                        Row(
+                                                            modifier = Modifier
+                                                                .weight(1f)
+                                                                .defaultMinSize(minHeight = 56.dp)
+                                                                .clickable { onNavigate(action.third) }
+                                                                .padding(horizontal = 14.dp, vertical = 12.dp)
+                                                                .testTag("quick_action_${action.first.replace(" ", "_").lowercase()}"),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = action.second,
+                                                                contentDescription = null,
+                                                                tint = SwissPrimaryBlue,
+                                                                modifier = Modifier.size(18.dp)
+                                                            )
+                                                            Text(
+                                                                text = action.first,
+                                                                fontFamily = InterFontFamily,
+                                                                fontWeight = FontWeight.Medium,
+                                                                fontSize = 13.sp,
+                                                                color = SwissTextPrimary,
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis
+                                                            )
+                                                        }
+                                                        if (colIndex < quickActionColumns - 1) {
+                                                            VerticalDivider(
+                                                                thickness = 1.dp,
+                                                                color = SwissBorder,
+                                                                modifier = Modifier.fillMaxHeight()
+                                                            )
+                                                        }
+                                                    }
+                                                    repeat(quickActionColumns - rowItems.size) { emptyIdx ->
+                                                        Spacer(modifier = Modifier.weight(1f))
+                                                        if (rowItems.size + emptyIdx < quickActionColumns - 1) {
+                                                            VerticalDivider(
+                                                                thickness = 1.dp,
+                                                                color = SwissBorder,
+                                                                modifier = Modifier.fillMaxHeight()
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                if (rowIndex < quickActionRows.lastIndex) {
+                                                    HorizontalDivider(thickness = 1.dp, color = SwissBorder)
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
 
-                            // 9. Workspace Metrics Row
+                            // 9. Workspace Overview (Single surface with 3 columns separated by 1.dp vertical dividers)
                             item(key = "workspace_metrics") {
-                                Column {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     QuantumSectionHeader(
                                         index = "05",
-                                        title = "Workspace Overview",
-                                        trailing = "Live stats",
-                                        modifier = Modifier.padding(bottom = 8.dp)
+                                        title = "Overview",
+                                        trailing = ""
                                     )
-                                    Row(
+                                    Surface(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = SwissSurface,
+                                        border = BorderStroke(1.dp, SwissBorder)
                                     ) {
-                                        MetricStatTile(
-                                            title = "Total Chats",
-                                            value = totalChats.toString(),
-                                            icon = Icons.Default.Chat,
-                                            color = SwissPrimaryBlue,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        MetricStatTile(
-                                            title = "Flashcard Decks",
-                                            value = savedFlashcardDecks.size.toString(),
-                                            icon = Icons.Default.Style,
-                                            color = SwissEmerald,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        MetricStatTile(
-                                            title = "Favorites",
-                                            value = favoriteChats.size.toString(),
-                                            icon = Icons.Default.Star,
-                                            color = SwissAmber,
-                                            modifier = Modifier.weight(1f)
-                                        )
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(IntrinsicSize.Min)
+                                        ) {
+                                            OverviewMetricCell(
+                                                title = "Chats",
+                                                value = totalChats.toString(),
+                                                icon = Icons.Outlined.ChatBubbleOutline,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            VerticalDivider(
+                                                thickness = 1.dp,
+                                                color = SwissBorder,
+                                                modifier = Modifier.fillMaxHeight()
+                                            )
+                                            OverviewMetricCell(
+                                                title = "Decks",
+                                                value = savedFlashcardDecks.size.toString(),
+                                                icon = Icons.Outlined.Style,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            VerticalDivider(
+                                                thickness = 1.dp,
+                                                color = SwissBorder,
+                                                modifier = Modifier.fillMaxHeight()
+                                            )
+                                            OverviewMetricCell(
+                                                title = "Favorites",
+                                                value = favoriteChats.size.toString(),
+                                                icon = Icons.Outlined.StarOutline,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1027,7 +1116,7 @@ fun DashboardScreen(
                                 NexoraBottomSloganBar(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(top = 4.dp, bottom = 12.dp)
+                                        .padding(bottom = 8.dp)
                                 )
                             }
                         }
@@ -1046,144 +1135,150 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun SwissWorkspaceCard(
-    spec: WorkspaceTileSpec,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+private fun GroupedTileGridSurface(
+    rows: List<List<WorkspaceTileSpec>>,
+    columns: Int,
+    onTileClick: (String) -> Unit
 ) {
     Surface(
-        modifier = modifier
-            .height(104.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
-            .testTag("workspace_tile_${spec.title.replace(" ", "_").lowercase()}"),
-        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
         color = SwissSurface,
-        border = BorderStroke(1.dp, SwissBorder),
-        shadowElevation = 2.dp
+        border = BorderStroke(1.dp, SwissBorder)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            rows.forEachIndexed { rowIdx, rowSpecs ->
+                Row(
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(spec.accentColor.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
                 ) {
-                    Icon(
-                        imageVector = spec.icon,
-                        contentDescription = spec.title,
-                        tint = spec.accentColor,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    rowSpecs.forEachIndexed { colIdx, spec ->
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 92.dp)
+                                .clickable { onTileClick(spec.route) }
+                                .padding(14.dp)
+                                .testTag("workspace_tile_${spec.title.replace(" ", "_").lowercase()}"),
+                            verticalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = spec.icon,
+                                    contentDescription = spec.title,
+                                    tint = SwissPrimaryBlue,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                                    contentDescription = null,
+                                    tint = SwissTextMuted,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = spec.title,
+                                    fontFamily = SpaceGroteskFontFamily,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = SwissTextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = spec.subtitle,
+                                    fontFamily = InterFontFamily,
+                                    fontSize = 12.sp,
+                                    color = SwissTextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        if (colIdx < columns - 1) {
+                            VerticalDivider(
+                                thickness = 1.dp,
+                                color = SwissBorder,
+                                modifier = Modifier.fillMaxHeight()
+                            )
+                        }
+                    }
+                    repeat(columns - rowSpecs.size) { emptyIdx ->
+                        Spacer(modifier = Modifier.weight(1f))
+                        if (rowSpecs.size + emptyIdx < columns - 1) {
+                            VerticalDivider(
+                                thickness = 1.dp,
+                                color = SwissBorder,
+                                modifier = Modifier.fillMaxHeight()
+                            )
+                        }
+                    }
                 }
-
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    tint = SwissPrimaryBlue.copy(alpha = 0.7f),
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-
-            Column {
-                Text(
-                    text = spec.title,
-                    fontFamily = SpaceGroteskFontFamily,
-                    fontSize = 14.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SwissTextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = spec.subtitle,
-                    fontFamily = InterFontFamily,
-                    fontSize = 11.5.sp,
-                    color = SwissTextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (rowIdx < rows.lastIndex) {
+                    HorizontalDivider(thickness = 1.dp, color = SwissBorder)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SwissRecentActivityRow(
+private fun RecentActivityListRow(
     title: String,
     meta: String,
     icon: ImageVector,
-    accentColor: Color,
     onClick: () -> Unit
 ) {
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = SwissSurface,
-        border = BorderStroke(1.dp, SwissBorder),
-        shadowElevation = 1.dp
+            .defaultMinSize(minHeight = 56.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = SwissTextSecondary,
+            modifier = Modifier.size(18.dp)
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(accentColor.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    fontFamily = InterFontFamily,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = SwissTextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = meta,
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 10.5.sp,
-                    color = SwissTextMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = SwissTextMuted,
-                modifier = Modifier.size(20.dp)
+            Text(
+                text = title,
+                fontFamily = InterFontFamily,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = SwissTextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = meta,
+                fontFamily = InterFontFamily,
+                fontSize = 12.sp,
+                color = SwissTextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = null,
+            tint = SwissTextMuted,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 
@@ -1191,40 +1286,73 @@ private fun SwissRecentActivityRow(
 private fun SwissComposerChip(
     label: String,
     icon: ImageVector,
-    iconTint: Color,
     onClick: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = SwissSurfaceSubtle,
-        border = BorderStroke(1.dp, SwissBorder),
+    Row(
         modifier = Modifier
             .defaultMinSize(minHeight = 40.dp)
-            .clip(RoundedCornerShape(999.dp))
+            .clip(RoundedCornerShape(8.dp))
+            .background(SwissBackground)
             .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(15.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = label,
-                fontFamily = InterFontFamily,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = SwissTextPrimary
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = SwissTextSecondary,
+            modifier = Modifier.size(16.dp)
+        )
+        Text(
+            text = label,
+            fontFamily = InterFontFamily,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.Medium,
+            color = SwissTextPrimary
+        )
     }
 }
 
+@Composable
+private fun OverviewMetricCell(
+    title: String,
+    value: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = SwissTextSecondary,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = value,
+            fontFamily = JetBrainsMonoFontFamily,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = SwissTextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = title,
+            fontFamily = InterFontFamily,
+            fontSize = 12.sp,
+            color = SwissTextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+// Preserved public helper components (used by secondary screens)
 @Composable
 fun QuickActionTile(
     title: String,
@@ -1234,43 +1362,32 @@ fun QuickActionTile(
 ) {
     Surface(
         modifier = modifier
-            .height(68.dp)
+            .height(60.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .testTag("quick_action_${title.replace(" ", "_").lowercase()}"),
         shape = RoundedCornerShape(16.dp),
         color = SwissSurface,
-        border = BorderStroke(1.dp, SwissBorder),
-        shadowElevation = 1.dp
+        border = BorderStroke(1.dp, SwissBorder)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(SwissBlueWash),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = SwissPrimaryBlue,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(10.dp))
-
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = SwissPrimaryBlue,
+                modifier = Modifier.size(18.dp)
+            )
             Text(
                 text = title,
                 fontFamily = InterFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp,
                 color = SwissTextPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -1291,48 +1408,33 @@ fun MetricStatTile(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         color = SwissSurface,
-        border = BorderStroke(1.dp, SwissBorder),
-        shadowElevation = 1.dp
+        border = BorderStroke(1.dp, SwissBorder)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(13.dp)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(17.dp)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(color)
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = SwissTextSecondary,
+                modifier = Modifier.size(18.dp)
+            )
             Text(
                 text = value,
                 fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = SwissTextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = title,
                 fontFamily = InterFontFamily,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
                 color = SwissTextSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1351,45 +1453,35 @@ fun MetricMiniCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = SwissSurface,
-        border = BorderStroke(1.dp, SwissBorder),
-        shadowElevation = 1.dp
+        border = BorderStroke(1.dp, SwissBorder)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(color.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(10.dp))
-            Column {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = SwissTextSecondary,
+                modifier = Modifier.size(18.dp)
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = value,
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 14.5.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = SwissTextPrimary
                 )
                 Text(
                     text = title,
                     fontFamily = InterFontFamily,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 11.5.sp,
                     color = SwissTextSecondary
                 )
             }

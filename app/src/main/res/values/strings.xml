@@ -9,4 +9,7 @@
     <string name="flashcards_got_it">Got It</string>
     <string name="flashcards_study_again">Study Again</string>
     <string name="flashcards_studio_title">Flashcard Decks</string>
+    <string name="nexarvis_title">NEXARVIS Command Centre</string>
+    <string name="nexarvis_subtitle">JARVIS-class voice HUD, live telemetry &amp; tactical control</string>
+    <string name="nexora_creator_credit">NEXORA • Created by S.K Nexteam</string>
 </resources>

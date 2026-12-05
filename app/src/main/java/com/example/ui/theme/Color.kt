@@ -4,153 +4,180 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 // =========================================================================
-// NEXORA — Neo-Swiss Futurism Design System
-// Clean white surfaces (#FFFFFF), cool porcelain canvas (#F7F8FC),
-// precision royal blue accents (#315BDB), deep navy ink (#141B2D),
-// and restrained semantic highlights.
+// NEXARVIS / NEXORA — Dark Blue & White Futuristic 3D Command-Centre Theme
+// Background: #080D19 | Surface: #111A2B | Elevated: #19243A
+// Primary Blue: #4778FF | Cyan: #28C5F5 | Violet: #7565FF
+// Text Primary: #F5F7FF | Text Secondary: #929DB4
+// Success: #00D6A0 | Warning: #FFB547 | Error: #FF647C
 // =========================================================================
 
-// Core Neo-Swiss Futurism Palette
-val SwissBackground = Color(0xFFF7F8FC)
-val SwissSurface = Color(0xFFFFFFFF)
-val SwissSurfaceSubtle = Color(0xFFF0F4FA)
-val SwissBlueWash = Color(0xFFEEF4FF)
-val SwissBlueWashBorder = Color(0xFFD6E4FF)
+val NexarvisBg = Color(0xFF080D19)
+val NexarvisSurface = Color(0xFF111A2B)
+val NexarvisSurfaceElevated = Color(0xFF19243A)
+val NexarvisSurfaceHigh = Color(0xFF21304D)
+val NexarvisPrimaryBlue = Color(0xFF4778FF)
+val NexarvisPrimaryBlueLight = Color(0xFF6B94FF)
+val NexarvisPrimaryBlueDark = Color(0xFF254EDB)
+val NexarvisCyan = Color(0xFF28C5F5)
+val NexarvisViolet = Color(0xFF7565FF)
+val NexarvisWhiteText = Color(0xFFF5F7FF)
+val NexarvisSecondaryText = Color(0xFF929DB4)
+val NexarvisMutedText = Color(0xFF647493)
+val NexarvisBorder = Color(0xFF243454)
+val NexarvisBorderBright = Color(0xFF3E5B94)
+val NexarvisSuccess = Color(0xFF00D6A0)
+val NexarvisWarning = Color(0xFFFFB547)
+val NexarvisError = Color(0xFFFF647C)
 
-val SwissPrimaryBlue = Color(0xFF315BDB)
-val SwissPrimaryBlueLight = Color(0xFF4C76F7)
-val SwissPrimaryBlueDark = Color(0xFF1E3FA8)
-val SwissSkyAccent = Color(0xFF28A9F5)
-
-val SwissDeepNavyTop = Color(0xFF0E2C7B)
-val SwissDeepNavyMid = Color(0xFF1446B5)
-val SwissDeepNavyBottom = Color(0xFF071333)
-
-val SwissTextPrimary = Color(0xFF141B2D)
-val SwissTextSecondary = Color(0xFF59647A)
-val SwissTextMuted = Color(0xFF8B95AA)
-val SwissBorder = Color(0xFFE3E8F2)
-val SwissBorderStrong = Color(0xFFCBD5E8)
-
-// Semantic Accents (Bottom Palette Strip)
-val SwissEmerald = Color(0xFF12B886)
-val SwissEmeraldWash = Color(0xFFE6F8F2)
-val SwissCoral = Color(0xFFF03E5A)
-val SwissCoralWash = Color(0xFFFFECEF)
-val SwissAmber = Color(0xFFF59F00)
-val SwissAmberWash = Color(0xFFFFF6E5)
-val SwissViolet = Color(0xFF6C5CE7)
-val SwissVioletWash = Color(0xFFF1EFFF)
-
-// Neo-Swiss Gradients
-val SwissPrimaryButtonGradient = Brush.horizontalGradient(
-    listOf(Color(0xFF2962FF), Color(0xFF315BDB), Color(0xFF2347C5))
+// 3D Metallic Bevel & Glass Highlight Brushes
+val Nexarvis3DPrimaryGradient: Brush = Brush.linearGradient(
+    colors = listOf(NexarvisPrimaryBlue, NexarvisCyan)
+)
+val Nexarvis3DVioletBlueGradient: Brush = Brush.linearGradient(
+    colors = listOf(NexarvisPrimaryBlue, NexarvisViolet)
+)
+val Nexarvis3DCardSurfaceGradient: Brush = Brush.verticalGradient(
+    colors = listOf(Color(0xFF1A2742), Color(0xFF111A2B), Color(0xFF0C1424))
+)
+val Nexarvis3DElevatedSurfaceGradient: Brush = Brush.verticalGradient(
+    colors = listOf(Color(0xFF233456), Color(0xFF19243A), Color(0xFF121C30))
+)
+val Nexarvis3DBevelBorderGradient: Brush = Brush.linearGradient(
+    colors = listOf(
+        Color(0xFF6CA4FF).copy(alpha = 0.65f),
+        Color(0xFF28C5F5).copy(alpha = 0.45f),
+        Color(0xFF7565FF).copy(alpha = 0.40f),
+        Color(0xFF243454).copy(alpha = 0.85f)
+    )
+)
+val Nexarvis3DWhiteGlowHighlight: Brush = Brush.verticalGradient(
+    colors = listOf(
+        Color.White.copy(alpha = 0.14f),
+        Color.White.copy(alpha = 0.02f),
+        Color.Transparent
+    )
 )
 
-val SwissCreditsBannerGradient = Brush.horizontalGradient(
-    listOf(Color(0xFFEAF1FF), Color(0xFFF3F7FF))
+// Unified App-Wide Tokens (Dark Blue & Crisp White Across All Screens)
+val SwissBackground = NexarvisBg
+val SwissSurface = NexarvisSurface
+val SwissSurfaceSubtle = NexarvisSurfaceElevated
+val SwissBlueWash = Color(0xFF132240)
+val SwissBlueWashBorder = Color(0xFF2E4A80)
+
+val SwissPrimaryBlue = NexarvisPrimaryBlue
+val SwissPrimaryBlueLight = NexarvisPrimaryBlueLight
+val SwissPrimaryBlueDark = NexarvisPrimaryBlueDark
+val SwissSkyAccent = NexarvisCyan
+
+val SwissDeepNavyTop = Color(0xFF172542)
+val SwissDeepNavyMid = Color(0xFF111A2B)
+val SwissDeepNavyBottom = Color(0xFF080D19)
+
+val SwissTextPrimary = NexarvisWhiteText
+val SwissTextSecondary = NexarvisSecondaryText
+val SwissTextMuted = NexarvisMutedText
+val SwissBorder = NexarvisBorder
+val SwissBorderStrong = NexarvisBorderBright
+
+// Functional Status Accents & High-Contrast Dark-Blue Tinted Washes
+val SwissEmerald = NexarvisSuccess
+val SwissEmeraldWash = Color(0xFF0A2B2B)
+val SwissCoral = NexarvisError
+val SwissCoralWash = Color(0xFF2E1422)
+val SwissAmber = NexarvisWarning
+val SwissAmberWash = Color(0xFF2E2212)
+val SwissViolet = NexarvisViolet
+val SwissVioletWash = Color(0xFF1D1A3D)
+
+val SwissPrimaryButtonGradient: Brush = Nexarvis3DPrimaryGradient
+val SwissCreditsBannerGradient: Brush = Nexarvis3DElevatedSurfaceGradient
+val SwissDeepCardGradient: Brush = Nexarvis3DCardSurfaceGradient
+val SwissDeepCardBackGradient: Brush = Brush.verticalGradient(
+    colors = listOf(Color(0xFF14213B), Color(0xFF090F1D))
 )
 
-val SwissDeepCardGradient = Brush.linearGradient(
-    listOf(Color(0xFF1348B8), Color(0xFF0B256B), Color(0xFF061233))
-)
+// Preserved Semantic Aliases
+val QuantumPurple = NexarvisViolet
+val QuantumPurpleLight = Color(0xFF988CFF)
+val QuantumPurpleDark = Color(0xFF5344CC)
+val QuantumPurpleWash = SwissVioletWash
+val QuantumPurpleSubtle = NexarvisSurfaceElevated
 
-val SwissDeepCardBackGradient = Brush.linearGradient(
-    listOf(Color(0xFF0D337A), Color(0xFF0A2457), Color(0xFF071636))
-)
+val QuantumCyan = NexarvisCyan
+val QuantumCyanLight = Color(0xFF67D9FA)
+val QuantumCyanDark = Color(0xFF0F94C4)
+val QuantumCyanWash = Color(0xFF0E293D)
 
-// =========================================================================
-// Preserved Semantic Aliases (Seamless Compatibility Across Existing Screens)
-// =========================================================================
-val QuantumPurple = SwissPrimaryBlue
-val QuantumPurpleLight = SwissPrimaryBlueLight
-val QuantumPurpleDark = SwissPrimaryBlueDark
-val QuantumPurpleWash = SwissBlueWash
-val QuantumPurpleSubtle = SwissBlueWash
+val QuantumViolet = NexarvisViolet
+val QuantumEmerald = NexarvisSuccess
+val QuantumRose = NexarvisError
+val QuantumAmber = NexarvisWarning
 
-val QuantumCyan = SwissSkyAccent
-val QuantumCyanLight = Color(0xFF63C5FA)
-val QuantumCyanDark = SwissPrimaryBlueDark
-val QuantumCyanWash = Color(0xFFE8F6FE)
+val QuantumBg = NexarvisBg
+val QuantumSurface = NexarvisSurface
+val QuantumSurfaceElevated = NexarvisSurfaceElevated
+val QuantumSurfaceHigh = NexarvisSurfaceHigh
+val QuantumHairline = NexarvisBorder
+val QuantumHairlineFocus = NexarvisPrimaryBlue
 
-val QuantumViolet = SwissViolet
-val QuantumEmerald = SwissEmerald
-val QuantumRose = SwissCoral
-val QuantumAmber = SwissAmber
+val FuturisticGoldPrimary = NexarvisCyan
+val FuturisticGoldLight = Color(0xFF7BE2FF)
+val FuturisticGoldDark = NexarvisPrimaryBlue
+val FuturisticGoldMetallic = NexarvisWhiteText
+val FuturisticGoldMuted = NexarvisSecondaryText
 
-// Dark fallback tokens (when user explicitly enables dark theme in Profile)
-val QuantumBg = Color(0xFF090D18)
-val QuantumSurface = Color(0xFF111827)
-val QuantumSurfaceElevated = Color(0xFF192236)
-val QuantumSurfaceHigh = Color(0xFF222D45)
-val QuantumHairline = Color(0xFF27334F)
-val QuantumHairlineFocus = SwissPrimaryBlueLight
+val FuturisticGoldSecondary = NexarvisPrimaryBlue
+val FuturisticGoldSecondaryLight = NexarvisCyan
+val FuturisticGoldSecondaryDark = NexarvisPrimaryBlueDark
 
-val FuturisticGoldPrimary = SwissPrimaryBlue
-val FuturisticGoldLight = SwissPrimaryBlueLight
-val FuturisticGoldDark = SwissPrimaryBlueDark
-val FuturisticGoldMetallic = SwissSkyAccent
-val FuturisticGoldMuted = SwissPrimaryBlueDark
+val FuturisticCyanAccent = NexarvisCyan
+val FuturisticPurpleAccent = NexarvisViolet
+val FuturisticEmerald = NexarvisSuccess
+val FuturisticRose = NexarvisError
 
-val FuturisticGoldSecondary = SwissSkyAccent
-val FuturisticGoldSecondaryLight = Color(0xFF63C5FA)
-val FuturisticGoldSecondaryDark = SwissPrimaryBlueDark
+val PrimaryIndigo = NexarvisPrimaryBlue
+val PrimaryIndigoDark = NexarvisPrimaryBlueDark
+val PrimaryIndigoLight = NexarvisPrimaryBlueLight
+val SecondaryCyan = NexarvisCyan
+val SecondaryCyanLight = Color(0xFF74DBFA)
+val SecondaryCyanDark = Color(0xFF1292BE)
+val AccentViolet = NexarvisViolet
+val AccentVioletLight = Color(0xFF9C90FF)
+val AccentEmerald = NexarvisSuccess
+val AccentRose = NexarvisError
+val AccentAmber = NexarvisWarning
 
-val FuturisticCyanAccent = SwissSkyAccent
-val FuturisticPurpleAccent = SwissViolet
-val FuturisticEmerald = SwissEmerald
-val FuturisticRose = SwissCoral
+val DarkBackground = NexarvisBg
+val DarkSurface = NexarvisSurface
+val DarkSurfaceVariant = NexarvisSurfaceElevated
+val DarkSurfaceElevated = NexarvisSurfaceHigh
+val DarkBorder = NexarvisBorder
+val DarkBorderGlow = NexarvisPrimaryBlue
+val DarkTextPrimary = NexarvisWhiteText
+val DarkTextSecondary = NexarvisSecondaryText
+val DarkTextMuted = NexarvisMutedText
 
-val PrimaryIndigo = SwissPrimaryBlue
-val PrimaryIndigoDark = SwissPrimaryBlueDark
-val PrimaryIndigoLight = SwissPrimaryBlueLight
-val SecondaryCyan = SwissSkyAccent
-val SecondaryCyanLight = Color(0xFF63C5FA)
-val SecondaryCyanDark = SwissPrimaryBlueDark
-val AccentViolet = SwissViolet
-val AccentVioletLight = Color(0xFF9C90F5)
-val AccentEmerald = SwissEmerald
-val AccentRose = SwissCoral
-val AccentAmber = SwissAmber
+val LightBackground = NexarvisBg
+val LightSurface = NexarvisSurface
+val LightSurfaceVariant = NexarvisSurfaceElevated
+val LightSurfaceElevated = NexarvisSurfaceHigh
+val LightBorder = NexarvisBorder
+val LightTextPrimary = NexarvisWhiteText
+val LightTextSecondary = NexarvisSecondaryText
+val LightTextMuted = NexarvisMutedText
 
-val DarkBackground = QuantumBg
-val DarkSurface = QuantumSurface
-val DarkSurfaceVariant = QuantumSurfaceElevated
-val DarkSurfaceElevated = QuantumSurfaceHigh
-val DarkBorder = QuantumHairline
-val DarkBorderGlow = SwissPrimaryBlue
-val DarkTextPrimary = Color(0xFFF4F6FB)
-val DarkTextSecondary = Color(0xFF9AA3BC)
-val DarkTextMuted = Color(0xFF69728C)
+val DarkUserBubble = Color(0xFF1B2E59)
+val DarkAiBubble = NexarvisSurface
+val LightUserBubble = Color(0xFF1B2E59)
+val LightAiBubble = NexarvisSurface
 
-val LightBackground = SwissBackground
-val LightSurface = SwissSurface
-val LightSurfaceVariant = SwissSurfaceSubtle
-val LightSurfaceElevated = SwissBlueWash
-val LightBorder = SwissBorder
-val LightTextPrimary = SwissTextPrimary
-val LightTextSecondary = SwissTextSecondary
-val LightTextMuted = SwissTextMuted
+val QuantumPurpleSurfaceGradient: Brush = Nexarvis3DCardSurfaceGradient
+val QuantumSubtleGlowGradient: Brush = Nexarvis3DElevatedSurfaceGradient
+val QuantumBorderGradient: Brush = Nexarvis3DBevelBorderGradient
 
-val DarkUserBubble = Color(0xFF1D3478)
-val DarkAiBubble = Color(0xFF131B2E)
-val LightUserBubble = SwissBlueWash
-val LightAiBubble = SwissSurface
-
-val QuantumPurpleSurfaceGradient = Brush.verticalGradient(
-    listOf(SwissSurface, SwissBackground)
-)
-
-val QuantumSubtleGlowGradient = Brush.linearGradient(
-    listOf(SwissPrimaryBlue.copy(alpha = 0.10f), SwissSkyAccent.copy(alpha = 0.06f))
-)
-
-val QuantumBorderGradient = Brush.linearGradient(
-    listOf(SwissPrimaryBlue.copy(alpha = 0.35f), SwissSkyAccent.copy(alpha = 0.28f))
-)
-
-val GoldLinearGradient = SwissPrimaryButtonGradient
-val GoldCyanLinearGradient = SwissPrimaryButtonGradient
-val NexoraCyberGradient = Brush.linearGradient(
-    listOf(SwissPrimaryBlue, SwissPrimaryBlueLight, SwissSkyAccent)
+val GoldLinearGradient: Brush = Nexarvis3DPrimaryGradient
+val GoldCyanLinearGradient: Brush = Nexarvis3DPrimaryGradient
+val NexoraCyberGradient: Brush = Brush.linearGradient(
+    colors = listOf(NexarvisPrimaryBlue, NexarvisCyan, NexarvisViolet)
 )

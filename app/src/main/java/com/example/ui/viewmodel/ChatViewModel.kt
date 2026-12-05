@@ -62,7 +62,7 @@ data class ChatUiState(
     val errorBanner: String? = null,
     
     // Model Selection & Tools
-    val selectedModel: String = "nexora-smart", // "nexora-smart", "nexora-reasoning", "nexora-fast", "nexora-vision", "nexora-creative"
+    val selectedModel: String = "nexora-reasoning", // "nexora-reasoning", "nexora-smart", "nexora-fast", "nexora-vision", "nexora-creative"
     val enableGoogleSearch: Boolean = false,
     val enableGoogleMaps: Boolean = false,
     val selectedRole: ChatbotRole? = null,
@@ -122,7 +122,7 @@ data class ChatUiState(
     val upgradeReason: String? = null,
     val chatCycleProgress: Int = 0,
     val creditNotice: String? = null,
-    val inputMode: String = "IMAGE" // "IMAGE" (gemini-nano-banana-2.1) or "CHAT" (gemini-3.5-flash)
+    val inputMode: String = "CHAT" // "CHAT" (Deep Analyst Reasoning) or "IMAGE" (gemini-nano-banana-2.1)
 )
 
 class ChatViewModel(
@@ -664,28 +664,26 @@ class ChatViewModel(
                     return@launch
                 }
 
-                // General Universal Q&A and Command Flow
+                // General Universal Q&A and Deep Analyst Flow
                 val customPrompt = _uiState.value.selectedRole?.systemInstruction
+                val deepMode = _uiState.value.deepThinkingEnabled
+                val effectiveModel = if (deepMode && (_uiState.value.selectedModel == "nexora-smart" || _uiState.value.selectedModel == "nexora-fast")) {
+                    "nexora-reasoning"
+                } else {
+                    _uiState.value.selectedModel
+                }
 
-                if (_uiState.value.deepThinkingEnabled) {
+                if (deepMode) {
+                    val lensLabel = aiRepository.analyzePromptForHighLevelReasoning(userPrompt)
+                        .lineSequence().drop(1).firstOrNull()?.substringBefore(":")?.trim()
+                        ?: "DEEP ANALYTICAL REASONING"
                     _uiState.value = _uiState.value.copy(
                         isThinking = true,
-                        currentThinkingStep = "🧠 1/4 Deconstructing Intent & Scope..."
-                    )
-                    kotlinx.coroutines.delay(100)
-                    _uiState.value = _uiState.value.copy(
-                        currentThinkingStep = "🔬 2/4 Multi-Dimensional Hypothesis Evaluation..."
-                    )
-                    kotlinx.coroutines.delay(100)
-                    _uiState.value = _uiState.value.copy(
-                        currentThinkingStep = "🛡️ 3/4 Adversarial Fact & Logic Verification..."
-                    )
-                    kotlinx.coroutines.delay(100)
-                    _uiState.value = _uiState.value.copy(
-                        currentThinkingStep = "💎 4/4 Synthesizing World-Class Response..."
+                        currentThinkingStep = "Analyzing ($lensLabel) — verifying logic & trade-offs..."
                     )
                 }
 
+                var receivedFirstChunk = false
                 aiRepository.streamAiResponse(
                     userId = userId,
                     conversationMode = _uiState.value.mode,
@@ -694,14 +692,19 @@ class ChatViewModel(
                     history = history,
                     userMessage = userPrompt,
                     imageBase64 = imageBase64,
-                    selectedModel = _uiState.value.selectedModel,
+                    selectedModel = effectiveModel,
                     enableGoogleSearch = _uiState.value.enableGoogleSearch,
                     enableGoogleMaps = _uiState.value.enableGoogleMaps,
                     customSystemPrompt = customPrompt,
                     studyMethod = _uiState.value.studyMethod,
                     customStudyGoal = _uiState.value.customStudyGoal,
-                    unlimitedCreditEnabled = _uiState.value.unlimitedCreditEnabled
+                    unlimitedCreditEnabled = _uiState.value.unlimitedCreditEnabled,
+                    deepThinkingEnabled = deepMode
                 ).collect { chunk ->
+                    if (!receivedFirstChunk) {
+                        receivedFirstChunk = true
+                        _uiState.value = _uiState.value.copy(isThinking = false, currentThinkingStep = "")
+                    }
                     fullAccumulated.append(chunk)
                     _uiState.value = _uiState.value.copy(streamingChunk = fullAccumulated.toString())
                     chatRepository.updateMessage(

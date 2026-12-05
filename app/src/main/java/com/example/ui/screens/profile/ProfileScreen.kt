@@ -567,6 +567,16 @@ fun ProfileScreen(
                 Text("Log Out of NEXORA AI", fontWeight = FontWeight.Bold)
             }
             Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "NEXORA • Created by S.K Nexteam",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .testTag("nexora_creator_credit_profile")
+            )
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
