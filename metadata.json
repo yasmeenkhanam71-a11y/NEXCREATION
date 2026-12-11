@@ -1,6 +1,6 @@
 {
-  "name": "CreatorBot",
-  "description": "Modern, mobile-friendly AI chatbot with a professional ChatGPT-style interface and Gemini Nano Banana 2.1 image generation.",
+  "name": "Nexora AI",
+  "description": "Nexora AI multimodal workspace with ultra-fast AI Chat, NexLive Voice, Studio & Offline Tools, Academy, Code Studio, and Prism Intelligence.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

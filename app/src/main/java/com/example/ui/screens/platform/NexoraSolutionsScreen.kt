@@ -110,6 +110,18 @@ private val solutionsTracks = listOf(
         "$2.6k – $9k+",
         "2–6 wks",
         "Checkout gateways, subscription billing, webhook verification, and secure backend API integrations."
+    ),
+    SolutionsTrackSpec(
+        "AI Development",
+        "$4.2k – $16k+",
+        "3–8 wks",
+        "AI chat interfaces, knowledge assistants, document analysis systems, RAG search, and workflow agents."
+    ),
+    SolutionsTrackSpec(
+        "UI/UX & Cloud",
+        "$2.8k – $10k+",
+        "2–6 wks",
+        "Design systems, database architecture, API design, cloud deployment, security audits, and technical consulting."
     )
 )
 
@@ -119,7 +131,9 @@ private val availableModules = listOf(
     "Admin Dashboard",
     "AI Workflows",
     "Offline Sync",
-    "Analytics & Reports"
+    "Analytics & Reports",
+    "Security Audit & QA",
+    "Cloud CI/CD & SLA"
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -135,7 +149,7 @@ fun NexoraSolutionsScreen(
     val briefs by platformViewModel.solutionsBriefs.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Services", "Scope & Quote", "Track Briefs")
+    val tabs = listOf("Services", "Scope & Quote", "Client Portal")
 
     // Interactive Scoping Wizard State
     var clientName by remember { mutableStateOf("") }
@@ -378,9 +392,9 @@ fun NexoraSolutionsScreen(
                                 ) {
                                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(
-                                            text = "ESTIMATED INVESTMENT RANGE",
+                                            text = "PRELIMINARY ESTIMATE (SUBJECT TO TECHNICAL REVIEW)",
                                             fontFamily = JetBrainsMonoFontFamily,
-                                            fontSize = 10.sp,
+                                            fontSize = 9.5.sp,
                                             color = SwissPrimaryBlue
                                         )
                                         Text(
@@ -389,6 +403,13 @@ fun NexoraSolutionsScreen(
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 16.sp,
                                             color = SwissTextPrimary
+                                        )
+                                        val monthlyMaint = (estimate.minUsd * 0.08).toInt().coerceAtLeast(250)
+                                        Text(
+                                            text = String.format(Locale.US, "Optional Maintenance Retainer: ~$%,d/mo (SLA, security & updates)", monthlyMaint),
+                                            fontFamily = JetBrainsMonoFontFamily,
+                                            fontSize = 11.sp,
+                                            color = SwissEmerald
                                         )
                                         estimate.milestones.forEach { m ->
                                             Text(text = "• $m", fontFamily = InterFontFamily, fontSize = 12.sp, color = SwissTextSecondary)
@@ -495,7 +516,20 @@ fun NexoraSolutionsScreen(
                         }
                     } else {
                         items(filteredBriefs, key = { it.id }) { brief ->
-                            val stages = listOf("Brief Submitted", "Scoping", "Architecture", "In Build", "QA & Review", "Launched")
+                            val stages = listOf(
+                                "Brief Submitted",
+                                "Under Review",
+                                "Scope Preparation",
+                                "Awaiting Approval",
+                                "Approved",
+                                "In Development",
+                                "Internal Testing",
+                                "Client Review",
+                                "Revision Requested",
+                                "Ready for Delivery",
+                                "Completed",
+                                "Maintenance"
+                            )
                             val stageIndex = stages.indexOf(brief.status).coerceAtLeast(0)
                             val progress = (stageIndex + 1).toFloat() / stages.size.toFloat()
                             val isEditingNotes = editingBriefIds[brief.id] == true
@@ -638,13 +672,13 @@ fun NexoraSolutionsScreen(
                                     ) {
                                         OutlinedButton(
                                             onClick = { platformViewModel.advanceBriefStatus(brief) },
-                                            enabled = brief.status != "Launched",
+                                            enabled = brief.status != "Maintenance",
                                             shape = RoundedCornerShape(999.dp),
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text(if (brief.status == "Launched") "Completed" else "Advance Stage", fontSize = 12.sp)
+                                            Text(if (brief.status == "Maintenance") "In Maintenance" else "Advance Stage", fontSize = 12.sp)
                                         }
                                         IconButton(onClick = {
                                             briefNotesDrafts[brief.id] = brief.notes

@@ -54,6 +54,8 @@ import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
@@ -122,7 +124,10 @@ private enum class ToolWorkspace(val title: String, val badge: String, val accen
     FINANCE_DATE("Finance & Date", "LOCAL CALCULATORS", SwissEmerald),
     PDF_IMAGE("PDF & Image Studio", "ZERO-UPLOAD FILES", SwissCoral),
     DEV_SECURITY("Dev & Security", "ON-DEVICE CRYPTO & QR", SwissViolet),
-    ON_CHAIN("On-Chain Checks", "LOCAL WEB3 UTILITIES", SwissAmber)
+    ON_CHAIN("On-Chain Checks", "LOCAL WEB3 UTILITIES", SwissAmber),
+    TEXT_COLOR("Text & Color WCAG", "TEXT CLEANER & CONTRAST", SwissPrimaryBlue),
+    MATH_SCIENCE("Math, Stats & GST", "SCIENTIFIC & ALGEBRA LAB", SwissEmerald),
+    DEV_PRO("Regex, JWT & Calldata", "DEVELOPER PRO SUITE", SwissViolet)
 }
 
 @Immutable
@@ -316,6 +321,43 @@ private val toolsHubCatalog = listOf(
         accent = SwissAmber,
         keywords = "gas gwei eth evm btc sol address validator hex decimal unix timestamp onchain",
         workspace = ToolWorkspace.ON_CHAIN
+    ),
+    // 06 / Everyday Text & Color
+    ToolUtilityCardSpec(
+        id = "everyday_text_color_wcag",
+        title = "Text Cleaner, Slug & WCAG Contrast",
+        subtitle = "Word/char counter, duplicate line remover, A–Z sorter, URL slugger, HEX↔RGB & WCAG AA/AAA contrast.",
+        categoryCode = "06",
+        categoryName = "Text & Math",
+        badge = "TEXT + WCAG",
+        icon = Icons.Default.Code,
+        accent = SwissPrimaryBlue,
+        keywords = "text cleaner word counter duplicate sort slug color hex rgb contrast wcag",
+        workspace = ToolWorkspace.TEXT_COLOR
+    ),
+    ToolUtilityCardSpec(
+        id = "math_science_stats_gst",
+        title = "Scientific Math, Quadratic, Stats & GST",
+        subtitle = "Trig/log calculator, quadratic solver, mean/median/std-dev stats, base/Roman numerals & GST bill splitter.",
+        categoryCode = "06",
+        categoryName = "Text & Math",
+        badge = "MATH + GST",
+        icon = Icons.Default.Calculate,
+        accent = SwissEmerald,
+        keywords = "scientific calculator quadratic equation statistics mean median standard deviation roman binary gst vat bill split",
+        workspace = ToolWorkspace.MATH_SCIENCE
+    ),
+    ToolUtilityCardSpec(
+        id = "dev_pro_regex_jwt_calldata",
+        title = "Regex, CSV→JSON, UUID, JWT & Calldata",
+        subtitle = "Live regex matcher, CSV to JSON converter, URL codec, UUID v4 batch, JWT inspector & 4-byte calldata decoder.",
+        categoryCode = "04",
+        categoryName = "Dev & Security",
+        badge = "DEV PRO",
+        icon = Icons.Default.VerifiedUser,
+        accent = SwissViolet,
+        keywords = "regex csv json url encode uuid jwt inspector calldata 4byte selector abi",
+        workspace = ToolWorkspace.DEV_PRO
     )
 )
 
@@ -332,6 +374,12 @@ fun NexoraToolsScreen(
     var activeUnitCategory by remember { mutableStateOf("Length") }
     var selectedCategoryFilter by remember { mutableStateOf("All") }
     var toolSearchQuery by remember { mutableStateOf("") }
+    var favouriteToolIds by remember { mutableStateOf(setOf("unit_converter_core", "everyday_text_color_wcag", "dev_pro_regex_jwt_calldata")) }
+    var toolReceipts by remember { mutableStateOf<List<ToolProcessingReceipt>>(emptyList()) }
+
+    val recordReceipt: (ToolProcessingReceipt) -> Unit = { receipt ->
+        toolReceipts = (listOf(receipt) + toolReceipts).take(20)
+    }
 
     // --- Finance & Date state ---
     var loanPrincipal by remember { mutableStateOf("25000") }
@@ -545,10 +593,14 @@ fun NexoraToolsScreen(
         when (currentWorkspace) {
             null -> {
                 // Categorized Neo-Swiss Tools Hub Directory
-                val hubCategories = listOf("All", "Units & Engineering", "Finance & Date", "PDF & Image", "Dev & Security", "On-Chain")
-                val filteredUtilities = remember(toolSearchQuery, selectedCategoryFilter) {
+                val hubCategories = listOf("All", "Favourites", "Units & Engineering", "Finance & Date", "PDF & Image", "Dev & Security", "Text & Math", "On-Chain")
+                val filteredUtilities = remember(toolSearchQuery, selectedCategoryFilter, favouriteToolIds) {
                     toolsHubCatalog.filter { spec ->
-                        val matchCat = selectedCategoryFilter == "All" || spec.categoryName == selectedCategoryFilter
+                        val matchCat = when (selectedCategoryFilter) {
+                            "All" -> true
+                            "Favourites" -> spec.id in favouriteToolIds
+                            else -> spec.categoryName == selectedCategoryFilter
+                        }
                         val matchQuery = toolSearchQuery.isBlank() ||
                             spec.title.contains(toolSearchQuery, ignoreCase = true) ||
                             spec.subtitle.contains(toolSearchQuery, ignoreCase = true) ||
@@ -571,11 +623,20 @@ fun NexoraToolsScreen(
                     item(key = "tools_hub_banner") {
                         NexoraSectionBanner(
                             icon = Icons.Default.Build,
-                            eyebrow = "14 LOCAL UTILITIES · 5 CATEGORIES · 0 UPLOADS",
-                            title = "On-Device Utility Hub",
-                            subtitle = "Every calculation, unit conversion, PDF action, and cryptographic check runs strictly on your device.",
+                            eyebrow = "${toolsHubCatalog.size} LOCAL UTILITIES · 6 CATEGORIES · 0 UPLOADS",
+                            title = "On-Device Utility Studio",
+                            subtitle = "Every calculation, converter, PDF action, regex test, and cryptographic check runs locally with verifiable SHA-256 receipts.",
                             accentColor = SwissEmerald
                         )
+                    }
+
+                    if (toolReceipts.isNotEmpty()) {
+                        item(key = "tools_hub_receipts") {
+                            ToolProcessingReceiptsCard(
+                                receipts = toolReceipts,
+                                onClearReceipts = { toolReceipts = emptyList() }
+                            )
+                        }
                     }
 
                     // Featured Primary Launch Card: Localized Unit Converter
@@ -789,7 +850,22 @@ fun NexoraToolsScreen(
                                                 color = SwissTextSecondary
                                             )
                                         }
-                                        Spacer(modifier = Modifier.width(6.dp))
+                                        val isFav = spec.id in favouriteToolIds
+                                        IconButton(
+                                            onClick = {
+                                                favouriteToolIds = if (isFav) favouriteToolIds - spec.id else favouriteToolIds + spec.id
+                                            },
+                                            modifier = Modifier
+                                                .size(48.dp)
+                                                .testTag("tool_fav_${spec.id}")
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isFav) Icons.Default.Star else Icons.Default.StarBorder,
+                                                contentDescription = if (isFav) "Remove ${spec.title} from Favourites" else "Add ${spec.title} to Favourites",
+                                                tint = if (isFav) Color(0xFFF59E0B) else SwissTextMuted,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                             contentDescription = "Open ${spec.title}",
@@ -1227,6 +1303,57 @@ fun NexoraToolsScreen(
                                 OutlinedTextField(value = unixTimestampInput, onValueChange = { unixTimestampInput = it.filter(Char::isDigit) }, label = { Text("Unix Epoch (seconds or ms)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, colors = nexoraInputColors(), modifier = Modifier.fillMaxWidth())
                                 Text(convertedTs, fontFamily = JetBrainsMonoFontFamily, fontSize = 12.sp, color = SwissPrimaryBlue)
                             }
+                        }
+                    }
+                }
+            }
+
+            ToolWorkspace.TEXT_COLOR -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().padding(contentPadding),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 28.dp)
+                ) {
+                    item(key = "text_color_workspace") {
+                        TextAndColorToolsWorkspace(onRecordReceipt = recordReceipt)
+                    }
+                    if (toolReceipts.isNotEmpty()) {
+                        item(key = "text_color_receipts") {
+                            ToolProcessingReceiptsCard(receipts = toolReceipts, onClearReceipts = { toolReceipts = emptyList() })
+                        }
+                    }
+                }
+            }
+
+            ToolWorkspace.MATH_SCIENCE -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().padding(contentPadding),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 28.dp)
+                ) {
+                    item(key = "math_science_workspace") {
+                        MathAndScienceToolsWorkspace(onRecordReceipt = recordReceipt)
+                    }
+                    if (toolReceipts.isNotEmpty()) {
+                        item(key = "math_science_receipts") {
+                            ToolProcessingReceiptsCard(receipts = toolReceipts, onClearReceipts = { toolReceipts = emptyList() })
+                        }
+                    }
+                }
+            }
+
+            ToolWorkspace.DEV_PRO -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().padding(contentPadding),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 28.dp)
+                ) {
+                    item(key = "dev_pro_workspace") {
+                        DeveloperProToolsWorkspace(onRecordReceipt = recordReceipt)
+                    }
+                    if (toolReceipts.isNotEmpty()) {
+                        item(key = "dev_pro_receipts") {
+                            ToolProcessingReceiptsCard(receipts = toolReceipts, onClearReceipts = { toolReceipts = emptyList() })
                         }
                     }
                 }

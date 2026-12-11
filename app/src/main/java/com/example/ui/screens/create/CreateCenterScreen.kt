@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -54,6 +55,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import com.example.data.repository.AiRepository
+import com.example.ui.theme.NexarvisBg
+import com.example.ui.theme.NexarvisBorder
+import com.example.ui.theme.NexarvisCyan
+import com.example.ui.theme.NexarvisPrimaryBlue
+import com.example.ui.theme.NexarvisSecondaryText
+import com.example.ui.theme.NexarvisSurface
+import com.example.ui.theme.NexarvisSurfaceElevated
+import com.example.ui.theme.NexarvisWhiteText
 import com.example.ui.theme.PrimaryIndigo
 import com.example.ui.theme.SecondaryCyan
 
@@ -69,39 +81,30 @@ data class CreateWorkflowItem(
 
 val CREATE_CENTER_ITEMS = listOf(
     CreateWorkflowItem(
-        id = "gen_image",
-        title = "Generate Image",
-        subtitle = "Text-to-image, inpainting, style transfer & 4K upscaling",
-        route = "image_studio",
-        icon = Icons.Default.Image,
-        badge = "Nexora Image",
-        gradient = listOf(Color(0xFF6366F1), Color(0xFF818CF8))
+        id = "prompt_generator",
+        title = "AI Prompt Generator",
+        subtitle = "Craft pro prompts for Image, Video, Code, Music, Chat & Study",
+        route = "prompt_generator",
+        icon = Icons.Default.AutoAwesome,
+        badge = "Prompt Pro",
+        gradient = listOf(Color(0xFF4778FF), Color(0xFF28C5F5))
     ),
     CreateWorkflowItem(
-        id = "gen_video",
-        title = "Generate Video",
-        subtitle = "Text & image to 1080p 60fps cinematic video, camera pans & dolly",
-        route = "video_studio",
-        icon = Icons.Default.Movie,
-        badge = "Nexora Video",
-        gradient = listOf(Color(0xFF8B5CF6), Color(0xFFA78BFA))
-    ),
-    CreateWorkflowItem(
-        id = "gen_music",
-        title = "Generate Music",
-        subtitle = "Full songs, lo-fi beats, synthwave, background stems & lyrics",
-        route = "music_studio",
+        id = "kids_learning",
+        title = "Kids Learning Hub",
+        subtitle = "Playable nursery rhymes audio, kids brain games & discipline habits",
+        route = "kids_learning",
         icon = Icons.Default.MusicNote,
-        badge = "Nexora Music Studio",
-        gradient = listOf(Color(0xFFEC4899), Color(0xFFF472B6))
+        badge = "Kids & Audio",
+        gradient = listOf(Color(0xFFEC4899), Color(0xFFA855F7))
     ),
     CreateWorkflowItem(
         id = "gen_voice",
-        title = "Generate Voice",
-        subtitle = "Text-to-speech, real-time voice conversation & audio transcription",
+        title = "NexLive Voice",
+        subtitle = "Hands-free live AI voice, personas & Camera Homework Solver",
         route = "voice_conversation",
         icon = Icons.Default.Mic,
-        badge = "Multi-Voice",
+        badge = "Live Voice",
         gradient = listOf(Color(0xFFEF4444), Color(0xFFF87171))
     ),
     CreateWorkflowItem(
@@ -165,6 +168,7 @@ val CREATE_CENTER_ITEMS = listOf(
 fun CreateCenterScreen(
     onNavigate: (String) -> Unit,
     onBack: () -> Unit,
+    aiRepository: AiRepository? = null,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -175,8 +179,8 @@ fun CreateCenterScreen(
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Brush.linearGradient(listOf(PrimaryIndigo, SecondaryCyan))),
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Brush.linearGradient(listOf(NexarvisPrimaryBlue, NexarvisCyan))),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
@@ -184,116 +188,134 @@ fun CreateCenterScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                "NEXORA Create Center",
+                                "NEXORA AI Studio",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = NexarvisWhiteText
                             )
                             Text(
-                                "Start Any Generative Workflow • 10 Creation Engines",
+                                "Quick Tools • Teacher Mode • 10 AI Engines",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontSize = 11.sp,
-                                color = SecondaryCyan
+                                color = NexarvisCyan
                             )
                         }
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = NexarvisWhiteText)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0C101A))
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = NexarvisSurface)
             )
         },
-        containerColor = Color(0xFF07090F),
+        containerColor = NexarvisBg,
         modifier = modifier
     ) { padding ->
-        Column(
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 156.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .consumeWindowInsets(padding)
-                .padding(16.dp)
         ) {
-            Text(
-                text = "WHAT WOULD YOU LIKE TO CREATE TODAY?",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 0.5.sp
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            // 1. New 100% Local Quick Tools Section
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                StudioQuickToolsSection()
+            }
 
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 160.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(CREATE_CENTER_ITEMS) { item ->
-                    Card(
+            // 2. Teacher Mode Studio (Question Paper Generator & AI Answer Sheet Grader)
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                StudioTeacherModeSection(aiRepository = aiRepository)
+            }
+
+            // 2. Existing Generative AI Tools Section Header
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)) {
+                    Text(
+                        text = "GENERATIVE AI STUDIO",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = NexarvisCyan,
+                        letterSpacing = 0.8.sp
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "What would you like to create today?",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = NexarvisWhiteText
+                    )
+                }
+            }
+
+            // 3. All 10 Existing Generative AI Workflow Cards (Preserved Intact)
+            items(CREATE_CENTER_ITEMS) { item ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .clickable { onNavigate(item.route) }
+                        .testTag("create_item_${item.id}"),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = NexarvisSurface),
+                    border = BorderStroke(1.dp, NexarvisBorder)
+                ) {
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(160.dp)
-                            .clickable { onNavigate(item.route) }
-                            .testTag("create_item_${item.id}"),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF101625)),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1E283E))
+                            .fillMaxSize()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.SpaceBetween
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.Top
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Brush.linearGradient(item.gradient)),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Brush.linearGradient(item.gradient)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(item.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Color(0xFF1A2338))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = item.badge,
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = SecondaryCyan
-                                    )
-                                }
+                                Icon(item.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
                             }
 
-                            Column {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(NexarvisSurfaceElevated)
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
                                 Text(
-                                    text = item.title,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    text = item.badge,
+                                    fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                                Spacer(modifier = Modifier.height(3.dp))
-                                Text(
-                                    text = item.subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontSize = 11.sp,
-                                    color = Color(0xFF94A3B8),
-                                    maxLines = 2
+                                    color = NexarvisCyan
                                 )
                             }
+                        }
+
+                        Column {
+                            Text(
+                                text = item.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = NexarvisWhiteText
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Text(
+                                text = item.subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontSize = 11.sp,
+                                color = NexarvisSecondaryText,
+                                maxLines = 2
+                            )
                         }
                     }
                 }
@@ -301,3 +323,4 @@ fun CreateCenterScreen(
         }
     }
 }
+

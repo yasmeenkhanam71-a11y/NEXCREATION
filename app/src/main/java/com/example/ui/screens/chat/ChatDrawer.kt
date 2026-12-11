@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.CurrencyBitcoin
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Engineering
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GraphicEq
@@ -41,12 +42,16 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -61,6 +66,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,8 +92,9 @@ import com.example.ui.theme.SecondaryCyan
 
 enum class ChatFilterCategory(val label: String, val icon: ImageVector) {
     ALL("All", Icons.Default.Chat),
-    FAVORITES("Starred", Icons.Default.Star),
-    CHAT("Chat", Icons.Default.AutoAwesome),
+    FAVORITES("Pinned", Icons.Default.PushPin),
+    CHAT("AI Chat", Icons.Default.AutoAwesome),
+    REASONING("Reasoning", Icons.Default.Psychology),
     IMAGE("Images", Icons.Default.Image),
     AGENT("Agents", Icons.Default.SmartToy),
     STUDY("Study", Icons.Default.School)
@@ -103,10 +110,14 @@ fun ChatDrawerContent(
     onNewChat: () -> Unit,
     onToggleFavorite: (Long, Boolean) -> Unit,
     onDeleteConversation: (Long) -> Unit,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    onRenameConversation: (Long, String) -> Unit = { _, _ -> },
+    isOnline: Boolean = true
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var activeCategory by remember { mutableStateOf(ChatFilterCategory.ALL) }
+    var renamingConv by remember { mutableStateOf<ChatConversationEntity?>(null) }
+    var renameDraft by remember { mutableStateOf("") }
 
     val filteredConversations = remember(conversations, searchQuery, activeCategory) {
         conversations.filter { conv ->
@@ -114,6 +125,7 @@ fun ChatDrawerContent(
                 ChatFilterCategory.ALL -> true
                 ChatFilterCategory.FAVORITES -> conv.isFavorite
                 ChatFilterCategory.CHAT -> conv.mode.equals("CHAT", ignoreCase = true)
+                ChatFilterCategory.REASONING -> conv.mode.equals("REASONING", ignoreCase = true)
                 ChatFilterCategory.IMAGE -> conv.mode.equals("IMAGE", ignoreCase = true) ||
                         conv.title.contains("image", ignoreCase = true) ||
                         conv.title.contains("logo", ignoreCase = true) ||
@@ -143,49 +155,66 @@ fun ChatDrawerContent(
         modifier = Modifier
             .fillMaxHeight()
             .width(320.dp)
-            .background(MaterialTheme.colorScheme.surface)
+            .background(com.example.ui.theme.NexoraStudioSurfaceLow)
             .padding(16.dp)
     ) {
-        // App Header & Branding
+        // App Header & Nexora AI Studio Branding (matching nexora_ai_multimodal_workspace.html)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            NexoraLogoBadge(size = 38.dp, showGlow = false)
+            com.example.ui.components.NexoraFourPointStarMark(size = 34.dp)
             Spacer(modifier = Modifier.width(12.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "CreatorBot",
+                    text = "Nexora AI",
+                    fontFamily = com.example.ui.theme.SpaceGroteskFontFamily,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = FuturisticGoldPrimary
+                    fontWeight = FontWeight.SemiBold,
+                    color = com.example.ui.theme.NexoraInk
                 )
-                Text(
-                    text = "AI Chatbot & Image Studio",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(if (isOnline) com.example.ui.theme.NexoraEmerald else com.example.ui.theme.NexoraEditorialWarning)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = if (isOnline) "AI Studio • Online" else "AI Studio • Offline",
+                        fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                        color = com.example.ui.theme.NexoraInkMuted,
+                        fontSize = 10.sp
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // New Chat Button
+        // Rounded-Full Burgundy "+ New thread" Button
         Button(
             onClick = onNewChat,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(44.dp)
                 .testTag("new_chat_button"),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = PrimaryIndigo)
+            shape = RoundedCornerShape(50),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = com.example.ui.theme.NexoraBurgundy,
+                contentColor = Color.White
+            )
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("New Chat", fontWeight = FontWeight.Bold)
+            Text(
+                "New thread",
+                fontFamily = com.example.ui.theme.GeistFontFamily,
+                fontWeight = FontWeight.Medium
+            )
         }
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -205,11 +234,9 @@ fun ChatDrawerContent(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             StudioChip(icon = Icons.Default.Code, label = "App & Website", color = Color(0xFF6366F1)) { onNavigate("app_web_studio") }
+            StudioChip(icon = Icons.Default.AutoAwesome, label = "Prompt Generator", color = Color(0xFF28C5F5)) { onNavigate("prompt_generator") }
             StudioChip(icon = Icons.Default.PhotoCamera, label = "CameraX Vision", color = FuturisticGoldPrimary) { onNavigate("camera_vision") }
-            StudioChip(icon = Icons.Default.MusicNote, label = "Music (Nexora Music)", color = Color(0xFFEC4899)) { onNavigate("music_studio") }
-            StudioChip(icon = Icons.Default.Image, label = "Image (Flash)", color = Color(0xFF3B82F6)) { onNavigate("image_studio") }
-            StudioChip(icon = Icons.Default.Movie, label = "Video (Nexora Video)", color = Color(0xFF8B5CF6)) { onNavigate("video_studio") }
-            StudioChip(icon = Icons.Default.Mic, label = "Live Voice", color = Color(0xFFEF4444)) { onNavigate("voice_conversation") }
+            StudioChip(icon = Icons.Default.Mic, label = "NexLive Voice", color = Color(0xFFEF4444)) { onNavigate("voice_conversation") }
             StudioChip(icon = Icons.Default.Translate, label = "Transcribe", color = Color(0xFF10B981)) { onNavigate("audio_transcribe") }
             StudioChip(icon = Icons.Default.School, label = "Study Tutor", color = Color(0xFFF59E0B)) { onNavigate("study_mode") }
             StudioChip(icon = Icons.Default.Engineering, label = "Engineering", color = Color(0xFF0EA5E9)) { onNavigate("engineering_studies") }
@@ -317,6 +344,7 @@ fun ChatDrawerContent(
                     ChatFilterCategory.ALL -> conversations.size
                     ChatFilterCategory.FAVORITES -> conversations.count { it.isFavorite }
                     ChatFilterCategory.CHAT -> conversations.count { it.mode.equals("CHAT", ignoreCase = true) }
+                    ChatFilterCategory.REASONING -> conversations.count { it.mode.equals("REASONING", ignoreCase = true) }
                     ChatFilterCategory.IMAGE -> conversations.count {
                         it.mode.equals("IMAGE", ignoreCase = true) ||
                         it.title.contains("image", ignoreCase = true) ||
@@ -365,14 +393,17 @@ fun ChatDrawerContent(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = PrimaryIndigo.copy(alpha = 0.2f),
-                        selectedLabelColor = Color.White
+                        containerColor = com.example.ui.theme.NexoraStudioSurfaceLowest,
+                        labelColor = com.example.ui.theme.NexoraInkSecondary,
+                        selectedContainerColor = com.example.ui.theme.NexoraBurgundy,
+                        selectedLabelColor = Color.White,
+                        selectedLeadingIconColor = Color.White
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
                         selected = isSelected,
-                        borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-                        selectedBorderColor = PrimaryIndigo
+                        borderColor = com.example.ui.theme.NexoraStudioBorder,
+                        selectedBorderColor = com.example.ui.theme.NexoraBurgundy
                     )
                 )
             }
@@ -402,10 +433,10 @@ fun ChatDrawerContent(
             if (favoriteList.isNotEmpty()) {
                 item {
                     Text(
-                        text = "FAVORITES (${favoriteList.size})",
+                        text = "PINNED (${favoriteList.size})",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = SecondaryCyan,
                         modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp)
                     )
                 }
@@ -415,6 +446,10 @@ fun ChatDrawerContent(
                         isSelected = conv.id == currentConversationId,
                         onSelect = { onSelectConversation(conv.id) },
                         onToggleFavorite = { onToggleFavorite(conv.id, !conv.isFavorite) },
+                        onRename = {
+                            renamingConv = conv
+                            renameDraft = conv.title
+                        },
                         onDelete = { onDeleteConversation(conv.id) }
                     )
                 }
@@ -437,6 +472,10 @@ fun ChatDrawerContent(
                         isSelected = conv.id == currentConversationId,
                         onSelect = { onSelectConversation(conv.id) },
                         onToggleFavorite = { onToggleFavorite(conv.id, !conv.isFavorite) },
+                        onRename = {
+                            renamingConv = conv
+                            renameDraft = conv.title
+                        },
                         onDelete = { onDeleteConversation(conv.id) }
                     )
                 }
@@ -582,6 +621,40 @@ fun ChatDrawerContent(
             }
         }
     }
+
+    renamingConv?.let { target ->
+        AlertDialog(
+            onDismissRequest = { renamingConv = null },
+            title = { Text("Rename Conversation", fontWeight = FontWeight.Bold) },
+            text = {
+                OutlinedTextField(
+                    value = renameDraft,
+                    onValueChange = { renameDraft = it },
+                    singleLine = true,
+                    label = { Text("Chat title") },
+                    modifier = Modifier.fillMaxWidth().testTag("rename_chat_field")
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (renameDraft.isNotBlank()) {
+                            onRenameConversation(target.id, renameDraft.trim())
+                        }
+                        renamingConv = null
+                    },
+                    modifier = Modifier.testTag("confirm_rename_chat_btn")
+                ) {
+                    Text("Save", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renamingConv = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -614,6 +687,7 @@ fun ConversationItemRow(
     isSelected: Boolean,
     onSelect: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onRename: () -> Unit = {},
     onDelete: () -> Unit
 ) {
     Card(
@@ -623,7 +697,7 @@ fun ConversationItemRow(
             .clickable { onSelect() },
         shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) PrimaryIndigo.copy(alpha = 0.12f) else Color.Transparent
+            containerColor = if (isSelected) PrimaryIndigo.copy(alpha = 0.14f) else Color.Transparent
         )
     ) {
         Row(
@@ -634,13 +708,18 @@ fun ConversationItemRow(
         ) {
             Icon(
                 imageVector = when (conversation.mode) {
+                    "REASONING" -> Icons.Default.Psychology
                     "STUDY" -> Icons.Default.School
                     "AGENT" -> Icons.Default.SmartToy
                     "VOICE_TUTOR" -> Icons.Default.Mic
                     else -> Icons.Default.Chat
                 },
                 contentDescription = null,
-                tint = if (isSelected) PrimaryIndigo else MaterialTheme.colorScheme.outline,
+                tint = when {
+                    conversation.mode == "REASONING" -> Color(0xFF7565FF)
+                    isSelected -> PrimaryIndigo
+                    else -> MaterialTheme.colorScheme.outline
+                },
                 modifier = Modifier.size(16.dp)
             )
 
@@ -657,24 +736,36 @@ fun ConversationItemRow(
             )
 
             IconButton(
-                onClick = onToggleFavorite,
-                modifier = Modifier.size(22.dp)
+                onClick = onRename,
+                modifier = Modifier.size(24.dp).testTag("rename_conv_btn_${conversation.id}")
             ) {
                 Icon(
-                    imageVector = if (conversation.isFavorite) Icons.Default.Star else Icons.Outlined.StarOutline,
-                    contentDescription = "Favorite",
-                    tint = if (conversation.isFavorite) Color(0xFFF59E0B) else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = "Rename chat",
+                    tint = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f),
+                    modifier = Modifier.size(13.dp)
+                )
+            }
+
+            IconButton(
+                onClick = onToggleFavorite,
+                modifier = Modifier.size(24.dp).testTag("pin_conv_btn_${conversation.id}")
+            ) {
+                Icon(
+                    imageVector = if (conversation.isFavorite) Icons.Default.PushPin else Icons.Outlined.PushPin,
+                    contentDescription = if (conversation.isFavorite) "Unpin chat" else "Pin chat",
+                    tint = if (conversation.isFavorite) SecondaryCyan else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
                     modifier = Modifier.size(14.dp)
                 )
             }
 
             IconButton(
                 onClick = onDelete,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(24.dp).testTag("delete_conv_btn_${conversation.id}")
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = "Delete chat",
                     tint = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
                     modifier = Modifier.size(14.dp)
                 )

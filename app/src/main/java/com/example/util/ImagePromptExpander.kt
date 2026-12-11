@@ -78,7 +78,7 @@ object ImagePromptExpander {
 
     /**
      * Extracts exact text if the user specified quotes or named syntax
-     * (e.g. "named CreatorBot", "with text 'NEXORA'")
+     * (e.g. "named Nexora AI", "with text 'NEXORA'")
      */
     private fun extractExactText(prompt: String): String? {
         val quoteRegex = Regex("""["']([^"']+)["']""")
@@ -118,7 +118,7 @@ object ImagePromptExpander {
 
         if (isRequestUnclear(cleanSubject)) {
             val shortQuestion = when (outputType) {
-                "Logo" -> "What brand name or industry theme should I design your logo for? (e.g., 'a modern tech logo for CreatorBot')"
+                "Logo" -> "What brand name or industry theme should I design your logo for? (e.g., 'a modern tech logo for Nexora AI')"
                 "Poster" -> "What event, movie, or theme should your poster feature? (e.g., 'a futuristic cyberpunk sci-fi movie poster')"
                 "Photo" -> "What subject and setting would you like in your photo? (e.g., 'a cinematic photo of a tiger wearing a royal blue jacket in Mumbai')"
                 "Icon" -> "What icon subject or app function should I design? (e.g., 'a 3D glowing robot app icon')"

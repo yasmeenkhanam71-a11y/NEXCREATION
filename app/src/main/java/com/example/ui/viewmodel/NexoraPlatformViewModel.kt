@@ -94,6 +94,9 @@ class NexoraPlatformViewModel(
     private val _prismFeedStatus = MutableStateFlow("Cached snapshot · Tap refresh for live feed")
     val prismFeedStatus: StateFlow<String> = _prismFeedStatus.asStateFlow()
 
+    private val _prismLastSyncedLabel = MutableStateFlow("Snapshot · Local")
+    val prismLastSyncedLabel: StateFlow<String> = _prismLastSyncedLabel.asStateFlow()
+
     init {
         refreshPrismMarketFeed()
     }
@@ -124,11 +127,15 @@ class NexoraPlatformViewModel(
                 if (fetched.isNotEmpty()) {
                     _prismAssets.value = fetched
                     _prismFeedStatus.value = "Live CoinGecko feed synced"
+                    val timeStr = java.text.SimpleDateFormat("HH:mm:ss", Locale.US).format(java.util.Date())
+                    _prismLastSyncedLabel.value = "Synced $timeStr"
                 } else {
                     _prismFeedStatus.value = "Offline fallback snapshot active"
+                    _prismLastSyncedLabel.value = "Delayed · Cached"
                 }
             } catch (_: Exception) {
                 _prismFeedStatus.value = "Offline fallback snapshot active"
+                _prismLastSyncedLabel.value = "Delayed · Cached"
             } finally {
                 _isLoadingPrism.value = false
             }
@@ -481,6 +488,8 @@ class NexoraPlatformViewModel(
             "Internal Portal" -> 3200
             "Workflow Automation" -> 2200
             "Payments & API" -> 2600
+            "AI Development" -> 4200
+            "UI/UX & Cloud" -> 2800
             else -> 3500
         }
         val moduleCost = selectedModules.size * 850
@@ -535,7 +544,20 @@ class NexoraPlatformViewModel(
     }
 
     fun advanceBriefStatus(brief: SolutionsBriefEntity) {
-        val stages = listOf("Brief Submitted", "Scoping", "Architecture", "In Build", "QA & Review", "Launched")
+        val stages = listOf(
+            "Brief Submitted",
+            "Under Review",
+            "Scope Preparation",
+            "Awaiting Approval",
+            "Approved",
+            "In Development",
+            "Internal Testing",
+            "Client Review",
+            "Revision Requested",
+            "Ready for Delivery",
+            "Completed",
+            "Maintenance"
+        )
         val idx = stages.indexOf(brief.status).coerceAtLeast(0)
         val next = stages[(idx + 1).coerceAtMost(stages.lastIndex)]
         viewModelScope.launch { dao.updateBriefStatus(brief.id, next) }

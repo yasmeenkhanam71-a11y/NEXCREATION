@@ -3,6 +3,12 @@ package com.example.ui.viewmodel
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ai.AIErrorHandler
+import com.example.ai.ConversationManager
+import com.example.ai.ModelManager
+import com.example.ai.NexoraAIService
+import com.example.ai.NexoraIntelligenceMode
+import com.example.ai.PromptManager
 import com.example.data.api.IntelligentAiEngine
 import com.example.data.local.entity.ChatConversationEntity
 import com.example.data.local.entity.ChatMessageEntity
@@ -62,7 +68,7 @@ data class ChatUiState(
     val errorBanner: String? = null,
     
     // Model Selection & Tools
-    val selectedModel: String = "nexora-reasoning", // "nexora-reasoning", "nexora-smart", "nexora-fast", "nexora-vision", "nexora-creative"
+    val selectedModel: String = "nexora-smart", // Fast-first default; switch to "nexora-reasoning" anytime for deep reasoning
     val enableGoogleSearch: Boolean = false,
     val enableGoogleMaps: Boolean = false,
     val selectedRole: ChatbotRole? = null,
@@ -108,7 +114,7 @@ data class ChatUiState(
     ),
 
     // World's Best Cognitive Thinking Engine & Groundbreaking Features
-    val deepThinkingEnabled: Boolean = true,
+    val deepThinkingEnabled: Boolean = false,
     val isThinking: Boolean = false,
     val currentThinkingStep: String = "",
     val activeMindGraphNodes: List<MindGraphNode>? = null,
@@ -122,7 +128,8 @@ data class ChatUiState(
     val upgradeReason: String? = null,
     val chatCycleProgress: Int = 0,
     val creditNotice: String? = null,
-    val inputMode: String = "CHAT" // "CHAT" (Deep Analyst Reasoning) or "IMAGE" (gemini-nano-banana-2.1)
+    val inputMode: String = "CHAT", // "CHAT" or "IMAGE"
+    val intelligenceMode: NexoraIntelligenceMode = NexoraIntelligenceMode.AI_CHAT
 )
 
 class ChatViewModel(
@@ -142,6 +149,7 @@ class ChatViewModel(
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
 
     private var streamingJob: Job? = null
+    private val nexoraAIService: NexoraAIService = NexoraAIService()
 
     // Conversations Flow for current user
     val conversations: StateFlow<List<ChatConversationEntity>> = _currentUserId
@@ -269,7 +277,58 @@ class ChatViewModel(
     }
 
     fun selectModel(model: String) {
-        _uiState.value = _uiState.value.copy(selectedModel = model)
+        val cfg = ModelManager.resolve(model)
+        _uiState.value = _uiState.value.copy(
+            selectedModel = model,
+            intelligenceMode = if (_uiState.value.mode == "CHAT" || _uiState.value.mode == "REASONING") {
+                cfg.recommendedMode
+            } else {
+                _uiState.value.intelligenceMode
+            },
+            deepThinkingEnabled = cfg.recommendedMode == NexoraIntelligenceMode.AI_REASONING
+        )
+    }
+
+    fun selectIntelligenceMode(mode: NexoraIntelligenceMode) {
+        val prevState = _uiState.value
+        val nextStoredMode = if (prevState.mode == "STUDY" || prevState.mode == "AGENT") {
+            prevState.mode
+        } else {
+            mode.id
+        }
+        _uiState.value = prevState.copy(
+            intelligenceMode = mode,
+            mode = nextStoredMode,
+            deepThinkingEnabled = mode == NexoraIntelligenceMode.AI_REASONING,
+            inputMode = "CHAT"
+        )
+        val convId = prevState.currentConversationId
+        val userId = _currentUserId.value
+        if (convId != null && userId != null && (nextStoredMode == "CHAT" || nextStoredMode == "REASONING")) {
+            viewModelScope.launch {
+                chatRepository.updateConversationMode(convId, userId, nextStoredMode)
+            }
+        }
+    }
+
+    fun renameConversation(conversationId: Long, newTitle: String) {
+        val userId = _currentUserId.value ?: return
+        val sanitized = ConversationManager.sanitizeTitle(newTitle)
+        viewModelScope.launch {
+            chatRepository.updateConversationTitle(conversationId, userId, sanitized)
+            if (_uiState.value.currentConversationId == conversationId) {
+                _uiState.update { it.copy(conversationTitle = sanitized) }
+            }
+        }
+    }
+
+    fun clearCurrentConversation() {
+        val convId = _uiState.value.currentConversationId ?: return
+        stopStreaming()
+        viewModelScope.launch {
+            chatRepository.clearConversationMessages(convId)
+            _uiState.update { it.copy(errorBanner = null, streamingChunk = "") }
+        }
     }
 
     fun setInputMode(mode: String) {
@@ -293,10 +352,13 @@ class ChatViewModel(
         viewModelScope.launch {
             val conv = chatRepository.getConversation(conversationId, userId)
             if (conv != null) {
+                val restoredIntelligenceMode = NexoraIntelligenceMode.fromStoredMode(conv.mode)
                 _uiState.value = _uiState.value.copy(
                     currentConversationId = conv.id,
                     conversationTitle = conv.title,
                     mode = conv.mode,
+                    intelligenceMode = restoredIntelligenceMode,
+                    deepThinkingEnabled = restoredIntelligenceMode == NexoraIntelligenceMode.AI_REASONING,
                     subject = conv.subject,
                     errorBanner = null
                 )
@@ -305,19 +367,23 @@ class ChatViewModel(
         }
     }
 
-    fun startNewChat(mode: String = "CHAT", subject: String = "General") {
+    fun startNewChat(mode: String = _uiState.value.intelligenceMode.id, subject: String = "General") {
         val userId = _currentUserId.value ?: return
         viewModelScope.launch {
+            val resolvedIntelligenceMode = NexoraIntelligenceMode.fromStoredMode(mode)
             val title = when (mode) {
                 "STUDY" -> "$subject Tutor"
                 "AGENT" -> "AI Agent Workflow"
-                else -> "New Chat"
+                "REASONING" -> "NEXORA Reasoning"
+                else -> "NEXORA Chat"
             }
             val id = chatRepository.createConversation(userId, title, mode, subject)
             _uiState.value = _uiState.value.copy(
                 currentConversationId = id,
                 conversationTitle = title,
                 mode = mode,
+                intelligenceMode = resolvedIntelligenceMode,
+                deepThinkingEnabled = resolvedIntelligenceMode == NexoraIntelligenceMode.AI_REASONING,
                 subject = subject,
                 attachedImageBitmap = null,
                 attachedImageBase64 = null,
@@ -331,7 +397,13 @@ class ChatViewModel(
     }
 
     fun setMode(mode: String, subject: String = "General") {
-        _uiState.value = _uiState.value.copy(mode = mode, subject = subject)
+        val intelligence = NexoraIntelligenceMode.fromStoredMode(mode)
+        _uiState.value = _uiState.value.copy(
+            mode = mode,
+            subject = subject,
+            intelligenceMode = intelligence,
+            deepThinkingEnabled = intelligence == NexoraIntelligenceMode.AI_REASONING
+        )
     }
 
     fun setStudyLevel(level: String) {
@@ -461,13 +533,10 @@ class ChatViewModel(
             _uiState.value = _uiState.value.copy(isStreaming = true, streamingChunk = "", errorBanner = null)
             val history = chatRepository.getMessagesSync(convId)
 
-            val lower = userPrompt.lowercase().trim()
-            val imageWords = listOf("photo", "image", "picture", "poster", "logo", "wallpaper")
-            val wantsImage = imageBase64 == null && ImagePromptExpander.isImageRequest(userPrompt, _uiState.value.inputMode)
-            val isMusicRequest = lower.startsWith("generate music") || lower.startsWith("create music") ||
-                    lower.contains("compose song") || lower.contains("compose music") || lower.contains("create a beat")
-            val isVideoRequest = lower.startsWith("generate video") || lower.startsWith("create video") ||
-                    lower.contains("animate this")
+            // Media generation studios removed — handle all chat requests via Nexora Smart AI text/prompt reasoning
+            val wantsImage = false
+            val isMusicRequest = false
+            val isVideoRequest = false
 
             val aiMessage = ChatMessageEntity(
                 conversationId = convId,
@@ -496,7 +565,7 @@ class ChatViewModel(
                             it.copy(
                                 isStreaming = false,
                                 autoSuggestedOptions = listOf(
-                                    AutoOption("CreatorBot Logo", "Design a modern 3D logo for an AI company named CreatorBot", "✨"),
+                                    AutoOption("Nexora AI Logo", "Design a modern 3D logo for an AI company named Nexora AI", "✨"),
                                     AutoOption("Robot in Mumbai", "Create a photo of a futuristic robot in Mumbai at sunset", "🎨"),
                                     AutoOption("Cloud Castle", "Draw a fantasy castle floating above clouds, ultra detailed", "🏰")
                                 )
@@ -592,32 +661,28 @@ class ChatViewModel(
                     return@launch
                 }
 
-                // Office Document Suite Flow (PDF, Word docx, Excel xlsx/csv, PowerPoint pptx, Invoice, Resume, Contract)
+                // Office Document Suite Flow — ONLY trigger when user explicitly asks to create/export a downloadable file (PDF, DOCX, Excel, PPTX, etc.)
+                val lower = userPrompt.lowercase()
+                val hasFileExportVerb = Regex("(?i)\\b(generate|create|make|export|download|build|prepare|draft)\\b").containsMatchIn(userPrompt)
                 val isBothPdfAndWord = (lower.contains("pdf") && (lower.contains("word") || lower.contains("docx") || lower.contains("doc"))) ||
-                        lower.contains("pdf and word") || lower.contains("word and pdf") || lower.contains("like pdf and word") || lower.contains("pdf or word")
+                        lower.contains("pdf and word") || lower.contains("word and pdf")
 
-                val isPdfRequest = Regex("(?i)\\b(pdf|pdf file|pdf report|pdf document)\\b").containsMatchIn(userPrompt) ||
-                        lower.contains("generate pdf") || lower.contains("create pdf") || lower.contains("make pdf") || lower.contains("in pdf") || lower.contains("as pdf")
+                val isPdfRequest = (hasFileExportVerb && Regex("(?i)\\b(pdf|pdf file|pdf report|pdf document)\\b").containsMatchIn(userPrompt)) ||
+                        lower.contains("as pdf") || lower.contains("in pdf")
 
-                val isWordRequest = Regex("(?i)\\b(word|word doc|word file|docx|word report|word document|ms word)\\b").containsMatchIn(userPrompt) ||
-                        lower.contains("generate word") || lower.contains("create word") || lower.contains("make word") || lower.contains("in word") || lower.contains("as word") ||
-                        lower.contains("generate a word") || lower.contains("create a word")
+                val isWordRequest = (hasFileExportVerb && Regex("(?i)\\b(word doc|word file|docx|word report|word document|ms word)\\b").containsMatchIn(userPrompt)) ||
+                        lower.contains("as word") || lower.contains("as docx")
 
-                val isExcelRequest = Regex("(?i)\\b(excel|spreadsheet|xlsx|csv|data sheet|budget table)\\b").containsMatchIn(userPrompt) ||
-                        (lower.contains("sheet") && (lower.contains("data") || lower.contains("budget") || lower.contains("table") || lower.contains("create") || lower.contains("generate")))
+                val isExcelRequest = hasFileExportVerb && Regex("(?i)\\b(excel|spreadsheet|xlsx|csv)\\b").containsMatchIn(userPrompt)
 
-                val isPptRequest = Regex("(?i)\\b(powerpoint|pptx|ppt|presentation slides|slide deck)\\b").containsMatchIn(userPrompt) ||
-                        (lower.contains("slides") && (lower.contains("presentation") || lower.contains("generate") || lower.contains("create")))
+                val isPptRequest = hasFileExportVerb && Regex("(?i)\\b(powerpoint|pptx|ppt|slide deck)\\b").containsMatchIn(userPrompt)
 
-                val isInvoiceRequest = Regex("(?i)\\b(invoice|bill|receipt|tax invoice|billing)\\b").containsMatchIn(userPrompt)
-                val isResumeRequest = Regex("(?i)\\b(resume|cv|curriculum vitae|bio-data)\\b").containsMatchIn(userPrompt)
-                val isContractRequest = Regex("(?i)\\b(contract|agreement|nda|legal agreement)\\b").containsMatchIn(userPrompt)
-
-                val isDocGeneration = (lower.contains("generate") || lower.contains("create") || lower.contains("make") || lower.contains("write") || lower.contains("draft") || lower.contains("export") || lower.contains("give me") || lower.contains("prepare")) &&
-                        (lower.contains("document") || lower.contains("report") || lower.contains("whitepaper") || lower.contains("proposal") || lower.contains("manual") || lower.contains("guide") || lower.contains("summary doc"))
+                val isInvoiceRequest = hasFileExportVerb && Regex("(?i)\\b(invoice|tax invoice|receipt)\\b").containsMatchIn(userPrompt)
+                val isResumeRequest = hasFileExportVerb && Regex("(?i)\\b(resume|cv|curriculum vitae)\\b").containsMatchIn(userPrompt)
+                val isContractRequest = hasFileExportVerb && Regex("(?i)\\b(nda|legal agreement|contract document)\\b").containsMatchIn(userPrompt)
 
                 val isOfficeRequest = isBothPdfAndWord || isPdfRequest || isWordRequest || isExcelRequest || isPptRequest ||
-                        isInvoiceRequest || isResumeRequest || isContractRequest || isDocGeneration ||
+                        isInvoiceRequest || isResumeRequest || isContractRequest ||
                         lower.contains("office tool") || lower.contains("office document")
 
                 if (isOfficeRequest) {
@@ -664,63 +729,89 @@ class ChatViewModel(
                     return@launch
                 }
 
-                // General Universal Q&A and Deep Analyst Flow
+                // General Universal Q&A (AI CHAT) and Structured Reasoning (AI REASONING) Flow
                 val customPrompt = _uiState.value.selectedRole?.systemInstruction
-                val deepMode = _uiState.value.deepThinkingEnabled
-                val effectiveModel = if (deepMode && (_uiState.value.selectedModel == "nexora-smart" || _uiState.value.selectedModel == "nexora-fast")) {
+                val activeIntelligenceMode = _uiState.value.intelligenceMode
+                val isReasoningMode = activeIntelligenceMode == NexoraIntelligenceMode.AI_REASONING || _uiState.value.deepThinkingEnabled
+                val effectiveModel = if (isReasoningMode && (_uiState.value.selectedModel == "nexora-smart" || _uiState.value.selectedModel == "nexora-fast")) {
                     "nexora-reasoning"
                 } else {
                     _uiState.value.selectedModel
                 }
 
-                if (deepMode) {
-                    val lensLabel = aiRepository.analyzePromptForHighLevelReasoning(userPrompt)
-                        .lineSequence().drop(1).firstOrNull()?.substringBefore(":")?.trim()
-                        ?: "DEEP ANALYTICAL REASONING"
+                if (isReasoningMode) {
+                    val taskLabel = PromptManager.classifyReasoningTask(userPrompt).label
                     _uiState.value = _uiState.value.copy(
                         isThinking = true,
-                        currentThinkingStep = "Analyzing ($lensLabel) — verifying logic & trade-offs..."
+                        currentThinkingStep = "$taskLabel — structuring key steps & verification…"
                     )
                 }
 
                 var receivedFirstChunk = false
-                aiRepository.streamAiResponse(
-                    userId = userId,
-                    conversationMode = _uiState.value.mode,
-                    subject = _uiState.value.subject,
-                    studyLevel = _uiState.value.studyLevel,
-                    history = history,
-                    userMessage = userPrompt,
-                    imageBase64 = imageBase64,
-                    selectedModel = effectiveModel,
-                    enableGoogleSearch = _uiState.value.enableGoogleSearch,
-                    enableGoogleMaps = _uiState.value.enableGoogleMaps,
-                    customSystemPrompt = customPrompt,
-                    studyMethod = _uiState.value.studyMethod,
-                    customStudyGoal = _uiState.value.customStudyGoal,
-                    unlimitedCreditEnabled = _uiState.value.unlimitedCreditEnabled,
-                    deepThinkingEnabled = deepMode
-                ).collect { chunk ->
+                val cleanHistory = history.filter { it.id != aiMsgId && it.status != "SENDING" }
+                val streamFlow = if (_uiState.value.mode == "STUDY" || _uiState.value.mode == "AGENT") {
+                    aiRepository.streamAiResponse(
+                        userId = userId,
+                        conversationMode = _uiState.value.mode,
+                        subject = _uiState.value.subject,
+                        studyLevel = _uiState.value.studyLevel,
+                        history = cleanHistory,
+                        userMessage = userPrompt,
+                        imageBase64 = imageBase64,
+                        selectedModel = effectiveModel,
+                        enableGoogleSearch = _uiState.value.enableGoogleSearch,
+                        enableGoogleMaps = _uiState.value.enableGoogleMaps,
+                        customSystemPrompt = customPrompt,
+                        studyMethod = _uiState.value.studyMethod,
+                        customStudyGoal = _uiState.value.customStudyGoal,
+                        unlimitedCreditEnabled = _uiState.value.unlimitedCreditEnabled,
+                        deepThinkingEnabled = isReasoningMode
+                    )
+                } else {
+                    nexoraAIService.streamResponse(
+                        mode = if (isReasoningMode) NexoraIntelligenceMode.AI_REASONING else NexoraIntelligenceMode.AI_CHAT,
+                        modelId = effectiveModel,
+                        history = cleanHistory,
+                        userPrompt = userPrompt,
+                        imageBase64 = imageBase64,
+                        subject = _uiState.value.subject,
+                        enableWebSearch = _uiState.value.enableGoogleSearch,
+                        enableMaps = _uiState.value.enableGoogleMaps,
+                        customSystemPrompt = customPrompt
+                    )
+                }
+
+                var lastUiEmitMs = 0L
+                var lastDbFlushMs = 0L
+                streamFlow.collect { chunk ->
+                    val now = System.currentTimeMillis()
                     if (!receivedFirstChunk) {
                         receivedFirstChunk = true
                         _uiState.value = _uiState.value.copy(isThinking = false, currentThinkingStep = "")
                     }
                     fullAccumulated.append(chunk)
-                    _uiState.value = _uiState.value.copy(streamingChunk = fullAccumulated.toString())
-                    chatRepository.updateMessage(
-                        aiMessage.copy(
-                            id = aiMsgId,
-                            content = fullAccumulated.toString(),
-                            status = "SENDING"
+                    val currentText = fullAccumulated.toString()
+                    if (now - lastUiEmitMs >= 35L || currentText.length <= 48) {
+                        lastUiEmitMs = now
+                        _uiState.value = _uiState.value.copy(streamingChunk = currentText)
+                    }
+                    // Batch SQLite disk writes (~450ms) instead of blocking on every single token chunk
+                    if (now - lastDbFlushMs >= 450L) {
+                        lastDbFlushMs = now
+                        chatRepository.updateMessage(
+                            aiMessage.copy(
+                                id = aiMsgId,
+                                content = currentText,
+                                status = "SENDING"
+                            )
                         )
-                    )
+                    }
                 }
+                _uiState.value = _uiState.value.copy(streamingChunk = fullAccumulated.toString())
 
-                // Finalize success
-                val rawFinalContent = fullAccumulated.toString().ifBlank {
-                    com.example.data.api.IntelligentAiEngine.generateAnswer(userPrompt, subject = _uiState.value.subject)
+                val finalContent = fullAccumulated.toString().ifBlank {
+                    "⚠️ No response received. Please check your connection and tap Regenerate."
                 }
-                val finalContent = com.example.util.ResponseTextCleaner.cleanStarsAndHashtags(rawFinalContent)
                 chatRepository.updateMessage(
                     aiMessage.copy(
                         id = aiMsgId,
@@ -759,7 +850,9 @@ class ChatViewModel(
                 throw e
             } catch (e: Exception) {
                 val partial = fullAccumulated.toString()
-                val errorText = "⚠️ Something went wrong: ${e.message ?: e.javaClass.simpleName}. Tap regenerate to try again."
+                val classified = AIErrorHandler.classify(throwable = e)
+                val errorText = "⚠️ ${classified.title}: ${classified.message}"
+                _uiState.update { it.copy(errorBanner = classified.message) }
                 chatRepository.updateMessage(
                     aiMessage.copy(
                         id = aiMsgId,
@@ -795,22 +888,29 @@ class ChatViewModel(
             options.add(AutoOption("📐 Step-by-Step Logic", "Explain the reasoning and logic behind this solution step by step", "📐"))
             options.add(AutoOption("🧠 Quiz Me on This", "Quiz me on this mathematical concept with 3 multiple-choice questions", "🧠"))
             options.add(AutoOption("💡 Explain Simpler", "Explain this mathematical concept in simple everyday terms", "💡"))
-            options.add(AutoOption("🎨 Visual Illustration", "Generate an artistic illustration representing this concept", "🎨"))
-        } else if (lowerPrompt.contains("image") || lowerResponse.contains("🎨")) {
-            options.add(AutoOption("🎬 Animate into Video", "Generate a video animating this visual scene", "🎬"))
-            options.add(AutoOption("🎨 Cyberpunk Variation", "Generate an image variation in Cyberpunk neon style", "🎨"))
-            options.add(AutoOption("🎵 Theme Music", "Generate theme music matching this artwork", "🎵"))
-            options.add(AutoOption("📝 Describe Details", "Describe the visual details and composition of this image", "📝"))
+            options.add(AutoOption("📝 Practice Problems", "Give me 3 practice problems with step-by-step answers on this concept", "📝"))
         } else {
             val topic = userPrompt.take(25).ifBlank { "this topic" }
             options.add(AutoOption("💡 In-Depth Analysis", "Give me an in-depth, thorough analysis of $topic", "💡"))
             options.add(AutoOption("📋 Key Actionable Points", "Give me the top 3 actionable points and insights for $topic", "📋"))
             options.add(AutoOption("🧠 Quiz Me", "Quiz me on $topic to test my understanding", "🧠"))
-            options.add(AutoOption("🎨 Generate Image", "Generate an image of $topic", "🎨"))
-            options.add(AutoOption("🎵 Create Music", "Generate music inspired by $topic", "🎵"))
+            options.add(AutoOption("✨ Craft Master Prompt", "Write a detailed, reusable AI prompt to explore $topic further", "✨"))
         }
 
         return options
+    }
+
+    fun stopStreaming() {
+        streamingJob?.cancel()
+        streamingJob = null
+        _uiState.update {
+            it.copy(
+                isStreaming = false,
+                isThinking = false,
+                currentThinkingStep = "",
+                streamingChunk = ""
+            )
+        }
     }
 
     fun regenerateLastResponse() {
@@ -1010,8 +1110,8 @@ class ChatViewModel(
         }
     }
 
-    fun speakText(text: String, pitch: Float = 1.0f, speed: Float = 1.0f) {
-        voiceManager.speak(text, pitch, speed)
+    fun speakText(text: String, pitch: Float = 1.0f, speed: Float = 1.0f, languageTag: String? = null) {
+        voiceManager.speak(text, pitch, speed, languageTag)
     }
 
     fun stopSpeaking() {
@@ -1485,6 +1585,29 @@ class ChatViewModel(
                 )
             )
             selectConversation(newConvId)
+        }
+    }
+
+    fun appendTranscriptToChat(title: String, transcriptBody: String) {
+        val userId = _currentUserId.value ?: 1L
+        val cleanBody = transcriptBody.trim()
+        if (cleanBody.isBlank()) return
+        viewModelScope.launch {
+            val convId = _currentConversationIdFlow.value ?: chatRepository.createConversation(
+                userId = userId,
+                title = title.take(36),
+                mode = _uiState.value.mode,
+                subject = _uiState.value.subject
+            ).also { selectConversation(it) }
+
+            chatRepository.addMessage(
+                ChatMessageEntity(
+                    conversationId = convId,
+                    role = "assistant",
+                    content = "**$title**\n\n$cleanBody",
+                    status = "SUCCESS"
+                )
+            )
         }
     }
 

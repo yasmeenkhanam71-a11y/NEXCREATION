@@ -82,6 +82,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.local.entity.AcademyProgressEntity
+import com.example.ui.components.VoiceQuizCommand
+import com.example.ui.components.VoiceQuizCommandParser
+import com.example.ui.components.VoiceQuizControlBar
+import com.example.ui.components.VoiceQuizFeedback
+import com.example.ui.components.VoiceQuizQuestionSnapshot
 import com.example.ui.theme.InterFontFamily
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.SpaceGroteskFontFamily
@@ -97,6 +102,19 @@ import com.example.ui.theme.SwissSurfaceSubtle
 import com.example.ui.theme.SwissTextMuted
 import com.example.ui.theme.SwissTextPrimary
 import com.example.ui.theme.SwissTextSecondary
+import androidx.compose.ui.graphics.Brush
+import com.example.data.repository.AiRepository
+import com.example.ui.components.NexoraProUpgradeGate
+import com.example.ui.screens.codeacademy.CodeAcademyScreen
+import com.example.ui.theme.NexarvisBg
+import com.example.ui.theme.NexarvisBorder
+import com.example.ui.theme.NexarvisCyan
+import com.example.ui.theme.NexarvisPrimaryBlue
+import com.example.ui.theme.NexarvisSecondaryText
+import com.example.ui.theme.NexarvisSurface
+import com.example.ui.theme.NexarvisViolet
+import com.example.ui.theme.NexarvisWhiteText
+import com.example.ui.viewmodel.CodeAcademyViewModel
 import com.example.ui.viewmodel.NexoraPlatformViewModel
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -119,12 +137,17 @@ fun NexoraAcademyScreen(
     onBack: () -> Unit,
     userName: String? = null,
     userEmail: String? = null,
-    onStudyInFlashcards: (String) -> Unit
+    onStudyInFlashcards: (String) -> Unit,
+    codeAcademyViewModel: CodeAcademyViewModel? = null,
+    aiRepository: AiRepository? = null,
+    isProUnlocked: Boolean = false,
+    onReviewMistakesInChat: (String) -> Unit = onStudyInFlashcards
 ) {
     val context = LocalContext.current
     val progressList by platformViewModel.academyProgress.collectAsStateWithLifecycle()
     val progressMap = remember(progressList) { progressList.associateBy { it.itemKey } }
 
+    var academyHubMode by rememberSaveable { mutableIntStateOf(0) } // 0 = Science & Maths (Class 6–PU 2), 1 = Code Academy, 2 = Open Textbooks
     var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Library, 1 = Assessments, 2 = Sources
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedSubject by remember { mutableStateOf<AcademySubject?>(null) }
@@ -191,7 +214,11 @@ fun NexoraAcademyScreen(
 
     NexoraDivisionScaffold(
         title = "NEXORA Academy",
-        badgeLabel = "${NexoraAcademyCatalog.books.size} Open Textbooks · ${NexoraAcademyCatalog.papers.size} Assessments",
+        badgeLabel = when (academyHubMode) {
+            0 -> "Class 6 – PU 2 • Science & Maths Hub"
+            1 -> "Code Academy • 20 Languages & Python IDE"
+            else -> "${NexoraAcademyCatalog.books.size} Open Textbooks · ${NexoraAcademyCatalog.papers.size} Assessments"
+        },
         currentRoute = "nexora_academy",
         onNavigate = onNavigate,
         onBack = {
@@ -313,50 +340,145 @@ fun NexoraAcademyScreen(
             }
 
             else -> {
-                val filteredBooks = remember(searchQuery, selectedSubject, selectedDifficulty, statusFilter, progressMap) {
-                    NexoraAcademyCatalog.filterBooks(
-                        query = searchQuery,
-                        subject = selectedSubject,
-                        difficulty = selectedDifficulty
-                    ).filter { b ->
-                        val prog = progressMap[b.key]
-                        when (statusFilter) {
-                            "Offline" -> prog?.isSavedOffline == true
-                            "Completed" -> (prog?.progressPercent ?: 0) >= 100
-                            else -> true
-                        }
-                    }
-                }
-
-                val filteredPapers = remember(selectedSubject, selectedDifficulty) {
-                    NexoraAcademyCatalog.papers.filter { p ->
-                        val matchSubject = selectedSubject == null || p.subject == selectedSubject
-                        val matchDifficulty = selectedDifficulty == null || p.difficulty == selectedDifficulty
-                        matchSubject && matchDifficulty
-                    }
-                }
-
-                val gradedPapers = progressList.filter { it.itemType == "PAPER" && it.lastScorePercent != null }
-                val avgMastery = if (gradedPapers.isNotEmpty()) {
-                    gradedPapers.mapNotNull { it.lastScorePercent }.average().toInt()
-                } else {
-                    0
-                }
-                val offlineBooksCount = progressList.count { it.itemType == "BOOK" && it.isSavedOffline }
-                val completedBooksCount = progressList.count { it.itemType == "BOOK" && it.progressPercent >= 100 }
-
-                LazyColumn(
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(contentPadding)
-                        .testTag("academy_main_list"),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                    contentPadding = PaddingValues(top = 6.dp, bottom = 28.dp)
                 ) {
-                    // 1. Segmented Navigation (Library | Assessments | Sources)
+                    // Top Mode Switcher: Science & Maths (Class 6 – PU 2) vs Code Academy (+ Open Textbooks)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(NexarvisSurface)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        val modes = listOf(
+                            0 to "Science & Maths (6–PU 2)",
+                            1 to "Code Academy",
+                            2 to "OER Library"
+                        )
+                        modes.forEach { (idx, label) ->
+                            val active = academyHubMode == idx
+                            Box(
+                                modifier = Modifier
+                                    .weight(if (idx == 0) 1.45f else 1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(
+                                        if (active) Brush.linearGradient(listOf(NexarvisPrimaryBlue, NexarvisViolet))
+                                        else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
+                                    )
+                                    .clickable {
+                                        if (idx == 1 && codeAcademyViewModel == null) {
+                                            onNavigate("code_academy")
+                                        } else {
+                                            academyHubMode = idx
+                                        }
+                                    }
+                                    .padding(vertical = 9.dp, horizontal = 4.dp)
+                                    .testTag("academy_mode_switch_$idx"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = label,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (active) Color.White else NexarvisSecondaryText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+
+                    when (academyHubMode) {
+                        0 -> {
+                            ScienceMathsAcademyHub(
+                                aiRepository = aiRepository,
+                                onReviewMistakesInChat = onReviewMistakesInChat,
+                                onOpenVoice = { onNavigate("voice_conversation") },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        1 -> {
+                            if (codeAcademyViewModel != null) {
+                                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                    NexoraProUpgradeGate(
+                                        moduleTitle = "Code Academy",
+                                        moduleDescription = "Upgrade your NEXORA plan to access all 20 programming languages, live Python IDE, and Cybersecurity Labs — or log in with your Lifetime Secret VIP account.",
+                                        isUnlocked = isProUnlocked,
+                                        onUpgradeClick = { onNavigate("upgrade") },
+                                        onBack = { academyHubMode = 0 }
+                                    ) {
+                                        CodeAcademyScreen(
+                                            viewModel = codeAcademyViewModel,
+                                            onBack = { academyHubMode = 0 }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        else -> {
+                            val filteredBooks = remember(searchQuery, selectedSubject, selectedDifficulty, statusFilter, progressMap) {
+                                NexoraAcademyCatalog.filterBooks(
+                                    query = searchQuery,
+                                    subject = selectedSubject,
+                                    difficulty = selectedDifficulty
+                                ).filter { b ->
+                                    val prog = progressMap[b.key]
+                                    when (statusFilter) {
+                                        "Offline" -> prog?.isSavedOffline == true
+                                        "Completed" -> (prog?.progressPercent ?: 0) >= 100
+                                        else -> true
+                                    }
+                                }
+                            }
+
+                            val indexedChaptersByBook = remember(searchQuery, selectedSubject, selectedDifficulty) {
+                                if (searchQuery.isNotBlank() || selectedSubject != null) {
+                                    NexoraAcademyCatalog.searchChapterIndex(
+                                        query = searchQuery,
+                                        subject = selectedSubject,
+                                        difficulty = selectedDifficulty
+                                    ).groupBy { it.book.key }
+                                } else {
+                                    emptyMap()
+                                }
+                            }
+
+                            val filteredPapers = remember(selectedSubject, selectedDifficulty) {
+                                NexoraAcademyCatalog.papers.filter { p ->
+                                    val matchSubject = selectedSubject == null || p.subject == selectedSubject
+                                    val matchDifficulty = selectedDifficulty == null || p.difficulty == selectedDifficulty
+                                    matchSubject && matchDifficulty
+                                }
+                            }
+
+                            val gradedPapers = progressList.filter { it.itemType == "PAPER" && it.lastScorePercent != null }
+                            val avgMastery = if (gradedPapers.isNotEmpty()) {
+                                gradedPapers.mapNotNull { it.lastScorePercent }.average().toInt()
+                            } else {
+                                0
+                            }
+                            val offlineBooksCount = progressList.count { it.itemType == "BOOK" && it.isSavedOffline }
+                            val completedBooksCount = progressList.count { it.itemType == "BOOK" && it.progressPercent >= 100 }
+
+                            LazyColumn(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .testTag("academy_main_list"),
+                                verticalArrangement = Arrangement.spacedBy(24.dp),
+                                contentPadding = PaddingValues(top = 6.dp, bottom = 28.dp)
+                            ) {
+                    // 1. Segmented Navigation (Library | Index | Assessments | Labs | Sources)
                     item(key = "academy_tabs") {
                         AcademySegmentedBar(
-                            labels = listOf("Library", "Assessments", "Sources"),
+                            labels = listOf("Library", "Index", "Assessments", "Labs", "Sources"),
                             selectedIndex = selectedTab,
                             onSelect = { selectedTab = it }
                         )
@@ -496,7 +618,7 @@ fun NexoraAcademyScreen(
                                                     onValueChange = { searchQuery = it },
                                                     placeholder = {
                                                         Text(
-                                                            text = "Search by title, subject, author, or publisher",
+                                                            text = "Search ${NexoraAcademyCatalog.books.size} books, chapters, formulas, or subjects",
                                                             fontFamily = InterFontFamily,
                                                             fontSize = 13.sp,
                                                             color = SwissTextMuted,
@@ -610,9 +732,22 @@ fun NexoraAcademyScreen(
                                                 }
                                             } else {
                                                 filteredBooks.forEachIndexed { idx, bookItem ->
+                                                    val relevantChapters = indexedChaptersByBook[bookItem.key].orEmpty()
                                                     AcademyBookRow(
                                                         book = bookItem,
                                                         progress = progressMap[bookItem.key],
+                                                        relevantChapters = relevantChapters,
+                                                        onOpenChapter = { chIdx ->
+                                                            activeBook = bookItem
+                                                            activeChapterIdx = chIdx
+                                                            val pct = (((chIdx + 1).toFloat() / bookItem.chapters.size.coerceAtLeast(1)) * 100).toInt()
+                                                            platformViewModel.recordAcademyBookProgress(
+                                                                bookItem.key,
+                                                                bookItem.title,
+                                                                bookItem.subject.displayName,
+                                                                pct
+                                                            )
+                                                        },
                                                         onClick = {
                                                             activeBook = bookItem
                                                             activeChapterIdx = 0
@@ -639,6 +774,31 @@ fun NexoraAcademyScreen(
                         }
 
                         1 -> {
+                            // Dedicated Searchable 54-Book & Chapter Index
+                            item(key = "searchable_chapter_index") {
+                                AcademySearchableIndexPanel(
+                                    query = searchQuery,
+                                    onQueryChange = { searchQuery = it },
+                                    selectedSubject = selectedSubject,
+                                    onSelectSubject = { selectedSubject = it },
+                                    selectedDifficulty = selectedDifficulty,
+                                    onSelectDifficulty = { selectedDifficulty = it },
+                                    onOpenChapter = { bookItem, chIdx ->
+                                        activeBook = bookItem
+                                        activeChapterIdx = chIdx
+                                        val pct = (((chIdx + 1).toFloat() / bookItem.chapters.size.coerceAtLeast(1)) * 100).toInt()
+                                        platformViewModel.recordAcademyBookProgress(
+                                            bookItem.key,
+                                            bookItem.title,
+                                            bookItem.subject.displayName,
+                                            pct
+                                        )
+                                    }
+                                )
+                            }
+                        }
+
+                        2 -> {
                             item(key = "assessment_papers_section") {
                                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Text(
@@ -718,6 +878,16 @@ fun NexoraAcademyScreen(
                                         }
                                     }
                                 }
+                            }
+                        }
+
+                        3 -> {
+                            item(key = "academy_interactive_labs") {
+                                AcademyInteractiveLabsSection(
+                                    progressList = progressList,
+                                    totalBooksCount = NexoraAcademyCatalog.books.size,
+                                    totalPapersCount = NexoraAcademyCatalog.papers.size
+                                )
                             }
                         }
 
@@ -885,9 +1055,12 @@ fun NexoraAcademyScreen(
                             }
                         }
                     }
+                        }
+                    }
                 }
             }
         }
+    }
     }
 }
 
@@ -895,6 +1068,8 @@ fun NexoraAcademyScreen(
 private fun AcademyBookRow(
     book: AcademyBook,
     progress: AcademyProgressEntity?,
+    relevantChapters: List<AcademyChapterIndexEntry> = emptyList(),
+    onOpenChapter: ((Int) -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val pct = progress?.progressPercent ?: 0
@@ -1000,6 +1175,37 @@ private fun AcademyBookRow(
                 }
             }
         }
+
+        if (relevantChapters.isNotEmpty() && onOpenChapter != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                relevantChapters.forEach { entry ->
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = SwissBackground,
+                        border = BorderStroke(1.dp, SwissPrimaryBlue.copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .clickable { onOpenChapter(entry.chapterIndex) }
+                            .testTag("academy_book_chapter_chip_${book.key}_${entry.chapter.number}")
+                    ) {
+                        Text(
+                            text = "Ch ${entry.chapter.number}: ${entry.chapter.title}",
+                            fontFamily = InterFontFamily,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = SwissPrimaryBlue,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -1022,6 +1228,16 @@ private fun AcademyBookReaderView(
     val chapter = book.chapters[activeChapterIdx.coerceIn(0, book.chapters.lastIndex)]
     val isOffline = progress?.isSavedOffline == true
     val readPct = progress?.progressPercent ?: 0
+    var nightReadingMode by remember { mutableStateOf(false) }
+    var bookmarkedChapters by remember(book.key) { mutableStateOf(setOf<Int>()) }
+    val isChapterBookmarked = chapter.number in bookmarkedChapters
+
+    val paperBg = if (nightReadingMode) Color(0xFF0C1322) else SwissSurface
+    val paperBorder = if (nightReadingMode) Color(0xFF1F2D47) else SwissBorder
+    val paperHeading = if (nightReadingMode) Color(0xFFF5F7FF) else SwissTextPrimary
+    val paperBody = if (nightReadingMode) Color(0xFFD9E2F5) else SwissTextPrimary
+    val paperSubtle = if (nightReadingMode) Color(0xFF929DB4) else SwissTextSecondary
+    val equationBg = if (nightReadingMode) Color(0xFF152036) else SwissBackground
 
     LazyColumn(
         modifier = Modifier
@@ -1111,7 +1327,7 @@ private fun AcademyBookReaderView(
 
                     HorizontalDivider(thickness = 1.dp, color = SwissBorder)
 
-                    // Reader controls row (Font size, Offline availability, Print PDF)
+                    // Reader controls row (Font size, Night Mode, Bookmark, Offline availability, Print PDF)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1119,14 +1335,14 @@ private fun AcademyBookReaderView(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Box(
                                 modifier = Modifier
                                     .defaultMinSize(minWidth = 44.dp, minHeight = 40.dp)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(SwissBackground)
                                     .clickable(onClick = onDecreaseFont)
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text("A-", fontFamily = InterFontFamily, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SwissTextPrimary)
@@ -1137,19 +1353,37 @@ private fun AcademyBookReaderView(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(SwissBackground)
                                     .clickable(onClick = onIncreaseFont)
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text("A+", fontFamily = InterFontFamily, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SwissTextPrimary)
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .defaultMinSize(minWidth = 48.dp, minHeight = 40.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (nightReadingMode) Color(0xFF0C1322) else SwissBackground)
+                                    .clickable { nightReadingMode = !nightReadingMode }
+                                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                                    .testTag("academy_night_reader_toggle"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (nightReadingMode) "Night" else "Day",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (nightReadingMode) Color(0xFF28C5F5) else SwissTextPrimary
+                                )
                             }
                         }
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "$readPct% read",
+                                text = "$readPct%",
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 11.sp,
                                 color = SwissTextSecondary
@@ -1194,8 +1428,9 @@ private fun AcademyBookReaderView(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         book.chapters.forEachIndexed { idx, ch ->
+                            val marked = ch.number in bookmarkedChapters
                             AcademyFilterChip(
-                                label = "Ch ${ch.number}",
+                                label = if (marked) "★ Ch ${ch.number}" else "Ch ${ch.number}",
                                 selected = activeChapterIdx == idx,
                                 onClick = { onSelectChapter(idx) }
                             )
@@ -1205,12 +1440,12 @@ private fun AcademyBookReaderView(
             }
         }
 
-        // 2. Chapter Reading Surface
+        // 2. Chapter Reading Surface (supports Night Reading Mode & Chapter Bookmarking)
         item(key = "reader_chapter_content") {
             Surface(
-                color = SwissSurface,
+                color = paperBg,
                 shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, SwissBorder),
+                border = BorderStroke(1.dp, paperBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -1219,20 +1454,57 @@ private fun AcademyBookReaderView(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "Chapter ${chapter.number}",
-                            fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 11.sp,
-                            color = SwissTextSecondary
-                        )
-                        Text(
-                            text = chapter.title,
-                            fontFamily = SpaceGroteskFontFamily,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = SwissTextPrimary
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = "Chapter ${chapter.number}${if (nightReadingMode) " · NIGHT PAPER" else ""}",
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontSize = 11.sp,
+                                color = paperSubtle
+                            )
+                            Text(
+                                text = chapter.title,
+                                fontFamily = SpaceGroteskFontFamily,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = paperHeading
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (isChapterBookmarked) Color(0xFFF59E0B).copy(alpha = 0.2f) else equationBg,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isChapterBookmarked) Color(0xFFF59E0B) else paperBorder
+                            ),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 36.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable {
+                                    bookmarkedChapters = if (isChapterBookmarked) {
+                                        bookmarkedChapters - chapter.number
+                                    } else {
+                                        bookmarkedChapters + chapter.number
+                                    }
+                                }
+                                .testTag("academy_bookmark_chapter_btn")
+                        ) {
+                            Text(
+                                text = if (isChapterBookmarked) "★ Highlighted" else "☆ Bookmark",
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isChapterBookmarked) Color(0xFFF59E0B) else paperSubtle,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                            )
+                        }
                     }
 
                     Text(
@@ -1240,11 +1512,11 @@ private fun AcademyBookReaderView(
                         fontFamily = JetBrainsMonoFontFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 13.sp,
-                        color = SwissTextPrimary,
+                        color = if (nightReadingMode) Color(0xFF7DD3FC) else SwissTextPrimary,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(SwissBackground)
+                            .background(equationBg)
                             .padding(12.dp)
                     )
 
@@ -1253,7 +1525,7 @@ private fun AcademyBookReaderView(
                         fontFamily = InterFontFamily,
                         fontSize = readerFontSize.sp,
                         lineHeight = (readerFontSize + 8).sp,
-                        color = SwissTextPrimary
+                        color = paperBody
                     )
                 }
             }
@@ -1350,6 +1622,19 @@ private fun AcademyAssessmentRunnerView(
         NexoraAcademyCatalog.isQuestionCorrect(paper.questions[idx], selectedAnswers[idx], numericAnswers[idx])
     }
     val scorePct = ((correctCount * 100f) / paper.questions.size.coerceAtLeast(1)).toInt()
+    var voiceModeEnabled by remember(paper) { mutableStateOf(false) }
+    var voiceQuestionIdx by remember(paper) { mutableIntStateOf(0) }
+    val safeVoiceIdx = voiceQuestionIdx.coerceIn(0, (paper.questions.lastIndex).coerceAtLeast(0))
+    val activeVoiceQuestion = paper.questions.getOrNull(safeVoiceIdx)?.let { q ->
+        VoiceQuizQuestionSnapshot(
+            questionIndex = safeVoiceIdx,
+            totalQuestions = paper.questions.size,
+            prompt = q.prompt,
+            options = q.options,
+            expectsNumeric = q.numericAnswer != null,
+            numericUnit = q.numericUnit
+        )
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -1451,6 +1736,114 @@ private fun AcademyAssessmentRunnerView(
             }
         }
 
+        item(key = "paper_voice_quiz_bar") {
+            VoiceQuizControlBar(
+                activeQuestion = activeVoiceQuestion,
+                isQuizSubmitted = paperSubmitted,
+                isVoiceModeEnabled = voiceModeEnabled,
+                onToggleVoiceMode = { enabled ->
+                    voiceModeEnabled = enabled
+                    if (enabled && !paperSubmitted) {
+                        val firstUnanswered = paper.questions.indices.firstOrNull { idx ->
+                            val qq = paper.questions[idx]
+                            if (qq.numericAnswer != null) numericAnswers[idx].isNullOrBlank()
+                            else selectedAnswers[idx] == null
+                        }
+                        voiceQuestionIdx = firstUnanswered ?: 0
+                    }
+                },
+                onVoiceCommand = { cmd ->
+                    val q = paper.questions.getOrNull(safeVoiceIdx)
+                    when (cmd) {
+                        is VoiceQuizCommand.SelectOption -> {
+                            if (q == null || paperSubmitted) {
+                                VoiceQuizFeedback("Paper already graded.", "This assessment is already graded.")
+                            } else {
+                                onSelectOption(safeVoiceIdx, cmd.optionIndex)
+                                val isRight = NexoraAcademyCatalog.isQuestionCorrect(q, cmd.optionIndex, null)
+                                val chosenLabel = "Option ${'A' + cmd.optionIndex}"
+                                val correctLabel = "Option ${'A' + q.correctIndex}"
+                                val speech = VoiceQuizCommandParser.buildGradingFeedbackSpeech(
+                                    selectedLabel = chosenLabel,
+                                    isCorrect = isRight,
+                                    correctLabel = correctLabel,
+                                    explanation = q.workedSolution
+                                )
+                                VoiceQuizFeedback(
+                                    statusText = "Q${safeVoiceIdx + 1}: $chosenLabel — ${if (isRight) "Correct!" else "Incorrect ($correctLabel)"}",
+                                    spokenFeedback = speech,
+                                    isPositive = isRight,
+                                    autoAdvanceAfterSpeech = true
+                                )
+                            }
+                        }
+                        is VoiceQuizCommand.NumericAnswer -> {
+                            if (q == null || paperSubmitted) {
+                                VoiceQuizFeedback("Paper already graded.", "This assessment is already graded.")
+                            } else {
+                                onUpdateNumeric(safeVoiceIdx, cmd.value)
+                                val isRight = NexoraAcademyCatalog.isQuestionCorrect(q, null, cmd.value)
+                                val expected = "${q.numericAnswer ?: ""} ${q.numericUnit}".trim()
+                                val speech = VoiceQuizCommandParser.buildGradingFeedbackSpeech(
+                                    selectedLabel = "Answer ${cmd.value}",
+                                    isCorrect = isRight,
+                                    correctLabel = expected,
+                                    explanation = q.workedSolution
+                                )
+                                VoiceQuizFeedback(
+                                    statusText = "Q${safeVoiceIdx + 1}: ${cmd.value} — ${if (isRight) "Correct!" else "Expected $expected"}",
+                                    spokenFeedback = speech,
+                                    isPositive = isRight,
+                                    autoAdvanceAfterSpeech = true
+                                )
+                            }
+                        }
+                        is VoiceQuizCommand.NextQuestion -> {
+                            if (safeVoiceIdx < paper.questions.lastIndex) {
+                                voiceQuestionIdx = safeVoiceIdx + 1
+                                VoiceQuizFeedback("Moving to Question ${safeVoiceIdx + 2}", "")
+                            } else {
+                                onSubmit(scorePct)
+                                VoiceQuizFeedback(
+                                    statusText = "Paper graded: $scorePct%",
+                                    spokenFeedback = "Assessment submitted! You scored $scorePct percent.",
+                                    isPositive = scorePct >= 70
+                                )
+                            }
+                        }
+                        is VoiceQuizCommand.PreviousQuestion -> {
+                            if (safeVoiceIdx > 0) {
+                                voiceQuestionIdx = safeVoiceIdx - 1
+                                VoiceQuizFeedback("Back to Question $safeVoiceIdx", "")
+                            } else {
+                                VoiceQuizFeedback("Already on Question 1", "You are already on Question 1.")
+                            }
+                        }
+                        is VoiceQuizCommand.SubmitQuiz -> {
+                            onSubmit(scorePct)
+                            VoiceQuizFeedback(
+                                statusText = "Paper graded: $scorePct%",
+                                spokenFeedback = "Assessment submitted! You scored $correctCount out of ${paper.questions.size}, $scorePct percent.",
+                                isPositive = scorePct >= 70
+                            )
+                        }
+                        else -> VoiceQuizFeedback("Listening for your answer…", "")
+                    }
+                },
+                onAutoAdvance = {
+                    if (safeVoiceIdx < paper.questions.lastIndex) {
+                        voiceQuestionIdx = safeVoiceIdx + 1
+                    } else if (!paperSubmitted) {
+                        val updatedCorrect = paper.questions.indices.count { idx ->
+                            NexoraAcademyCatalog.isQuestionCorrect(paper.questions[idx], selectedAnswers[idx], numericAnswers[idx])
+                        }
+                        val updatedPct = ((updatedCorrect * 100f) / paper.questions.size.coerceAtLeast(1)).toInt()
+                        onSubmit(updatedPct)
+                    }
+                }
+            )
+        }
+
         // Single white surface containing all questions separated by 1dp dividers
         item(key = "paper_questions") {
             Surface(
@@ -1464,20 +1857,39 @@ private fun AcademyAssessmentRunnerView(
                         val chosen = selectedAnswers[qIdx]
                         val numericVal = numericAnswers[qIdx] ?: ""
                         val correct = NexoraAcademyCatalog.isQuestionCorrect(q, chosen, numericVal)
+                        val isVoiceFocused = voiceModeEnabled && !paperSubmitted && qIdx == safeVoiceIdx
 
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(if (isVoiceFocused) SwissPrimaryBlue.copy(alpha = 0.08f) else Color.Transparent)
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
-                                text = "Q${qIdx + 1}. ${q.prompt}",
-                                fontFamily = InterFontFamily,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 14.5.sp,
-                                color = SwissTextPrimary
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Q${qIdx + 1}. ${q.prompt}",
+                                    fontFamily = InterFontFamily,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 14.5.sp,
+                                    color = SwissTextPrimary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (isVoiceFocused) {
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "VOICE",
+                                        fontFamily = JetBrainsMonoFontFamily,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = SwissPrimaryBlue
+                                    )
+                                }
+                            }
 
                             if (q.numericAnswer != null) {
                                 OutlinedTextField(
@@ -1530,10 +1942,15 @@ private fun AcademyAssessmentRunnerView(
                                             isChosen -> Color.White
                                             else -> SwissTextPrimary
                                         }
+                                        val displayOptText = if (Regex("""^[A-Ea-e][.)]\s""").containsMatchIn(optText)) {
+                                            optText
+                                        } else {
+                                            "${'A' + optIdx}. $optText"
+                                        }
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .defaultMinSize(minHeight = 44.dp)
+                                                .defaultMinSize(minHeight = 48.dp)
                                                 .clip(RoundedCornerShape(8.dp))
                                                 .background(bg)
                                                 .clickable(enabled = !paperSubmitted) { onSelectOption(qIdx, optIdx) }
@@ -1541,7 +1958,7 @@ private fun AcademyAssessmentRunnerView(
                                             contentAlignment = Alignment.CenterStart
                                         ) {
                                             Text(
-                                                text = optText,
+                                                text = displayOptText,
                                                 fontFamily = InterFontFamily,
                                                 fontSize = 13.5.sp,
                                                 fontWeight = if (isChosen) FontWeight.SemiBold else FontWeight.Normal,

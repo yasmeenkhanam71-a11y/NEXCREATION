@@ -326,10 +326,22 @@ fun NexoraSwissCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
-        shadowElevation = 2.dp
+        border = BorderStroke(1.2.dp, com.example.ui.theme.Nexarvis3DBevelBorderGradient),
+        shadowElevation = 10.dp
     ) {
-        content()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(com.example.ui.theme.Nexarvis3DCardSurfaceGradient)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(com.example.ui.theme.Nexarvis3DWhiteGlowHighlight)
+            )
+            content()
+        }
     }
 }
 

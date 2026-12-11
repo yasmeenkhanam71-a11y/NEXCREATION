@@ -674,7 +674,7 @@ object OfficeDocumentGenerator {
                 Tax (10% GST/VAT): $850.00
                 Total Amount Due: $9,350.00
                 
-                Payment Terms: Wire Transfer / UPI to 7406676937@upi
+                Payment Terms: Wire Transfer / Scan Nexora Verified Merchant QR
             """.trimIndent()
 
             OfficeDocType.RESUME -> """

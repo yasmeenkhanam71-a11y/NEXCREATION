@@ -1,5 +1,8 @@
 package com.example.ui.screens.auth
 
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -26,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +40,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -57,12 +62,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -70,18 +77,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.auth.DeviceAccountRecognizer
+import com.example.auth.DeviceAccountRecognizer.findActivity
+import com.example.auth.NativeSignInOutcome
+import com.example.auth.RecognizedDeviceAccount
+import com.example.data.repository.AuthRepository
 import com.example.ui.components.AppleLogo
 import com.example.ui.components.GoogleGLogo
 import com.example.ui.components.NexoraFuturisticAuthFrontHero
 import com.example.ui.theme.InterFontFamily
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.SpaceGroteskFontFamily
-import com.example.ui.theme.SwissBackground
 import com.example.ui.theme.SwissBorder
 import com.example.ui.theme.SwissCoral
 import com.example.ui.theme.SwissCoralWash
@@ -95,12 +107,15 @@ import com.example.ui.theme.SwissTextMuted
 import com.example.ui.theme.SwissTextPrimary
 import com.example.ui.theme.SwissTextSecondary
 import com.example.ui.viewmodel.AuthViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun AuthScreen(
     authViewModel: AuthViewModel,
     onAuthSuccess: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     val currentUser by authViewModel.currentUser.collectAsStateWithLifecycle()
 
@@ -116,9 +131,14 @@ fun AuthScreen(
         }
     }
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(1) } // 1: Sign Up, 0: Log In
-    var showGoogleDialog by rememberSaveable { mutableStateOf(false) }
-    var showAppleDialog by rememberSaveable { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0: Log In, 1: Sign Up
+    var showGoogleFallbackSheet by rememberSaveable { mutableStateOf(false) }
+    var showAppleFallbackSheet by rememberSaveable { mutableStateOf(false) }
+    var showSecretVipDialog by rememberSaveable { mutableStateOf(false) }
+    var isGoogleRecognizing by remember { mutableStateOf(false) }
+    var isAppleRecognizing by remember { mutableStateOf(false) }
+
+    val recognizedAccounts = remember { authViewModel.getRecognizedDeviceAccounts() }
 
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") } // Memory-only
@@ -133,8 +153,124 @@ fun AuthScreen(
 
     val scrollState = rememberScrollState()
 
-    val emailRegex = remember { Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$") }
-    val isEmailValid = email.isNotBlank() && email.trim().matches(emailRegex)
+    // Native Android System Account Picker for Google (zero-permission, recognizes device Gmail accounts)
+    val googleAccountPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        isGoogleRecognizing = false
+        if (result.resultCode == Activity.RESULT_OK) {
+            val recognized = DeviceAccountRecognizer.parseAccountPickerResult(result.data, provider = "google")
+            if (recognized != null) {
+                localValidationError = null
+                authViewModel.googleSignIn(
+                    name = recognized.displayName,
+                    email = recognized.email,
+                    avatarUrl = recognized.avatarUrl
+                )
+            } else {
+                showGoogleFallbackSheet = true
+            }
+        } else {
+            // If the device has no Google accounts or user dismissed system sheet, offer instant fallback picker
+            if (result.data == null) {
+                showGoogleFallbackSheet = true
+            }
+        }
+    }
+
+    // Native Android System Account Picker for Apple (recognizes any email/iCloud account on the device)
+    val appleAccountPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        isAppleRecognizing = false
+        if (result.resultCode == Activity.RESULT_OK) {
+            val recognized = DeviceAccountRecognizer.parseAccountPickerResult(result.data, provider = "apple")
+            if (recognized != null) {
+                localValidationError = null
+                authViewModel.appleSignIn(
+                    name = recognized.displayName,
+                    email = recognized.email
+                )
+            } else {
+                showAppleFallbackSheet = true
+            }
+        } else {
+            if (result.data == null) {
+                showAppleFallbackSheet = true
+            }
+        }
+    }
+
+    fun startGoogleDeviceSignIn() {
+        if (isGoogleRecognizing || uiState.isLoading) return
+        localValidationError = null
+        authViewModel.clearMessages()
+        val activity = context.findActivity()
+        if (activity == null) {
+            showGoogleFallbackSheet = true
+            return
+        }
+        isGoogleRecognizing = true
+        scope.launch {
+            when (val outcome = DeviceAccountRecognizer.tryGoogleCredentialManagerSignIn(activity)) {
+                is NativeSignInOutcome.Success -> {
+                    isGoogleRecognizing = false
+                    authViewModel.googleSignIn(
+                        name = outcome.account.displayName,
+                        email = outcome.account.email,
+                        avatarUrl = outcome.account.avatarUrl
+                    )
+                }
+                is NativeSignInOutcome.Cancelled -> {
+                    isGoogleRecognizing = false
+                }
+                is NativeSignInOutcome.NeedsAccountPicker -> {
+                    try {
+                        googleAccountPickerLauncher.launch(DeviceAccountRecognizer.createGoogleAccountPickerIntent())
+                    } catch (_: Throwable) {
+                        isGoogleRecognizing = false
+                        showGoogleFallbackSheet = true
+                    }
+                }
+            }
+        }
+    }
+
+    fun startAppleDeviceSignIn() {
+        if (isAppleRecognizing || uiState.isLoading) return
+        localValidationError = null
+        authViewModel.clearMessages()
+        val activity = context.findActivity()
+        if (activity == null) {
+            showAppleFallbackSheet = true
+            return
+        }
+        isAppleRecognizing = true
+        scope.launch {
+            when (val outcome = DeviceAccountRecognizer.tryFirebaseAppleSignIn(activity)) {
+                is NativeSignInOutcome.Success -> {
+                    isAppleRecognizing = false
+                    authViewModel.appleSignIn(
+                        name = outcome.account.displayName,
+                        email = outcome.account.email
+                    )
+                }
+                is NativeSignInOutcome.Cancelled -> {
+                    isAppleRecognizing = false
+                }
+                is NativeSignInOutcome.NeedsAccountPicker -> {
+                    try {
+                        appleAccountPickerLauncher.launch(DeviceAccountRecognizer.createAppleAccountPickerIntent())
+                    } catch (_: Throwable) {
+                        isAppleRecognizing = false
+                        showAppleFallbackSheet = true
+                    }
+                }
+            }
+        }
+    }
+
+    val isEmailValid = AuthRepository.isValidEmail(email)
 
     val activePassword = if (isForgotPassword) newPasswordReset else password
     val hasMinLength = activePassword.length >= 8
@@ -186,7 +322,7 @@ fun AuthScreen(
                 }
             )
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Real Error / Success Banners
             val displayedError = localValidationError ?: uiState.errorMessage
@@ -228,6 +364,189 @@ fun AuthScreen(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
                     )
                 }
+            }
+
+            // ChatGPT-style Pro Sign-In: Instant Device-Recognized Google & Apple buttons FIRST
+            if (!isForgotPassword) {
+                // One-tap recognized device account quick-resume card (if previously signed in on device)
+                val primarySaved = recognizedAccounts.firstOrNull()
+                if (primarySaved != null) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = SwissSurface,
+                        border = BorderStroke(1.dp, SwissPrimaryBlue.copy(alpha = 0.45f)),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(enabled = !uiState.isLoading) {
+                                if (primarySaved.provider == "apple") {
+                                    authViewModel.appleSignIn(primarySaved.displayName, primarySaved.email)
+                                } else {
+                                    authViewModel.googleSignIn(primarySaved.displayName, primarySaved.email)
+                                }
+                            }
+                            .testTag("auth_one_tap_recognized_account")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(SwissPrimaryBlue.copy(alpha = 0.16f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = primarySaved.displayName.take(1).uppercase(),
+                                    fontFamily = SpaceGroteskFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp,
+                                    color = SwissPrimaryBlue
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Continue as ${primarySaved.displayName}",
+                                    fontFamily = InterFontFamily,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = SwissTextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = primarySaved.email,
+                                    fontFamily = InterFontFamily,
+                                    fontSize = 12.sp,
+                                    color = SwissTextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Default.VerifiedUser,
+                                contentDescription = "Recognized device account",
+                                tint = SwissEmerald,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+
+                // Continue with Google (ChatGPT-style crisp pill with instant device account recognition)
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = SwissSurface,
+                    border = BorderStroke(1.dp, SwissBorder),
+                    shadowElevation = 2.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 52.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable(enabled = !isGoogleRecognizing && !uiState.isLoading) {
+                            startGoogleDeviceSignIn()
+                        }
+                        .testTag("auth_google_button")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        if (isGoogleRecognizing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = SwissPrimaryBlue
+                            )
+                        } else {
+                            GoogleGLogo(size = 20.dp)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = if (isGoogleRecognizing) "Recognizing Google account…" else "Continue with Google",
+                            fontFamily = InterFontFamily,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = SwissTextPrimary
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Continue with Apple (ChatGPT-style sleek high-contrast pill with device email recognition)
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = Color(0xFF0A0D14),
+                    border = BorderStroke(1.dp, SwissBorder),
+                    shadowElevation = 2.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 52.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable(enabled = !isAppleRecognizing && !uiState.isLoading) {
+                            startAppleDeviceSignIn()
+                        }
+                        .testTag("auth_apple_button")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        if (isAppleRecognizing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = Color.White
+                            )
+                        } else {
+                            AppleLogo(size = 19.dp, tint = Color.White)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = if (isAppleRecognizing) "Recognizing Apple email…" else "Continue with Apple",
+                            fontFamily = InterFontFamily,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Divider "OR"
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HorizontalDivider(modifier = Modifier.weight(1f), color = SwissBorder)
+                    Text(
+                        text = "OR",
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = SwissTextMuted,
+                        letterSpacing = 1.2.sp,
+                        modifier = Modifier.padding(horizontal = 14.dp)
+                    )
+                    HorizontalDivider(modifier = Modifier.weight(1f), color = SwissBorder)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             // Form Area with Smooth Transition
@@ -557,7 +876,7 @@ fun AuthScreen(
                         }
 
                         SwissPrimaryGradientButton(
-                            text = "Log In",
+                            text = "Continue with Email",
                             isLoading = uiState.isLoading,
                             enabled = !uiState.isLoading,
                             onClick = {
@@ -577,92 +896,7 @@ fun AuthScreen(
             }
 
             if (!isForgotPassword) {
-                Spacer(modifier = Modifier.height(18.dp))
-
-                // Divider "or continue with"
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = SwissBorder)
-                    Text(
-                        text = "or continue with",
-                        fontFamily = InterFontFamily,
-                        fontSize = 12.5.sp,
-                        color = SwissTextSecondary,
-                        modifier = Modifier.padding(horizontal = 12.dp)
-                    )
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = SwissBorder)
-                }
-
                 Spacer(modifier = Modifier.height(14.dp))
-
-                // Continue with Google (Clean white Neo-Swiss pill button)
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = SwissSurface,
-                    border = BorderStroke(1.dp, SwissBorder),
-                    shadowElevation = 1.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 52.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .clickable { showGoogleDialog = true }
-                        .testTag("auth_google_button")
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        GoogleGLogo(size = 20.dp)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Continue with Google",
-                            fontFamily = InterFontFamily,
-                            fontSize = 14.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = SwissTextPrimary
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Continue with Apple (Preserved secondary provider option)
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = SwissSurfaceSubtle,
-                    border = BorderStroke(1.dp, SwissBorder),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .clickable { showAppleDialog = true }
-                        .testTag("auth_apple_button")
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        AppleLogo(size = 18.dp, tint = SwissTextPrimary)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Continue with Apple",
-                            fontFamily = InterFontFamily,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = SwissTextPrimary
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
 
                 // Bottom Account Switch Link
                 TextButton(
@@ -674,7 +908,7 @@ fun AuthScreen(
                 ) {
                     Text(
                         text = buildAnnotatedString {
-                            append(if (selectedTab == 1) "Already have an account? " else "New to NEXORA? ")
+                            append(if (selectedTab == 1) "Already have an account? " else "New to Nexora AI? ")
                             withStyle(SpanStyle(color = SwissPrimaryBlue, fontWeight = FontWeight.SemiBold)) {
                                 append(if (selectedTab == 1) "Log In" else "Sign Up")
                             }
@@ -684,33 +918,192 @@ fun AuthScreen(
                         color = SwissTextSecondary
                     )
                 }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                // Discreet Secret Lifetime VIP Access Entry
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = Color(0xFF10192F),
+                    border = BorderStroke(1.dp, Color(0xFFD4AF37).copy(alpha = 0.5f)),
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable { showSecretVipDialog = true }
+                        .testTag("auth_secret_vip_button")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.VerifiedUser,
+                            contentDescription = "Secret Lifetime VIP Access",
+                            tint = Color(0xFFD4AF37),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = if (authViewModel.isSecretVipConfigured()) {
+                                "Secret Lifetime VIP Login"
+                            } else {
+                                "Activate Secret Lifetime VIP Email"
+                            },
+                            fontFamily = SpaceGroteskFontFamily,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFFDE68A)
+                        )
+                    }
+                }
             }
         }
     }
 
-    if (showGoogleDialog) {
-        val (hintEmail, hintName) = remember { authViewModel.getRememberedAccountHint() }
-        SwissSocialSignInModal(
+    if (showSecretVipDialog) {
+        var vipEmail by remember { mutableStateOf("") }
+        var vipPass by remember { mutableStateOf("") }
+        var vipError by remember { mutableStateOf<String?>(null) }
+        val alreadyConfigured = authViewModel.isSecretVipConfigured()
+
+        Dialog(onDismissRequest = { showSecretVipDialog = false }) {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = Color(0xFF0E1629),
+                border = BorderStroke(1.2.dp, Color(0xFFD4AF37).copy(alpha = 0.6f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("secret_vip_dialog")
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = if (alreadyConfigured) "⚡ Secret Lifetime VIP Login" else "⚡ Activate Secret Lifetime VIP",
+                        fontFamily = SpaceGroteskFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 18.sp,
+                        color = Color(0xFFFDE68A)
+                    )
+                    Text(
+                        text = if (alreadyConfigured) {
+                            "Sign in with your Secret VIP Email & Password to unlock Unlimited Lifetime Access across Coding Studio, Python System, Plugin Hub, Code Academy, and all AI tools."
+                        } else {
+                            "Set your one-time Secret VIP Email & Password (PBKDF2 encrypted). Anyone who logs in with these exact credentials gets Unlimited Lifetime Access to everything."
+                        },
+                        fontFamily = InterFontFamily,
+                        fontSize = 12.5.sp,
+                        lineHeight = 18.sp,
+                        color = Color(0xFFCBD5E1)
+                    )
+                    OutlinedTextField(
+                        value = vipEmail,
+                        onValueChange = { vipEmail = it; vipError = null },
+                        placeholder = { Text("Secret VIP Email", color = SwissTextMuted) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("secret_vip_email_input")
+                    )
+                    OutlinedTextField(
+                        value = vipPass,
+                        onValueChange = { vipPass = it; vipError = null },
+                        placeholder = { Text("Secret VIP Password (8+ chars, Aa1!)", color = SwissTextMuted) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("secret_vip_password_input")
+                    )
+                    if (!vipError.isNullOrBlank()) {
+                        Text(
+                            text = vipError!!,
+                            color = SwissCoral,
+                            fontSize = 12.sp,
+                            fontFamily = InterFontFamily
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TextButton(
+                            onClick = { showSecretVipDialog = false },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Text("Cancel", color = Color(0xFF94A3B8))
+                        }
+                        Button(
+                            onClick = {
+                                if (alreadyConfigured) {
+                                    if (!AuthRepository.isValidEmail(vipEmail) || vipPass.isBlank()) {
+                                        vipError = "Enter your valid Secret VIP email and password."
+                                    } else {
+                                        showSecretVipDialog = false
+                                        authViewModel.login(vipEmail.trim(), vipPass)
+                                    }
+                                } else {
+                                    authViewModel.activateFirstRunSecretVip(vipEmail.trim(), vipPass) { ok, msg ->
+                                        if (ok) {
+                                            showSecretVipDialog = false
+                                        } else {
+                                            vipError = msg
+                                        }
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFD4AF37),
+                                contentColor = Color(0xFF0A0F1D)
+                            ),
+                            modifier = Modifier
+                                .weight(1.4f)
+                                .height(48.dp)
+                                .testTag("secret_vip_submit_button")
+                        ) {
+                            Text(
+                                text = if (alreadyConfigured) "Unlock Lifetime VIP" else "Activate & Login",
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showGoogleFallbackSheet) {
+        val (hintEmail, _) = remember { authViewModel.getRememberedAccountHint() }
+        ChatGptAccountChooserDialog(
             providerName = "Google",
+            recognizedAccounts = recognizedAccounts,
             initialEmail = hintEmail,
-            initialName = hintName,
-            onDismiss = { showGoogleDialog = false },
-            onConfirm = { gName, gEmail ->
-                showGoogleDialog = false
-                authViewModel.googleSignIn(name = gName, email = gEmail)
+            onDismiss = { showGoogleFallbackSheet = false },
+            onSelectAccount = { pickedName, pickedEmail ->
+                showGoogleFallbackSheet = false
+                authViewModel.googleSignIn(name = pickedName, email = pickedEmail)
             }
         )
     }
 
-    if (showAppleDialog) {
-        SwissSocialSignInModal(
+    if (showAppleFallbackSheet) {
+        val (hintEmail, _) = remember { authViewModel.getRememberedAccountHint() }
+        ChatGptAccountChooserDialog(
             providerName = "Apple",
-            initialEmail = "",
-            initialName = "",
-            onDismiss = { showAppleDialog = false },
-            onConfirm = { aName, aEmail ->
-                showAppleDialog = false
-                authViewModel.appleSignIn(name = aName, email = aEmail)
+            recognizedAccounts = recognizedAccounts,
+            initialEmail = hintEmail,
+            onDismiss = { showAppleFallbackSheet = false },
+            onSelectAccount = { pickedName, pickedEmail ->
+                showAppleFallbackSheet = false
+                authViewModel.appleSignIn(name = pickedName, email = pickedEmail)
             }
         )
     }
@@ -840,15 +1233,19 @@ private fun SwissCheckItem(label: String, satisfied: Boolean, modifier: Modifier
     }
 }
 
+/**
+ * ChatGPT-style Account Picker Sheet shown only if the device has no configured system Google/Apple
+ * accounts or the user dismissed the system picker. Offers instant one-tap sign-in for recognized
+ * accounts and a fast single-field email entry that derives the display name automatically.
+ */
 @Composable
-private fun SwissSocialSignInModal(
+private fun ChatGptAccountChooserDialog(
     providerName: String,
+    recognizedAccounts: List<RecognizedDeviceAccount>,
     initialEmail: String,
-    initialName: String,
     onDismiss: () -> Unit,
-    onConfirm: (name: String, email: String) -> Unit
+    onSelectAccount: (name: String, email: String) -> Unit
 ) {
-    var modalName by remember { mutableStateOf(initialName) }
     var modalEmail by remember { mutableStateOf(initialEmail) }
     var errorText by remember { mutableStateOf<String?>(null) }
 
@@ -857,7 +1254,7 @@ private fun SwissSocialSignInModal(
             shape = RoundedCornerShape(22.dp),
             color = SwissSurface,
             border = BorderStroke(1.dp, SwissBorder),
-            shadowElevation = 8.dp
+            shadowElevation = 10.dp
         ) {
             Column(
                 modifier = Modifier
@@ -865,39 +1262,108 @@ private fun SwissSocialSignInModal(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (providerName == "Google") {
+                        GoogleGLogo(size = 22.dp)
+                    } else {
+                        AppleLogo(size = 22.dp, tint = SwissTextPrimary)
+                    }
+                    Text(
+                        text = "Choose an account",
+                        fontFamily = SpaceGroteskFontFamily,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = SwissTextPrimary
+                    )
+                }
+
                 Text(
-                    text = "Continue with $providerName",
-                    fontFamily = SpaceGroteskFontFamily,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SwissTextPrimary
-                )
-                Text(
-                    text = "Enter your $providerName account details to sign in to NEXORA.",
+                    text = "Tap a recognized email or enter your $providerName email to continue directly into Nexora AI.",
                     fontFamily = InterFontFamily,
                     fontSize = 13.sp,
                     color = SwissTextSecondary
                 )
 
-                OutlinedTextField(
-                    value = modalName,
-                    onValueChange = { modalName = it; errorText = null },
-                    label = { Text("Display Name") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = SwissPrimaryBlue,
-                        unfocusedBorderColor = SwissBorder,
-                        focusedTextColor = SwissTextPrimary,
-                        unfocusedTextColor = SwissTextPrimary
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (recognizedAccounts.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        recognizedAccounts.take(4).forEach { acc ->
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = SwissSurfaceSubtle,
+                                border = BorderStroke(1.dp, SwissBorder),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        onSelectAccount(acc.displayName, acc.email)
+                                    }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(CircleShape)
+                                            .background(SwissPrimaryBlue.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = acc.displayName.take(1).uppercase(),
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 14.sp,
+                                            color = SwissPrimaryBlue
+                                        )
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = acc.displayName,
+                                            fontFamily = InterFontFamily,
+                                            fontSize = 13.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = SwissTextPrimary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = acc.email,
+                                            fontFamily = InterFontFamily,
+                                            fontSize = 12.sp,
+                                            color = SwissTextSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = "Tap to sign in",
+                                        tint = SwissPrimaryBlue,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = SwissBorder)
+                }
 
                 OutlinedTextField(
                     value = modalEmail,
                     onValueChange = { modalEmail = it; errorText = null },
-                    label = { Text("Email Address") },
+                    label = { Text("$providerName Email Address") },
+                    placeholder = {
+                        Text(
+                            if (providerName == "Apple") "name@icloud.com" else "name@gmail.com",
+                            color = SwissTextMuted
+                        )
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     shape = RoundedCornerShape(12.dp),
@@ -924,13 +1390,15 @@ private fun SwissSocialSignInModal(
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
-                            if (modalEmail.isBlank() || !modalEmail.contains("@")) {
+                            val cleanEmail = modalEmail.trim()
+                            if (!AuthRepository.isValidEmail(cleanEmail)) {
                                 errorText = "Please enter a valid email address."
                             } else {
-                                onConfirm(
-                                    modalName.trim().ifBlank { "$providerName User" },
-                                    modalEmail.trim()
+                                val derivedName = DeviceAccountRecognizer.deriveDisplayNameFromEmail(
+                                    email = cleanEmail,
+                                    fallback = "$providerName User"
                                 )
+                                onSelectAccount(derivedName, cleanEmail)
                             }
                         },
                         shape = RoundedCornerShape(12.dp),

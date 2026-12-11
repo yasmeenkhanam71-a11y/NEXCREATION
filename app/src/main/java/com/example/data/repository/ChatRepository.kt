@@ -96,6 +96,14 @@ class ChatRepository(
         chatDao.updateTitle(conversationId, userId, newTitle, System.currentTimeMillis())
     }
 
+    suspend fun updateConversationMode(conversationId: Long, userId: Long, mode: String) {
+        chatDao.updateMode(conversationId, userId, mode, System.currentTimeMillis())
+    }
+
+    suspend fun clearConversationMessages(conversationId: Long) {
+        chatDao.deleteMessagesForConversation(conversationId)
+    }
+
     suspend fun deleteConversation(conversationId: Long, userId: Long) {
         chatDao.deleteMessagesForConversation(conversationId)
         chatDao.deleteConversation(conversationId, userId)

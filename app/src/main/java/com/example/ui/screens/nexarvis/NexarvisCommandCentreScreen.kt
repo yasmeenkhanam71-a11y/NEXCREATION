@@ -1,9 +1,11 @@
 package com.example.ui.screens.nexarvis
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -116,11 +118,12 @@ import com.example.ui.viewmodel.NexarvisViewModel
 
 private val QUICK_COMMAND_SHORTCUTS = listOf(
     "System status" to "System status",
+    "Flashlight" to "Toggle flashlight",
+    "Time & Battery" to "What time is it and battery status",
+    "Open NexLive" to "Open NexLive",
     "Academy Calculus" to "Search academy books for Calculus",
     "Compute 256*18" to "Calculate 256 * 18 + sqrt(144)",
     "PRISM Watchlist" to "Check PRISM watchlist",
-    "Estimate Project" to "Estimate project scope for NEXARVIS Core",
-    "Create Flashcards" to "Create flashcards for University Physics",
     "BTC Alert (Approval)" to "Set PRISM price alert BTC 120000"
 )
 
@@ -154,11 +157,31 @@ fun NexarvisCommandCentreScreen(
         }
     }
 
+    BackHandler { onBack() }
+
+    val voiceSheetFallbackLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            viewModel.handleRecognizerIntentResult(result.data)
+        }
+    }
+
+    fun launchSystemVoiceSheet() {
+        try {
+            voiceSheetFallbackLauncher.launch(viewModel.createVoiceFallbackIntent())
+        } catch (_: Throwable) {
+            viewModel.reportVoiceError("Voice service unavailable on this device — type any command below and press Send.")
+        }
+    }
+
     val micPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            viewModel.toggleVoiceListening()
+            if (!viewModel.isSpeechRecognizerAvailable() || !viewModel.toggleVoiceListening()) {
+                launchSystemVoiceSheet()
+            }
         } else {
             viewModel.reportVoiceError("Microphone permission denied — typed command input remains ready.")
             Toast.makeText(context, "Microphone permission needed for voice commands", Toast.LENGTH_SHORT).show()
@@ -174,8 +197,16 @@ fun NexarvisCommandCentreScreen(
 
     fun requestMicAndListen() {
         val hasMic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        if (hasMic) viewModel.toggleVoiceListening()
-        else micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        if (hasMic) {
+            if (viewModel.isSpeechRecognizerAvailable()) {
+                val started = viewModel.toggleVoiceListening()
+                if (!started) launchSystemVoiceSheet()
+            } else {
+                launchSystemVoiceSheet()
+            }
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
     }
 
     fun requestStartDaemon() {
@@ -346,12 +377,35 @@ fun NexarvisCommandCentreScreen(
                                             )
 
                                             state.lastVoiceError?.let { err ->
-                                                Text(
-                                                    text = err,
-                                                    fontFamily = InterFontFamily,
-                                                    fontSize = 12.sp,
-                                                    color = NexarvisWarning
-                                                )
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    Text(
+                                                        text = err,
+                                                        fontFamily = InterFontFamily,
+                                                        fontSize = 12.sp,
+                                                        color = NexarvisWarning,
+                                                        modifier = Modifier.weight(1f, fill = false)
+                                                    )
+                                                    Surface(
+                                                        shape = RoundedCornerShape(8.dp),
+                                                        color = NexarvisPrimaryBlue.copy(alpha = 0.22f),
+                                                        border = BorderStroke(1.dp, NexarvisCyan.copy(alpha = 0.55f)),
+                                                        modifier = Modifier
+                                                            .clip(RoundedCornerShape(8.dp))
+                                                            .clickable { launchSystemVoiceSheet() }
+                                                            .testTag("nexarvis_voice_sheet_fallback_btn")
+                                                    ) {
+                                                        Text(
+                                                            text = "Voice Sheet",
+                                                            fontSize = 11.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = NexarvisCyan,
+                                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                        )
+                                                    }
+                                                }
                                             }
 
                                             // Live Hardware Telemetry Strip

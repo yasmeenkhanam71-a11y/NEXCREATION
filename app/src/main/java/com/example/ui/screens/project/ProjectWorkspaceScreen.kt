@@ -432,9 +432,7 @@ fun ProjectWorkspaceScreen(
                                 when (asset.type) {
                                     "Website", "Mobile App" -> onNavigate("app_web_studio")
                                     "Code" -> onNavigate("code_studio")
-                                    "Image" -> onNavigate("image_studio")
-                                    "Video" -> onNavigate("video_studio")
-                                    "Music" -> onNavigate("music_studio")
+                                    "Image", "Video", "Music", "Prompt" -> onNavigate("prompt_generator")
                                     "Agent" -> onNavigate("agent_mode")
                                     else -> onNavigate("chat")
                                 }

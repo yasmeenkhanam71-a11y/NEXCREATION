@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Engineering
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Person
@@ -44,14 +48,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,6 +72,7 @@ import com.example.ui.theme.NexarvisPrimaryBlue
 import com.example.ui.theme.NexarvisSecondaryText
 import com.example.ui.theme.NexarvisSurface
 import com.example.ui.theme.NexarvisSurfaceElevated
+import com.example.ui.theme.NexarvisSurfaceHigh
 import com.example.ui.theme.NexarvisWhiteText
 import com.example.ui.theme.SpaceGroteskFontFamily
 
@@ -86,7 +94,7 @@ data class QuantumNavDestination(
 
 val QUANTUM_PRIMARY_DESTINATIONS = listOf(
     QuantumNavDestination("dashboard", "Home", Icons.Rounded.Home, Icons.Rounded.Home),
-    QuantumNavDestination("nexarvis", "NEXARVIS", Icons.Rounded.Sensors, Icons.Rounded.Sensors),
+    QuantumNavDestination("voice_conversation", "NexLive Voice", Icons.Rounded.GraphicEq, Icons.Rounded.GraphicEq),
     QuantumNavDestination("chat", "Chat", Icons.Rounded.Forum, Icons.Rounded.Forum),
     QuantumNavDestination("nexora_academy", "Academy", Icons.Rounded.School, Icons.Rounded.School),
     QuantumNavDestination("profile", "Profile", Icons.Rounded.Person, Icons.Rounded.Person)
@@ -116,16 +124,42 @@ fun QuantumBottomNavBar(
         ) {
             QUANTUM_PRIMARY_DESTINATIONS.forEach { dest ->
                 val selected = currentRoute == dest.route
+                val iconScale by animateFloatAsState(
+                    targetValue = if (selected) 1.14f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                    label = "bottom_nav_scale_${dest.route}"
+                )
                 NavigationBarItem(
                     selected = selected,
                     onClick = { if (!selected) onNavigate(dest.route) },
                     modifier = Modifier.testTag("quantum_bottom_nav_${dest.route}"),
-                    icon = { Icon(if (selected) dest.selectedIcon else dest.unselectedIcon, dest.label, modifier = Modifier.size(21.dp)) },
-                    label = { Text(dest.label, fontFamily = InterFontFamily, fontSize = 10.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1) },
+                    icon = {
+                        Icon(
+                            if (selected) dest.selectedIcon else dest.unselectedIcon,
+                            dest.label,
+                            modifier = Modifier
+                                .size(21.dp)
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                }
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = dest.label,
+                            fontFamily = InterFontFamily,
+                            fontSize = 9.5.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = NexarvisCyan,
                         selectedTextColor = NexarvisWhiteText,
-                        indicatorColor = NexarvisSurfaceElevated,
+                        indicatorColor = NexarvisSurfaceHigh,
                         unselectedIconColor = NexarvisMutedText,
                         unselectedTextColor = NexarvisMutedText
                     )
@@ -144,6 +178,7 @@ fun QuantumNavigationRail(
 ) {
     val coreItems = listOf(
         QuantumNavDestination("dashboard", "Home", Icons.Rounded.Home, Icons.Rounded.Home),
+        QuantumNavDestination("voice_conversation", "NexLive", Icons.Rounded.GraphicEq, Icons.Rounded.GraphicEq),
         QuantumNavDestination("nexarvis", "NEXARVIS", Icons.Rounded.Sensors, Icons.Rounded.Sensors),
         QuantumNavDestination("chat", "Chat", Icons.Rounded.Forum, Icons.Rounded.Forum),
         QuantumNavDestination("flashcards", "Cards", Icons.Rounded.Style, Icons.Rounded.Style)
@@ -193,11 +228,27 @@ fun QuantumNavigationRail(
 @Composable
 private fun RailNavItem(dest: QuantumNavDestination, currentRoute: String, onNavigate: (String) -> Unit) {
     val selected = currentRoute == dest.route
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.14f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "rail_nav_scale_${dest.route}"
+    )
     NavigationRailItem(
         selected = selected,
         onClick = { if (!selected) onNavigate(dest.route) },
         modifier = Modifier.testTag("quantum_nav_rail_${dest.route}"),
-        icon = { Icon(if (selected) dest.selectedIcon else dest.unselectedIcon, dest.label, modifier = Modifier.size(20.dp)) },
+        icon = {
+            Icon(
+                if (selected) dest.selectedIcon else dest.unselectedIcon,
+                dest.label,
+                modifier = Modifier
+                    .size(20.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
+            )
+        },
         label = { Text(dest.label, fontFamily = InterFontFamily, fontSize = 10.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1) },
         colors = NavigationRailItemDefaults.colors(
             selectedIconColor = NexarvisCyan,

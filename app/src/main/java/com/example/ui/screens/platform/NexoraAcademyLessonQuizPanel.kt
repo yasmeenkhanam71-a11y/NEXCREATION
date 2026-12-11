@@ -52,6 +52,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.VoiceQuizCommand
+import com.example.ui.components.VoiceQuizCommandParser
+import com.example.ui.components.VoiceQuizControlBar
+import com.example.ui.components.VoiceQuizFeedback
+import com.example.ui.components.VoiceQuizQuestionSnapshot
 import com.example.ui.theme.InterFontFamily
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.Nexarvis3DBevelBorderGradient
@@ -92,6 +97,8 @@ fun AcademyLessonQuizAndQaPanel(
     val mcqAnswers = remember(book.key, chapter.number) { mutableStateMapOf<Int, Int>() }
     val numericAnswers = remember(book.key, chapter.number) { mutableStateMapOf<Int, String>() }
     var submitted by remember(book.key, chapter.number) { mutableStateOf(false) }
+    var voiceModeEnabled by remember(book.key, chapter.number) { mutableStateOf(false) }
+    var activeVoiceQuestionIdx by remember(book.key, chapter.number) { mutableIntStateOf(0) }
 
     val expandedQa = remember(book.key, chapter.number) { mutableStateMapOf<Int, Boolean>() }
     var allRevealed by remember(book.key, chapter.number) { mutableStateOf(false) }
@@ -201,54 +208,206 @@ fun AcademyLessonQuizAndQaPanel(
                 }
                 val scorePct = if (quizQuestions.isNotEmpty()) (correctCount * 100) / quizQuestions.size else 0
 
+                val safeVoiceIdx = activeVoiceQuestionIdx.coerceIn(0, (quizQuestions.lastIndex).coerceAtLeast(0))
+                val activeVoiceQuestion = quizQuestions.getOrNull(safeVoiceIdx)?.let { q ->
+                    VoiceQuizQuestionSnapshot(
+                        questionIndex = safeVoiceIdx,
+                        totalQuestions = quizQuestions.size,
+                        prompt = q.prompt,
+                        options = q.options,
+                        expectsNumeric = q.numericAnswer != null,
+                        numericUnit = q.numericUnit
+                    )
+                }
+
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    if (submitted) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (scorePct >= 66) Color(0xFF0A2B2B) else Color(0xFF2E1422),
-                            border = BorderStroke(1.dp, if (scorePct >= 66) NexarvisSuccess else NexarvisError),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.CheckCircle,
-                                        contentDescription = null,
-                                        tint = if (scorePct >= 66) NexarvisSuccess else NexarvisError,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Text(
-                                        text = "Lesson Score: $correctCount/${quizQuestions.size} ($scorePct%)",
-                                        fontFamily = SpaceGroteskFontFamily,
-                                        fontSize = 14.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = NexarvisWhiteText
+                    // Hands-Free Voice-Controlled Quiz Mode
+                    VoiceQuizControlBar(
+                        activeQuestion = activeVoiceQuestion,
+                        isQuizSubmitted = submitted,
+                        isVoiceModeEnabled = voiceModeEnabled,
+                        onToggleVoiceMode = { enabled ->
+                            voiceModeEnabled = enabled
+                            if (enabled && !submitted) {
+                                val firstUnanswered = quizQuestions.indices.firstOrNull { idx ->
+                                    val qq = quizQuestions[idx]
+                                    if (qq.numericAnswer != null) numericAnswers[idx].isNullOrBlank()
+                                    else mcqAnswers[idx] == null
+                                }
+                                activeVoiceQuestionIdx = firstUnanswered ?: 0
+                            }
+                        },
+                        onVoiceCommand = { cmd ->
+                            val q = quizQuestions.getOrNull(safeVoiceIdx)
+                            when (cmd) {
+                                is VoiceQuizCommand.SelectOption -> {
+                                    if (q == null || submitted) {
+                                        VoiceQuizFeedback("Quiz already graded.", "The quiz is already graded. Say retry to try again.")
+                                    } else {
+                                        mcqAnswers[safeVoiceIdx] = cmd.optionIndex
+                                        val isRight = NexoraAcademyCatalog.isQuestionCorrect(q, cmd.optionIndex, null)
+                                        val chosenLetter = "Option ${'A' + cmd.optionIndex}"
+                                        val correctLetter = "Option ${'A' + q.correctIndex}"
+                                        val speech = VoiceQuizCommandParser.buildGradingFeedbackSpeech(
+                                            selectedLabel = chosenLetter,
+                                            isCorrect = isRight,
+                                            correctLabel = correctLetter,
+                                            explanation = q.workedSolution
+                                        )
+                                        VoiceQuizFeedback(
+                                            statusText = "Q${safeVoiceIdx + 1}: $chosenLetter — ${if (isRight) "Correct!" else "Incorrect ($correctLetter)"}",
+                                            spokenFeedback = speech,
+                                            isPositive = isRight,
+                                            autoAdvanceAfterSpeech = true
+                                        )
+                                    }
+                                }
+                                is VoiceQuizCommand.NumericAnswer -> {
+                                    if (q == null || submitted) {
+                                        VoiceQuizFeedback("Quiz already graded.", "The quiz is already graded. Say retry to try again.")
+                                    } else {
+                                        numericAnswers[safeVoiceIdx] = cmd.value
+                                        val isRight = NexoraAcademyCatalog.isQuestionCorrect(q, null, cmd.value)
+                                        val expected = "${q.numericAnswer ?: ""} ${q.numericUnit}".trim()
+                                        val speech = VoiceQuizCommandParser.buildGradingFeedbackSpeech(
+                                            selectedLabel = "Answer ${cmd.value}",
+                                            isCorrect = isRight,
+                                            correctLabel = expected,
+                                            explanation = q.workedSolution
+                                        )
+                                        VoiceQuizFeedback(
+                                            statusText = "Q${safeVoiceIdx + 1}: ${cmd.value} — ${if (isRight) "Correct!" else "Expected $expected"}",
+                                            spokenFeedback = speech,
+                                            isPositive = isRight,
+                                            autoAdvanceAfterSpeech = true
+                                        )
+                                    }
+                                }
+                                is VoiceQuizCommand.NextQuestion -> {
+                                    if (safeVoiceIdx < quizQuestions.lastIndex) {
+                                        activeVoiceQuestionIdx = safeVoiceIdx + 1
+                                        VoiceQuizFeedback("Moving to Question ${safeVoiceIdx + 2}", "")
+                                    } else {
+                                        submitted = true
+                                        val finalCorrect = quizQuestions.indices.count { i ->
+                                            NexoraAcademyCatalog.isQuestionCorrect(quizQuestions[i], mcqAnswers[i], numericAnswers[i])
+                                        }
+                                        val pct = if (quizQuestions.isNotEmpty()) (finalCorrect * 100) / quizQuestions.size else 0
+                                        VoiceQuizFeedback(
+                                            statusText = "Quiz graded: $finalCorrect/${quizQuestions.size} ($pct%)",
+                                            spokenFeedback = "Lesson quiz complete! You scored $finalCorrect out of ${quizQuestions.size}, $pct percent.",
+                                            isPositive = pct >= 66
+                                        )
+                                    }
+                                }
+                                is VoiceQuizCommand.PreviousQuestion -> {
+                                    if (safeVoiceIdx > 0) {
+                                        activeVoiceQuestionIdx = safeVoiceIdx - 1
+                                        VoiceQuizFeedback("Back to Question $safeVoiceIdx", "")
+                                    } else {
+                                        VoiceQuizFeedback("Already on Question 1", "You are already on Question 1.")
+                                    }
+                                }
+                                is VoiceQuizCommand.SubmitQuiz -> {
+                                    submitted = true
+                                    val finalCorrect = quizQuestions.indices.count { i ->
+                                        NexoraAcademyCatalog.isQuestionCorrect(quizQuestions[i], mcqAnswers[i], numericAnswers[i])
+                                    }
+                                    val pct = if (quizQuestions.isNotEmpty()) (finalCorrect * 100) / quizQuestions.size else 0
+                                    VoiceQuizFeedback(
+                                        statusText = "Lesson Score: $finalCorrect/${quizQuestions.size} ($pct%)",
+                                        spokenFeedback = "Quiz submitted! You scored $finalCorrect out of ${quizQuestions.size}, $pct percent.",
+                                        isPositive = pct >= 66
                                     )
                                 }
+                                is VoiceQuizCommand.RetryQuiz -> {
+                                    mcqAnswers.clear()
+                                    numericAnswers.clear()
+                                    submitted = false
+                                    activeVoiceQuestionIdx = 0
+                                    VoiceQuizFeedback("Restarting lesson quiz", "Restarting the lesson quiz.")
+                                }
+                                else -> VoiceQuizFeedback("Listening for your answer…", "")
+                            }
+                        },
+                        onAutoAdvance = {
+                            if (safeVoiceIdx < quizQuestions.lastIndex) {
+                                activeVoiceQuestionIdx = safeVoiceIdx + 1
+                            } else if (!submitted) {
+                                submitted = true
+                            }
+                        }
+                    )
+
+                    val answeredCount = quizQuestions.indices.count { i ->
+                        val qq = quizQuestions[i]
+                        if (qq.numericAnswer != null) !numericAnswers[i].isNullOrBlank()
+                        else mcqAnswers[i] != null
+                    }
+                    var runningLessonStreak = 0
+                    var bestLessonStreak = 0
+                    quizQuestions.indices.forEach { i ->
+                        val qq = quizQuestions[i]
+                        val answered = if (qq.numericAnswer != null) !numericAnswers[i].isNullOrBlank() else mcqAnswers[i] != null
+                        if (answered) {
+                            if (NexoraAcademyCatalog.isQuestionCorrect(qq, mcqAnswers[i], numericAnswers[i])) {
+                                runningLessonStreak += 1
+                                if (runningLessonStreak > bestLessonStreak) bestLessonStreak = runningLessonStreak
+                            } else {
+                                runningLessonStreak = 0
                             }
                         }
                     }
 
+                    LiveQuizMasteryAndStreakBar(
+                        answeredCount = answeredCount,
+                        correctCount = if (submitted) correctCount else answeredCount.coerceAtMost(correctCount),
+                        totalQuestions = quizQuestions.size,
+                        currentStreak = runningLessonStreak,
+                        bestStreak = bestLessonStreak,
+                        isSubmitted = submitted
+                    )
+
                     quizQuestions.forEachIndexed { qIdx, q ->
                         val isCorrect = NexoraAcademyCatalog.isQuestionCorrect(q, mcqAnswers[qIdx], numericAnswers[qIdx])
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = "Question ${qIdx + 1}",
-                                fontFamily = JetBrainsMonoFontFamily,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = NexarvisCyan
-                            )
+                        val isVoiceFocused = voiceModeEnabled && !submitted && qIdx == safeVoiceIdx
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = if (isVoiceFocused) {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(NexarvisPrimaryBlue.copy(alpha = 0.12f))
+                                    .padding(10.dp)
+                            } else {
+                                Modifier.fillMaxWidth()
+                            }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Question ${qIdx + 1}",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = NexarvisCyan
+                                )
+                                if (isVoiceFocused) {
+                                    Text(
+                                        text = "VOICE ACTIVE",
+                                        fontFamily = JetBrainsMonoFontFamily,
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = NexarvisSuccess
+                                    )
+                                }
+                            }
                             Text(
                                 text = q.prompt,
                                 fontFamily = InterFontFamily,

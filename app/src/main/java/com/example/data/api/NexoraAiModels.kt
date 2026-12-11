@@ -45,7 +45,14 @@ data class NexoraAiGenerationConfig(
     @Json(name = "maxOutputTokens") val maxOutputTokens: Int? = 4096,
     @Json(name = "responseModalities") val responseModalities: List<String>? = null,
     @Json(name = "imageConfig") val imageConfig: NexoraAiImageConfig? = null,
-    @Json(name = "speechConfig") val speechConfig: NexoraAiSpeechConfig? = null
+    @Json(name = "speechConfig") val speechConfig: NexoraAiSpeechConfig? = null,
+    @Json(name = "thinkingConfig") val thinkingConfig: NexoraAiThinkingConfig? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class NexoraAiThinkingConfig(
+    @Json(name = "includeThoughts") val includeThoughts: Boolean = true,
+    @Json(name = "thinkingBudget") val thinkingBudget: Int? = null
 )
 
 @JsonClass(generateAdapter = true)

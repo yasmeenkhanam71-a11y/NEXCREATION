@@ -116,6 +116,7 @@ fun ChatQuizDialog(
     val userAnswers = remember { mutableStateMapOf<Int, Int>() } // questionIndex -> selectedOptionIndex
     var isSubmitted by remember { mutableStateOf(false) }
     var instantFeedbackMode by remember { mutableStateOf(true) }
+    var isVoiceModeEnabled by remember { mutableStateOf(false) }
     var expandedReviewIndex by remember { mutableStateOf<Int?>(null) }
     var secondsElapsed by remember { mutableIntStateOf(0) }
 
@@ -314,8 +315,10 @@ fun ChatQuizDialog(
                                 totalQuestions = quiz.questions.size,
                                 userAnswers = userAnswers,
                                 instantFeedbackMode = instantFeedbackMode,
+                                isVoiceModeEnabled = isVoiceModeEnabled,
                                 secondsElapsed = secondsElapsed,
                                 onToggleInstantFeedback = { instantFeedbackMode = !instantFeedbackMode },
+                                onToggleVoiceMode = { isVoiceModeEnabled = it },
                                 onSelectOption = { questionIdx, optionIdx ->
                                     userAnswers[questionIdx] = optionIdx
                                 },
@@ -326,6 +329,12 @@ fun ChatQuizDialog(
                                     if (currentQuestionIndex < quiz.questions.size - 1) {
                                         currentQuestionIndex++
                                     }
+                                },
+                                onRetakeQuiz = {
+                                    userAnswers.clear()
+                                    isSubmitted = false
+                                    currentQuestionIndex = 0
+                                    secondsElapsed = 0
                                 },
                                 onFinishQuiz = {
                                     isSubmitted = true
@@ -539,11 +548,14 @@ fun ActiveQuizPlayerView(
     totalQuestions: Int,
     userAnswers: Map<Int, Int>,
     instantFeedbackMode: Boolean,
+    isVoiceModeEnabled: Boolean,
     secondsElapsed: Int,
     onToggleInstantFeedback: () -> Unit,
+    onToggleVoiceMode: (Boolean) -> Unit,
     onSelectOption: (questionIndex: Int, optionIndex: Int) -> Unit,
     onPreviousQuestion: () -> Unit,
     onNextQuestion: () -> Unit,
+    onRetakeQuiz: () -> Unit,
     onFinishQuiz: () -> Unit
 ) {
     val question = quiz.questions.getOrNull(currentIndex) ?: return
@@ -562,6 +574,95 @@ fun ActiveQuizPlayerView(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Hands-Free Voice-Controlled Quiz Bar
+        item {
+            VoiceQuizControlBar(
+                activeQuestion = VoiceQuizQuestionSnapshot(
+                    questionIndex = currentIndex,
+                    totalQuestions = totalQuestions,
+                    prompt = question.question,
+                    options = question.options
+                ),
+                isQuizSubmitted = false,
+                isVoiceModeEnabled = isVoiceModeEnabled,
+                onToggleVoiceMode = onToggleVoiceMode,
+                onVoiceCommand = { cmd ->
+                    when (cmd) {
+                        is VoiceQuizCommand.SelectOption -> {
+                            onSelectOption(currentIndex, cmd.optionIndex)
+                            val isRight = cmd.optionIndex == question.correctIndex
+                            val chosenLabel = "Option ${'A' + cmd.optionIndex}"
+                            val correctLabel = "Option ${'A' + question.correctIndex}"
+                            val feedbackSpeech = VoiceQuizCommandParser.buildGradingFeedbackSpeech(
+                                selectedLabel = chosenLabel,
+                                isCorrect = isRight,
+                                correctLabel = correctLabel,
+                                explanation = question.explanation
+                            )
+                            val isLast = currentIndex >= totalQuestions - 1
+                            val finalScoreSuffix = if (isLast) {
+                                val updatedScore = quiz.questions.indices.count { i ->
+                                    val ans = if (i == currentIndex) cmd.optionIndex else userAnswers[i]
+                                    ans == quiz.questions[i].correctIndex
+                                }
+                                val pct = if (totalQuestions > 0) (updatedScore * 100) / totalQuestions else 0
+                                " Quiz complete! Your final score is $updatedScore out of $totalQuestions, $pct percent."
+                            } else {
+                                ""
+                            }
+                            VoiceQuizFeedback(
+                                statusText = "$chosenLabel — ${if (isRight) "Correct!" else "Incorrect ($correctLabel)"}",
+                                spokenFeedback = feedbackSpeech + finalScoreSuffix,
+                                isPositive = isRight,
+                                autoAdvanceAfterSpeech = true
+                            )
+                        }
+                        is VoiceQuizCommand.NextQuestion -> {
+                            if (currentIndex < totalQuestions - 1) {
+                                onNextQuestion()
+                                VoiceQuizFeedback("Moving to Question ${currentIndex + 2}", "")
+                            } else {
+                                onFinishQuiz()
+                                VoiceQuizFeedback("Submitting quiz…", "Submitting your quiz now.")
+                            }
+                        }
+                        is VoiceQuizCommand.PreviousQuestion -> {
+                            if (currentIndex > 0) {
+                                onPreviousQuestion()
+                                VoiceQuizFeedback("Back to Question $currentIndex", "")
+                            } else {
+                                VoiceQuizFeedback("Already on Question 1", "You are already on Question 1.")
+                            }
+                        }
+                        is VoiceQuizCommand.SubmitQuiz -> {
+                            val score = quiz.questions.indices.count { i ->
+                                userAnswers[i] == quiz.questions[i].correctIndex
+                            }
+                            val pct = if (totalQuestions > 0) (score * 100) / totalQuestions else 0
+                            onFinishQuiz()
+                            VoiceQuizFeedback(
+                                statusText = "Submitted: $score/$totalQuestions ($pct%)",
+                                spokenFeedback = "Quiz submitted! You scored $score out of $totalQuestions, $pct percent.",
+                                isPositive = pct >= 70
+                            )
+                        }
+                        is VoiceQuizCommand.RetryQuiz -> {
+                            onRetakeQuiz()
+                            VoiceQuizFeedback("Restarting quiz", "Restarting quiz from Question 1.")
+                        }
+                        else -> VoiceQuizFeedback("Listening for your answer…", "")
+                    }
+                },
+                onAutoAdvance = {
+                    if (currentIndex < totalQuestions - 1) {
+                        onNextQuestion()
+                    } else {
+                        onFinishQuiz()
+                    }
+                }
+            )
+        }
+
         // Status & Progress Card
         item {
             Card(

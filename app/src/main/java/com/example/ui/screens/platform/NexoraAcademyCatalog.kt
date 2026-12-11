@@ -1228,6 +1228,31 @@ object NexoraAcademyCatalog {
     val flagshipBooks: List<AcademyBook>
         get() = books.filter { it.isFlagship }
 
+    val totalChapterCount: Int
+        get() = books.sumOf { it.chapters.size }
+
+    private val indexedChapters: List<IndexedChapterDoc> by lazy {
+        books.flatMap { book ->
+            book.chapters.mapIndexed { idx, chapter ->
+                IndexedChapterDoc(
+                    book = book,
+                    chapterIndex = idx,
+                    chapter = chapter,
+                    titleLower = chapter.title.lowercase(),
+                    conceptLower = chapter.keyEquationOrConcept.lowercase(),
+                    summaryLower = chapter.summary.lowercase(),
+                    bookMetaLower = "${book.title} ${book.authors} ${book.publisher} ${book.subject.displayName} ${book.subject.shortLabel} ${book.description}".lowercase()
+                )
+            }
+        }
+    }
+
+    fun subjectBookAndChapterCounts(): Map<AcademySubject, Pair<Int, Int>> =
+        AcademySubject.entries.associateWith { subj ->
+            val matching = books.filter { it.subject == subj }
+            matching.size to matching.sumOf { it.chapters.size }
+        }
+
     fun findPaper(paperKey: String): AssessmentPaper? = papers.firstOrNull { it.key == paperKey }
 
     fun filterBooks(
@@ -1236,18 +1261,87 @@ object NexoraAcademyCatalog {
         difficulty: AcademyDifficulty?,
         flagshipOnly: Boolean = false
     ): List<AcademyBook> {
-        val q = query.trim().lowercase()
+        val tokens = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
         return books.filter { b ->
             val matchFlagship = !flagshipOnly || b.isFlagship
             val matchSubject = subject == null || b.subject == subject
             val matchDifficulty = difficulty == null || b.difficulty == difficulty
-            val matchQuery = q.isEmpty() ||
-                b.title.lowercase().contains(q) ||
-                b.authors.lowercase().contains(q) ||
-                b.publisher.lowercase().contains(q) ||
-                b.subject.displayName.lowercase().contains(q) ||
-                b.description.lowercase().contains(q)
+            val matchQuery = tokens.isEmpty() || tokens.all { token ->
+                b.title.lowercase().contains(token) ||
+                    b.authors.lowercase().contains(token) ||
+                    b.publisher.lowercase().contains(token) ||
+                    b.subject.displayName.lowercase().contains(token) ||
+                    b.subject.shortLabel.lowercase().contains(token) ||
+                    b.description.lowercase().contains(token) ||
+                    b.chapters.any { ch ->
+                        ch.title.lowercase().contains(token) ||
+                            ch.keyEquationOrConcept.lowercase().contains(token) ||
+                            ch.summary.lowercase().contains(token)
+                    }
+            }
             matchFlagship && matchSubject && matchDifficulty && matchQuery
+        }
+    }
+
+    /**
+     * Searches the indexed chapters across all 54 curated textbooks, supporting subject filtering
+     * (e.g. Physics, Mathematics), difficulty filtering, and multi-keyword relevance ranking.
+     */
+    fun searchChapterIndex(
+        query: String = "",
+        subject: AcademySubject? = null,
+        difficulty: AcademyDifficulty? = null
+    ): List<AcademyChapterIndexEntry> {
+        val tokens = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
+        val results = mutableListOf<AcademyChapterIndexEntry>()
+
+        for (doc in indexedChapters) {
+            if (subject != null && doc.book.subject != subject) continue
+            if (difficulty != null && doc.book.difficulty != difficulty) continue
+
+            if (tokens.isEmpty()) {
+                results += AcademyChapterIndexEntry(
+                    book = doc.book,
+                    chapterIndex = doc.chapterIndex,
+                    chapter = doc.chapter,
+                    relevanceScore = if (doc.book.isFlagship) 10 else 5
+                )
+                continue
+            }
+
+            var score = 0
+            var allMatched = true
+            for (token in tokens) {
+                var tokenScore = 0
+                if (doc.titleLower.contains(token)) tokenScore += 12
+                if (doc.conceptLower.contains(token)) tokenScore += 9
+                if (doc.summaryLower.contains(token)) tokenScore += 5
+                if (doc.bookMetaLower.contains(token)) tokenScore += 3
+                if (tokenScore == 0) {
+                    allMatched = false
+                    break
+                }
+                score += tokenScore
+            }
+
+            if (allMatched) {
+                results += AcademyChapterIndexEntry(
+                    book = doc.book,
+                    chapterIndex = doc.chapterIndex,
+                    chapter = doc.chapter,
+                    relevanceScore = score
+                )
+            }
+        }
+
+        return if (tokens.isEmpty()) {
+            results
+        } else {
+            results.sortedWith(
+                compareByDescending<AcademyChapterIndexEntry> { it.relevanceScore }
+                    .thenBy { it.book.title }
+                    .thenBy { it.chapter.number }
+            )
         }
     }
 
@@ -1270,3 +1364,20 @@ object NexoraAcademyCatalog {
     fun lessonQaFor(book: AcademyBook, chapter: AcademyChapter): List<LessonQuestionAnswer> =
         NexoraAcademyScienceMathExpansion.buildLessonQa(book, chapter)
 }
+
+data class AcademyChapterIndexEntry(
+    val book: AcademyBook,
+    val chapterIndex: Int,
+    val chapter: AcademyChapter,
+    val relevanceScore: Int
+)
+
+private data class IndexedChapterDoc(
+    val book: AcademyBook,
+    val chapterIndex: Int,
+    val chapter: AcademyChapter,
+    val titleLower: String,
+    val conceptLower: String,
+    val summaryLower: String,
+    val bookMetaLower: String
+)

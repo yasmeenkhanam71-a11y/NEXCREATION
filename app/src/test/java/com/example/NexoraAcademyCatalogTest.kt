@@ -165,4 +165,49 @@ class NexoraAcademyCatalogTest {
         assertFalse(NexoraAcademyCatalog.isQuestionCorrect(numeric, null, "2.5"))
         assertFalse(NexoraAcademyCatalog.isQuestionCorrect(numeric, null, "abc"))
     }
+
+    @Test
+    fun searchableChapterIndexCoversAll54BooksAndFiltersBySubjectLikePhysicsAndMathematics() {
+        assertTrue("Catalog must include at least 54 books", NexoraAcademyCatalog.books.size >= 54)
+        val allChapters = NexoraAcademyCatalog.searchChapterIndex()
+        assertEquals(NexoraAcademyCatalog.totalChapterCount, allChapters.size)
+        assertTrue("Expected at least 140 indexed chapters across catalog", allChapters.size >= 140)
+
+        val physicsChapters = NexoraAcademyCatalog.searchChapterIndex(subject = AcademySubject.PHYSICS)
+        assertTrue("Physics filter must return chapters", physicsChapters.isNotEmpty())
+        assertTrue(physicsChapters.all { it.book.subject == AcademySubject.PHYSICS })
+
+        val mathChapters = NexoraAcademyCatalog.searchChapterIndex(subject = AcademySubject.MATHEMATICS)
+        assertTrue("Mathematics filter must return chapters", mathChapters.isNotEmpty())
+        assertTrue(mathChapters.all { it.book.subject == AcademySubject.MATHEMATICS })
+
+        val counts = NexoraAcademyCatalog.subjectBookAndChapterCounts()
+        assertEquals(NexoraAcademyCatalog.books.size, counts.values.sumOf { it.first })
+        assertEquals(NexoraAcademyCatalog.totalChapterCount, counts.values.sumOf { it.second })
+    }
+
+    @Test
+    fun searchableIndexFindsRelevantChaptersByTopicFormulaAndMultiWordQuery() {
+        val maxwellMatches = NexoraAcademyCatalog.searchChapterIndex(
+            query = "Maxwell",
+            subject = AcademySubject.PHYSICS
+        )
+        assertTrue("Should find Physics chapters referencing Maxwell", maxwellMatches.isNotEmpty())
+        assertTrue(maxwellMatches.all { it.book.subject == AcademySubject.PHYSICS })
+
+        val derivativeMatches = NexoraAcademyCatalog.searchChapterIndex(
+            query = "derivative",
+            subject = AcademySubject.MATHEMATICS
+        )
+        assertTrue("Should find Mathematics chapters covering derivatives", derivativeMatches.isNotEmpty())
+        assertTrue(derivativeMatches.all { it.book.subject == AcademySubject.MATHEMATICS })
+
+        // Verify chapter-aware book filtering matches books via chapter topics/formulas
+        val booksMatchingMaxwell = NexoraAcademyCatalog.filterBooks(
+            query = "Maxwell",
+            subject = AcademySubject.PHYSICS,
+            difficulty = null
+        )
+        assertTrue("filterBooks should discover Physics textbooks containing Maxwell chapters", booksMatchingMaxwell.isNotEmpty())
+    }
 }

@@ -516,7 +516,7 @@ private fun FlashcardGeneratorConfigPanel(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Send at least one message in your chat first so CreatorBot can extract real study concepts from your session.",
+                                text = "Send at least one message in your chat first so Nexora AI can extract real study concepts from your session.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = DarkTextPrimary,
                                 modifier = Modifier.padding(12.dp)

@@ -72,6 +72,8 @@ import com.example.ui.components.DailyStudyReminderCard
 import com.example.ui.components.GoogleGLogo
 import com.example.ui.theme.PrimaryIndigo
 import com.example.ui.theme.SecondaryCyan
+import androidx.compose.foundation.layout.consumeWindowInsets
+import com.example.ui.components.QuantumBottomNavBar
 import com.example.ui.viewmodel.AuthViewModel
 import com.example.ui.viewmodel.ChatViewModel
 
@@ -111,14 +113,21 @@ fun ProfileScreen(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
             )
+        },
+        bottomBar = {
+            QuantumBottomNavBar(
+                currentRoute = "profile",
+                onNavigate = onNavigate
+            )
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .background(MaterialTheme.colorScheme.background)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             // User Header Avatar
@@ -227,6 +236,16 @@ fun ProfileScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // NEXORA Learning Dashboard — Class 6 to PU 2 Progress Tracker & Weekly Leaderboard
+            ProfileLearningDashboardSection(
+                studentName = currentUser?.name?.ifBlank { "Student" } ?: "Student",
+                onNavigateToAcademy = { onNavigate("nexora_academy") }
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
 
             // AI Credits Card
             Card(

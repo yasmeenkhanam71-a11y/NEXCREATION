@@ -113,7 +113,7 @@ fun NexoraFuturisticAuthFrontHero(
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = "NEXORA",
+            text = "NEXORA AI",
             fontFamily = SpaceGroteskFontFamily,
             fontSize = 22.sp,
             fontWeight = FontWeight.SemiBold,

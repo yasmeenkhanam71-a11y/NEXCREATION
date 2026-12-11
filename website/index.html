@@ -126,6 +126,47 @@
 
     main { max-width: 1180px; margin: 0 auto; padding: 36px 20px 80px; }
 
+    /* Top Thought Banner: Meaning of NEXORA */
+    .nexora-thought-banner {
+      margin-bottom: 22px;
+      padding: 16px 22px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(40, 197, 245, 0.16), transparent 45%),
+        radial-gradient(circle at 90% 80%, rgba(117, 101, 255, 0.16), transparent 45%),
+        rgba(14, 23, 44, 0.92);
+      border: 1px solid rgba(40, 197, 245, 0.36);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .thought-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+    }
+    .thought-dots { display: inline-flex; align-items: center; gap: 4px; }
+    .thought-dots span { border-radius: 50%; display: inline-block; }
+    .thought-dots span:nth-child(1) { width: 4px; height: 4px; background: var(--violet); }
+    .thought-dots span:nth-child(2) { width: 6px; height: 6px; background: var(--primary); }
+    .thought-dots span:nth-child(3) { width: 8px; height: 8px; background: var(--cyan); }
+    .thought-quote {
+      border-left: 3px solid var(--cyan);
+      padding-left: 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .thought-quote strong.nex { color: var(--cyan); font-style: normal; }
+    .thought-quote strong.ora { color: #C4B5FD; font-style: normal; }
+    .thought-sub { font-size: 12px; color: var(--secondary); padding-left: 17px; }
+
     /* Hero */
     .hero {
       display: grid;
@@ -295,6 +336,20 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 14px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.45s ease;
+    }
+    .log-entry.log-entry--entering {
+      opacity: 0;
+      transform: translateY(-10px);
+      border-color: rgba(40, 197, 245, 0.65);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .log-entry { transition: none; }
+      .log-entry.log-entry--entering { opacity: 1; transform: none; }
     }
     .log-meta {
       display: flex;
@@ -369,6 +424,333 @@
     details.qa summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
     details.qa p { margin-top: 8px; font-size: 13px; color: var(--secondary); }
 
+    /* Academy 54 STEM Textbooks Search Filter Bar */
+    .academy-catalog-box {
+      margin-top: 22px;
+      background: linear-gradient(160deg, var(--elevated), var(--surface));
+      border: 1px solid rgba(71, 120, 255, 0.42);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+    }
+    .academy-search-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .academy-search-field {
+      position: relative;
+      flex: 1 1 280px;
+      display: flex;
+      align-items: center;
+    }
+    .academy-search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--cyan);
+      font-size: 15px;
+      pointer-events: none;
+    }
+    .academy-search-field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 40px 12px 40px;
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .academy-search-field input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(40, 197, 245, 0.16);
+    }
+    .academy-clear-btn {
+      position: absolute;
+      right: 8px;
+      background: rgba(146, 157, 180, 0.16);
+      border: none;
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .academy-clear-btn.visible { display: grid; }
+    .academy-clear-btn:hover { background: rgba(40, 197, 245, 0.28); color: var(--cyan); }
+    .academy-difficulty-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .academy-difficulty-select:focus { border-color: var(--cyan); }
+    .academy-subject-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .subject-pill {
+      background: rgba(8, 13, 25, 0.72);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .subject-pill:hover { border-color: var(--cyan); color: var(--text); }
+    .subject-pill.active {
+      background: rgba(40, 197, 245, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .academy-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--secondary);
+    }
+    .academy-books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .book-card {
+      background: rgba(8, 13, 25, 0.76);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .book-card:hover {
+      border-color: rgba(40, 197, 245, 0.55);
+      transform: translateY(-2px);
+    }
+    .book-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .book-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(71, 120, 255, 0.18);
+      color: var(--cyan);
+      border: 1px solid rgba(40, 197, 245, 0.28);
+    }
+    .book-level {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(146, 157, 180, 0.14);
+      color: var(--secondary);
+    }
+    .book-level.Foundational { color: var(--success); background: rgba(0, 214, 160, 0.12); }
+    .book-level.Intermediate { color: var(--warning); background: rgba(255, 181, 71, 0.12); }
+    .book-level.Advanced { color: #C084FC; background: rgba(168, 85, 247, 0.14); }
+    .book-card h4 { font-size: 15.5px; line-height: 1.3; color: var(--text); }
+    .book-meta { font-size: 12px; color: var(--cyan); }
+    .book-desc { font-size: 12.5px; color: var(--secondary); flex: 1; }
+    .book-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(146, 157, 180, 0.14);
+      font-size: 12px;
+    }
+    .book-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .book-link:hover { text-decoration: underline; }
+    .academy-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 32px 16px;
+      background: rgba(8, 13, 25, 0.6);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--secondary);
+    }
+    .academy-export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(8, 13, 25, 0.72);
+      border: 1px solid rgba(40, 197, 245, 0.24);
+    }
+    .academy-export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+    .bookmark-btn {
+      background: rgba(146, 157, 180, 0.12);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .bookmark-btn:hover { border-color: var(--warning); color: var(--warning); }
+    .bookmark-btn.saved {
+      background: rgba(255, 181, 71, 0.18);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    .export-toast {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* 50 Online Games Arcade */
+    .arcade-box {
+      background: linear-gradient(160deg, var(--elevated), var(--surface));
+      border: 1px solid rgba(117, 101, 255, 0.45);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.46);
+    }
+    .arcade-stage {
+      background: rgba(8, 13, 25, 0.88);
+      border: 1px solid rgba(40, 197, 245, 0.4);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .arcade-stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .arcade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .game-tile {
+      background: rgba(8, 13, 25, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .game-tile:hover, .game-tile.active {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      background: rgba(71, 120, 255, 0.14);
+    }
+    .game-board-grid {
+      display: grid;
+      gap: 8px;
+      margin: 12px auto;
+      max-width: 360px;
+    }
+    .game-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .game-cell:hover { border-color: var(--cyan); transform: scale(1.03); }
+    .game-opt-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .game-opt-btn {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .game-opt-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .arcade-canvas {
+      display: block;
+      margin: 8px auto;
+      background: #060B16;
+      border: 1px solid rgba(40, 197, 245, 0.35);
+      border-radius: 14px;
+      max-width: 100%;
+      touch-action: none;
+    }
+
     /* Download & Windows Guide */
     .download-panel {
       background: linear-gradient(135deg, rgba(71, 120, 255, 0.18), rgba(40, 197, 245, 0.1));
@@ -420,18 +802,34 @@
         </div>
       </a>
       <nav>
+        <a href="./nexora-app.html" style="color:var(--cyan);font-weight:700;">Open Full Web App</a>
         <a href="#command-centre">NEXARVIS Demo</a>
         <a href="#divisions">Divisions</a>
         <a href="#academy">Academy</a>
+        <a href="#online-games">50+ Games</a>
         <a href="#download">Download APK</a>
       </nav>
-      <a class="btn btn-primary" href="../.build-outputs/app-debug.apk" download="NEXORA-NEXARVIS-app-debug.apk">
+      <a class="btn btn-primary" href="../apk/NEXORA-AI.apk" download="NEXORA-AI.apk">
         &#11015; Get Android APK
       </a>
     </div>
   </header>
 
   <main id="top">
+    <!-- Top Thought Banner: Meaning of NEXORA -->
+    <aside class="nexora-thought-banner" aria-label="Meaning of NEXORA">
+      <div class="thought-kicker mono">
+        <span class="thought-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        THOUGHT &bull; MEANING OF NEXORA
+      </div>
+      <div class="thought-quote">
+        &ldquo;<strong class="nex">NEX</strong> (the Next Nexus of minds) meets <strong class="ora">ORA</strong> (a luminous Aura &amp; new Era) &mdash; where every thought sparks tomorrow&rsquo;s intelligence.&rdquo;
+      </div>
+      <div class="thought-sub">
+        <strong>N</strong>eural Curiosity &middot; <strong>E</strong>ndless Creation &middot; e<strong>X</strong>ploring Beyond &middot; <strong>O</strong>pen Knowledge &middot; <strong>R</strong>adiant Insight &middot; <strong>A</strong> New Era
+      </div>
+    </aside>
+
     <!-- Hero -->
     <section class="hero">
       <div>
@@ -441,8 +839,9 @@
           Meet <strong>NEXARVIS</strong> inside <strong>NEXORA</strong> — a dark-blue 3D futuristic intelligence workspace uniting voice &amp; typed tool execution, approval-gated automations, persistent Room memory, and 54 Science &amp; Mathematics textbooks with built-in lesson quizzes and Q&amp;A.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#command-centre">Try NEXARVIS Live Demo</a>
-          <a class="btn btn-outline" href="#download">Download APK &amp; Windows Guide</a>
+          <a class="btn btn-primary" href="./nexora-app.html">&#128640; Launch Full NEXORA Web App</a>
+          <a class="btn btn-outline" href="#command-centre">Try NEXARVIS Demo</a>
+          <a class="btn btn-outline" href="../apk/NEXORA-AI.apk" download="NEXORA-AI.apk">&#11015; Download Android APK</a>
         </div>
       </div>
 
@@ -583,15 +982,128 @@
         </article>
 
         <article class="card">
-          <div class="card-tag mono">FEATURED OPEN TEXTBOOKS</div>
-          <h3>54 Curated STEM Titles</h3>
-          <p>&bull; Algebra &amp; Trigonometry 2e (OpenStax)<br/>
-             &bull; Calculus Volumes 1, 2 &amp; 3 (OpenStax)<br/>
-             &bull; University Physics Volumes 1–3<br/>
-             &bull; Chemistry 2e &amp; Organic Chemistry<br/>
-             &bull; Biology 2e, Microbiology &amp; Astronomy 2e<br/>
-             &bull; MIT OCW Linear Algebra &amp; Algorithms</p>
+          <div class="card-tag mono">CURATED OPEN LIBRARY</div>
+          <h3>54 Open STEM Textbooks</h3>
+          <p>Browse and filter all 54 peer-reviewed open textbooks from OpenStax, MIT OpenCourseWare, LibreTexts, OpenGeology, and OSTEP right below — complete with subject &amp; level filters and direct publisher links.</p>
+          <a class="btn btn-outline" href="#academyCatalog" style="margin-top:auto;">Search All 54 Textbooks &darr;</a>
         </article>
+      </div>
+
+      <!-- Dedicated 54 STEM Textbooks Search & Filter Bar -->
+      <div id="academyCatalog" class="academy-catalog-box" aria-label="Academy 54 STEM Textbooks Search">
+        <div class="academy-search-toolbar">
+          <div class="academy-search-field">
+            <span class="academy-search-icon" aria-hidden="true">&#128269;</span>
+            <input
+              id="academySearchInput"
+              type="search"
+              placeholder="Search all 54 STEM textbooks by title, subject, author, publisher, or topic (e.g. Calculus, MIT, Quantum, Python)..."
+              aria-label="Search all 54 STEM textbooks"
+              oninput="renderAcademyBooks()"
+            />
+            <button
+              id="academyClearSearchBtn"
+              class="academy-clear-btn"
+              type="button"
+              title="Clear search"
+              aria-label="Clear search"
+              onclick="clearAcademySearchText()"
+            >&times;</button>
+          </div>
+
+          <select
+            id="academyDifficultyFilter"
+            class="academy-difficulty-select"
+            aria-label="Filter by difficulty level"
+            onchange="renderAcademyBooks()"
+          >
+            <option value="All">All Levels</option>
+            <option value="Foundational">Foundational</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+
+          <button
+            id="academyResetBtn"
+            class="btn btn-outline"
+            type="button"
+            style="padding:11px 14px;font-size:13px;"
+            onclick="resetAcademyFilters()"
+          >Reset</button>
+        </div>
+
+        <div id="academySubjectBar" class="academy-subject-bar" role="tablist" aria-label="Filter textbooks by subject"></div>
+
+        <!-- Bookmarks Filter + JSON / CSV Export Toolbar -->
+        <div class="academy-export-bar">
+          <div class="academy-export-actions">
+            <button
+              id="academyBookmarkedOnlyBtn"
+              type="button"
+              class="subject-pill"
+              onclick="toggleBookmarkedOnlyFilter()"
+            >&#9733; Bookmarked Only (0)</button>
+            <button
+              id="academyBookmarkVisibleBtn"
+              type="button"
+              class="btn btn-outline btn-sm"
+              onclick="bookmarkFilteredBooks()"
+            >&#9734; Bookmark Filtered</button>
+          </div>
+          <div class="academy-export-actions">
+            <button
+              id="academyExportJsonBtn"
+              type="button"
+              class="btn btn-primary btn-sm"
+              onclick="exportFilteredBookmarkedTextbooks('json')"
+            >&#11015; Export Bookmarked JSON</button>
+            <button
+              id="academyExportCsvBtn"
+              type="button"
+              class="btn btn-outline btn-sm"
+              onclick="exportFilteredBookmarkedTextbooks('csv')"
+            >&#11015; Export Bookmarked CSV</button>
+          </div>
+        </div>
+
+        <div class="academy-status-row">
+          <span id="academyResultCount" class="mono">Showing 54 of 54 STEM textbooks</span>
+          <span id="academyExportStatus" class="export-toast mono">Star textbooks to bookmark &amp; export filtered bookmarks as JSON or CSV</span>
+        </div>
+
+        <div id="academyBooksGrid" class="academy-books-grid"></div>
+      </div>
+    </section>
+
+    <!-- 50 Online Interactive Games Arcade -->
+    <section id="online-games" class="block">
+      <div class="section-head">
+        <div>
+          <div class="section-eyebrow mono">NEXORA ONLINE GAMES ARCADE</div>
+          <h2>Play 50+ Instant Online &amp; Brain Games</h2>
+        </div>
+        <p>Search and play 50 interactive games right in your browser — Arcade, Strategy, Word, Trivia, Math, Memory, Kids &amp; Sports with saved high scores.</p>
+      </div>
+
+      <div class="arcade-box">
+        <div id="arcadeStage" class="arcade-stage"></div>
+
+        <div class="academy-search-toolbar">
+          <div class="academy-search-field">
+            <span class="academy-search-icon" aria-hidden="true">&#127918;</span>
+            <input
+              id="arcadeSearchInput"
+              type="search"
+              placeholder="Search all 50 online games (e.g. Snake, 2048, Chess, Trivia, Math, Memory, Penalty)..."
+              aria-label="Search 50 online games"
+              oninput="renderArcadeCatalog()"
+            />
+          </div>
+          <span id="arcadeStatsBadge" class="mono" style="font-size:12.5px;color:var(--cyan);">50 Playable Online Games</span>
+        </div>
+
+        <div id="arcadeCategoryBar" class="academy-subject-bar"></div>
+        <div id="arcadeGamesGrid" class="arcade-grid"></div>
       </div>
     </section>
 
@@ -605,7 +1117,7 @@
             Install the compiled Android APK directly on Android 8.0+ devices, or launch the APK on Windows using Android Studio Emulator or BlueStacks.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="../.build-outputs/app-debug.apk" download="NEXORA-NEXARVIS-app-debug.apk">&#11015; Download app-debug.apk</a>
+            <a class="btn btn-primary" href="../apk/NEXORA-AI.apk" download="NEXORA-AI.apk">&#11015; Download NEXORA-AI.apk</a>
             <a class="btn btn-outline" href="../nexarvis-download.html">Open Quick Installer Card</a>
           </div>
         </div>
@@ -632,12 +1144,17 @@
       const log = document.getElementById('consoleLog');
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const el = document.createElement('div');
-      el.className = 'log-entry';
+      el.className = 'log-entry log-entry--entering';
       el.innerHTML =
         '<div class="log-meta mono"><span>' + badge + '</span><span>' + time + '</span></div>' +
         '<div class="log-cmd mono">&gt; ' + escapeHtml(cmd) + '</div>' +
         '<div class="log-out">' + escapeHtml(reply) + '</div>';
       log.prepend(el);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.classList.remove('log-entry--entering');
+        });
+      });
     }
 
     function escapeHtml(s) {
@@ -700,7 +1217,24 @@
       }
 
       if (lower.includes('academy') || lower.includes('calculus') || lower.includes('physics') || lower.includes('book')) {
-        addLog('ACADEMY.SEARCH', raw, 'Matched OpenStax Calculus Vol. 1–3, Algebra & Trigonometry 2e, University Physics Vol. 1–3, and MIT OCW Linear Algebra (54 total STEM textbooks with lesson quizzes & Q&A).');
+        const searchTerm = raw.replace(/^(search\s+)?academy\s*/i, '').trim();
+        const matches = filterAcademyBooksList(searchTerm, 'All', 'All');
+        const preview = matches.slice(0, 4).map(b => b.title).join(', ');
+        const searchInput = document.getElementById('academySearchInput');
+        if (searchInput && searchTerm) {
+          activeAcademySubject = 'All';
+          document.getElementById('academyDifficultyFilter').value = 'All';
+          searchInput.value = searchTerm;
+          renderAcademySubjectPills();
+          renderAcademyBooks();
+        }
+        addLog(
+          'ACADEMY.SEARCH',
+          raw,
+          matches.length > 0
+            ? 'Matched ' + matches.length + ' of ' + ACADEMY_TEXTBOOKS.length + ' STEM textbooks: ' + preview + (matches.length > 4 ? ' (+' + (matches.length - 4) + ' more). Filter updated in Academy below.' : '.')
+            : 'No STEM textbooks matched "' + searchTerm + '". Try Calculus, Physics, Chemistry, Biology, Python, or MIT.'
+        );
         return;
       }
 
@@ -762,6 +1296,813 @@
         ? 'Correct! By the power rule, d/dx(3x² + 5x) = 6x + 5.'
         : 'Not quite — apply the power rule d/dx(xⁿ) = n·xⁿ⁻¹ to each term.';
     }
+
+    // ---- 54 Curated STEM Textbooks Search & Filter Engine ----
+    const ACADEMY_TEXTBOOKS = [
+      // Mathematics (14)
+      { title: 'Algebra and Trigonometry 2e', authors: 'Jay Abramson et al.', publisher: 'OpenStax', subject: 'Mathematics', level: 'Foundational', year: 2021, desc: 'Functions, polynomial and rational equations, exponential/logarithmic models, trigonometric identities, and analytic geometry.', url: 'https://openstax.org/details/books/algebra-and-trigonometry-2e' },
+      { title: 'Precalculus 2e', authors: 'Jay Abramson et al.', publisher: 'OpenStax', subject: 'Mathematics', level: 'Foundational', year: 2021, desc: 'Bridges algebra and calculus through polynomial behavior, vectors, conic sections, sequences, and an introduction to limits.', url: 'https://openstax.org/details/books/precalculus-2e' },
+      { title: 'Calculus, Volume 1', authors: 'Gilbert Strang & Edwin Herman', publisher: 'OpenStax', subject: 'Mathematics', level: 'Intermediate', year: 2016, desc: 'Single-variable differential and integral calculus: limits, continuity, differentiation rules, optimization, and Fundamental Theorem.', url: 'https://openstax.org/details/books/calculus-volume-1' },
+      { title: 'Calculus, Volume 2', authors: 'Gilbert Strang & Edwin Herman', publisher: 'OpenStax', subject: 'Mathematics', level: 'Intermediate', year: 2016, desc: 'Integration techniques, volumes of revolution, differential equations, infinite series, Taylor polynomials, and polar calculus.', url: 'https://openstax.org/details/books/calculus-volume-2' },
+      { title: 'Calculus, Volume 3', authors: 'Gilbert Strang & Edwin Herman', publisher: 'OpenStax', subject: 'Mathematics', level: 'Advanced', year: 2016, desc: 'Multivariable and vector calculus: 3D vectors, partial derivatives, gradients, multiple integrals, Stokes and Divergence theorems.', url: 'https://openstax.org/details/books/calculus-volume-3' },
+      { title: 'Introductory Statistics 2e', authors: 'Barbara Illowsky & Susan Dean', publisher: 'OpenStax', subject: 'Mathematics', level: 'Intermediate', year: 2023, desc: 'Sampling design, probability distributions, Central Limit Theorem, confidence intervals, hypothesis testing, ANOVA, and regression.', url: 'https://openstax.org/details/books/introductory-statistics-2e' },
+      { title: 'Prealgebra 2e', authors: 'Lynn Marecek et al.', publisher: 'OpenStax', subject: 'Mathematics', level: 'Foundational', year: 2020, desc: 'Core arithmetic and algebraic readiness: integers, fractions, decimals, ratios, percentages, linear equations, and geometry.', url: 'https://openstax.org/details/books/prealgebra-2e' },
+      { title: 'Elementary Algebra 2e', authors: 'Lynn Marecek & MaryAnne Anthony-Smith', publisher: 'OpenStax', subject: 'Mathematics', level: 'Foundational', year: 2020, desc: 'Linear equations, inequalities, graphing lines, systems of equations, polynomials, factoring, and rational expressions.', url: 'https://openstax.org/details/books/elementary-algebra-2e' },
+      { title: 'Intermediate Algebra 2e', authors: 'Lynn Marecek & Andrea Honeycutt Mathis', publisher: 'OpenStax', subject: 'Mathematics', level: 'Foundational', year: 2020, desc: 'Rational functions, radical equations, complex numbers, quadratic formulas, exponential/logarithmic equations, and conics.', url: 'https://openstax.org/details/books/intermediate-algebra-2e' },
+      { title: 'College Algebra 2e', authors: 'Jay Abramson et al.', publisher: 'OpenStax', subject: 'Mathematics', level: 'Foundational', year: 2021, desc: 'University college algebra covering functions, transformations, asymptotes, matrices, determinants, sequences, and binomial theorem.', url: 'https://openstax.org/details/books/college-algebra-2e' },
+      { title: 'Linear Algebra (MIT 18.06)', authors: 'Gilbert Strang', publisher: 'MIT OpenCourseWare', subject: 'Mathematics', level: 'Intermediate', year: 2020, desc: 'Vector spaces, Gaussian elimination, LU/QR factorization, orthogonality, least squares, eigenvalues, and SVD.', url: 'https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/' },
+      { title: 'Differential Equations (MIT 18.03)', authors: 'Arthur Mattuck, Haynes Miller & Jeremy Orloff', publisher: 'MIT OpenCourseWare', subject: 'Mathematics', level: 'Advanced', year: 2019, desc: 'First-order ODEs, damped harmonic oscillators, Laplace transforms, Fourier series, phase portraits, and nonlinear stability.', url: 'https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/' },
+      { title: 'Discrete Mathematics: An Open Introduction', authors: 'Oscar Levin', publisher: 'Open Textbook Library', subject: 'Mathematics', level: 'Intermediate', year: 2024, desc: 'Propositional logic, combinatorics, recurrence relations, graph coloring, planar graphs, and mathematical proof techniques.', url: 'https://discrete.openmathbooks.org/' },
+      { title: 'Probabilistic Systems Analysis (MIT 6.041)', authors: 'John Tsitsiklis & Dimitri Bertsekas', publisher: 'MIT OpenCourseWare', subject: 'Mathematics', level: 'Advanced', year: 2018, desc: 'Probability axioms, Bayes rule, discrete/continuous random variables, Poisson/Markov processes, and Central Limit Theorem.', url: 'https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/' },
+
+      // Physics (10)
+      { title: 'College Physics 2e', authors: 'Paul Peter Urone & Roger Hinrichs', publisher: 'OpenStax', subject: 'Physics', level: 'Foundational', year: 2022, desc: 'Algebra-based physics covering kinematics, Newtonian dynamics, fluids, thermodynamics, electromagnetism, optics, and modern physics.', url: 'https://openstax.org/details/books/college-physics-2e' },
+      { title: 'University Physics, Volume 1', authors: 'Samuel J. Ling, Jeff Sanny & William Moebs', publisher: 'OpenStax', subject: 'Physics', level: 'Intermediate', year: 2016, desc: 'Calculus-based mechanics, rotational dynamics, gravitation, sound, oscillations, and waves.', url: 'https://openstax.org/details/books/university-physics-volume-1' },
+      { title: 'University Physics, Volume 2', authors: 'Samuel J. Ling, Jeff Sanny & William Moebs', publisher: 'OpenStax', subject: 'Physics', level: 'Intermediate', year: 2016, desc: 'Calculus-based thermodynamics, electrostatics, electric potential, capacitance, DC/AC circuits, magnetism, and Maxwell equations.', url: 'https://openstax.org/details/books/university-physics-volume-2' },
+      { title: 'University Physics, Volume 3', authors: 'Samuel J. Ling, Jeff Sanny & William Moebs', publisher: 'OpenStax', subject: 'Physics', level: 'Advanced', year: 2016, desc: 'Wave optics, special relativity, quantum mechanics, atomic structure, condensed matter, nuclear physics, and particle cosmology.', url: 'https://openstax.org/details/books/university-physics-volume-3' },
+      { title: 'High School Physics', authors: 'Paul Peter Urone & Roger Hinrichs', publisher: 'OpenStax', subject: 'Physics', level: 'Foundational', year: 2020, desc: 'Conceptual and algebra-based high school physics covering motion, forces, energy, waves, light, circuits, and atomic structure.', url: 'https://openstax.org/details/books/physics' },
+      { title: 'Classical Mechanics (MIT 8.01)', authors: 'Peter Dourmashkin & Walter Lewin', publisher: 'MIT OpenCourseWare', subject: 'Physics', level: 'Intermediate', year: 2019, desc: 'Newtonian dynamics, central forces, momentum systems, rocket propulsion, rigid-body angular momentum, and gyroscopes.', url: 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/' },
+      { title: 'Vibrations and Waves (MIT 8.03)', authors: 'Yen-Jie Lee & A. P. French', publisher: 'MIT OpenCourseWare', subject: 'Physics', level: 'Intermediate', year: 2020, desc: 'Coupled oscillators, normal modes, wave equation, Fourier decomposition, electromagnetic waves, interference, and diffraction.', url: 'https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/' },
+      { title: 'Electricity and Magnetism (MIT 8.02)', authors: 'John Belcher, Peter Dourmashkin & Sen-Ben Liao', publisher: 'MIT OpenCourseWare', subject: 'Physics', level: 'Intermediate', year: 2019, desc: 'Vector calculus electromagnetism: Gauss law, dielectrics, Biot-Savart law, Faraday induction, RLC resonance, and Maxwell equations.', url: 'https://ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2007/' },
+      { title: 'Quantum Physics I (MIT 8.04)', authors: 'Allan Adams & Barton Zwiebach', publisher: 'MIT OpenCourseWare', subject: 'Physics', level: 'Advanced', year: 2019, desc: 'Wave-particle duality, Schrodinger equation, operators, commutators, harmonic oscillator, tunneling, and hydrogen atom.', url: 'https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/' },
+      { title: 'Statistical Physics I (MIT 8.044)', authors: 'Mehran Kardar', publisher: 'MIT OpenCourseWare', subject: 'Physics', level: 'Advanced', year: 2018, desc: 'Microcanonical and canonical ensembles, Boltzmann entropy, partition functions, Fermi-Dirac and Bose-Einstein quantum gases.', url: 'https://ocw.mit.edu/courses/8-044-statistical-physics-i-spring-2013/' },
+
+      // Chemistry (8)
+      { title: 'Chemistry 2e', authors: 'Paul Flowers, Klaus Theopold, Richard Langley & William R. Robinson', publisher: 'OpenStax', subject: 'Chemistry', level: 'Foundational', year: 2019, desc: 'General chemistry covering stoichiometry, thermochemistry, atomic theory, molecular geometry, kinetics, equilibrium, and electrochemistry.', url: 'https://openstax.org/details/books/chemistry-2e' },
+      { title: 'Chemistry: Atoms First 2e', authors: 'Paul Flowers, Edward J. Neth et al.', publisher: 'OpenStax', subject: 'Chemistry', level: 'Intermediate', year: 2019, desc: 'Atoms-first sequence starting with quantum electronic structure and molecular orbital bonding before macroscopic reactivity.', url: 'https://openstax.org/details/books/chemistry-atoms-first-2e' },
+      { title: 'Organic Chemistry', authors: 'John McMurry', publisher: 'OpenStax', subject: 'Chemistry', level: 'Advanced', year: 2023, desc: 'Stereochemistry, reaction mechanisms (SN1/SN2/E1/E2), IR/NMR spectroscopy, aromaticity, carbonyl chemistry, and biomolecules.', url: 'https://openstax.org/details/books/organic-chemistry' },
+      { title: 'Introductory Chemistry', authors: 'Henry Agnew & Marisa Alviar-Agnew', publisher: 'LibreTexts Chemistry', subject: 'Chemistry', level: 'Foundational', year: 2023, desc: 'Measurement, periodic trends, ionic/covalent naming, chemical reactions, mole calculations, gases, and acid-base pH.', url: 'https://chem.libretexts.org/Bookshelves/Introductory_Chemistry' },
+      { title: 'Inorganic Chemistry (LibreTexts)', authors: 'Catherine Housecroft, Alan Sharpe & LibreTexts Authors', publisher: 'LibreTexts Chemistry', subject: 'Chemistry', level: 'Advanced', year: 2023, desc: 'Molecular symmetry, point groups, crystal field theory, coordination complexes, solid-state lattices, and organometallic catalysis.', url: 'https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry' },
+      { title: 'Physical Chemistry: Thermodynamics & Kinetics', authors: 'Howard DeVoe & LibreTexts Physical Chemistry', publisher: 'LibreTexts Chemistry', subject: 'Chemistry', level: 'Advanced', year: 2023, desc: 'Chemical thermodynamics, Gibbs free energy, phase diagrams, electrochemistry, chemical kinetics, and quantum spectroscopy.', url: 'https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps' },
+      { title: 'Analytical Chemistry 2.1', authors: 'David Harvey', publisher: 'LibreTexts Chemistry', subject: 'Chemistry', level: 'Intermediate', year: 2022, desc: 'Quantitative analytical chemistry: error propagation, acid-base titrations, Beer-Lambert spectroscopy, chromatography, and mass spec.', url: 'https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_(Harvey)' },
+      { title: 'Biochemistry Free For All', authors: 'Kevin Ahern, Indira Rajagopal & Taralyn Tan', publisher: 'Oregon State / LibreTexts', subject: 'Chemistry', level: 'Advanced', year: 2022, desc: 'Protein folding, allosteric enzymes, glycolysis, citric acid cycle, oxidative phosphorylation, lipid and nucleic acid metabolism.', url: 'https://bio.libretexts.org/Bookshelves/Biochemistry/Book%3A_Biochemistry_Free_For_All_(Ahern_Rajagopal_and_Tan)' },
+
+      // Biology (8)
+      { title: 'Concepts of Biology', authors: 'Samantha Fowler, Rebecca Roush & James Wise', publisher: 'OpenStax', subject: 'Biology', level: 'Foundational', year: 2013, desc: 'Accessible introductory biology covering cellular foundation, genetics, evolution, biodiversity, physiology, and ecosystem ecology.', url: 'https://openstax.org/details/books/concepts-biology' },
+      { title: 'Biology 2e', authors: 'Mary Ann Clark, Matthew Douglas & Jung Choi', publisher: 'OpenStax', subject: 'Biology', level: 'Intermediate', year: 2018, desc: 'Majors-level biology spanning biochemistry, cell signaling, molecular genetics, CRISPR, evolutionary trees, and vertebrate physiology.', url: 'https://openstax.org/details/books/biology-2e' },
+      { title: 'Anatomy and Physiology 2e', authors: 'J. Gordon Betts et al.', publisher: 'OpenStax', subject: 'Biology', level: 'Intermediate', year: 2022, desc: 'Two-semester human anatomy and physiology organized by body systems with clinical homeostasis frameworks.', url: 'https://openstax.org/details/books/anatomy-and-physiology-2e' },
+      { title: 'Microbiology', authors: 'Nina Parker, Mark Schneegurt et al.', publisher: 'OpenStax', subject: 'Biology', level: 'Advanced', year: 2016, desc: 'Bacterial and viral structure, microbial metabolism, antimicrobial mechanisms, pathogenesis, and adaptive immunology.', url: 'https://openstax.org/details/books/microbiology' },
+      { title: 'Cell and Molecular Biology', authors: 'Gerald Bergtrom', publisher: 'UW-Milwaukee / LibreTexts', subject: 'Biology', level: 'Advanced', year: 2022, desc: 'Membrane transport, signal transduction, chromatin remodeling, transcription regulation, protein trafficking, and cell-cycle checkpoints.', url: 'https://bio.libretexts.org/Bookshelves/Cell_and_Molecular_Biology' },
+      { title: 'Online Open Genetics & Evolution', authors: 'Todd Nickle & Isabelle Barrette-Ng', publisher: 'University of Calgary / LibreTexts', subject: 'Biology', level: 'Intermediate', year: 2022, desc: 'Mendelian inheritance, linkage mapping, epistasis, population genetics, Hardy-Weinberg equilibrium, phylogenetics, and genomics.', url: 'https://bio.libretexts.org/Bookshelves/Genetics' },
+      { title: 'Ecology & Environmental Biology', authors: 'Matthew R. Fisher', publisher: 'Open Oregon / LibreTexts', subject: 'Biology', level: 'Foundational', year: 2021, desc: 'Ecosystem energetics, trophic pyramids, biogeochemical cycles, population growth models, biodiversity, and climate ecology.', url: 'https://bio.libretexts.org/Bookshelves/Ecology' },
+      { title: 'Neuroscience Online Open Textbook', authors: 'John H. Byrne et al.', publisher: 'UTHealth McGovern / LibreTexts', subject: 'Biology', level: 'Advanced', year: 2023, desc: 'Cellular neurophysiology, Hodgkin-Huxley action potentials, synaptic plasticity (LTP), sensory cortex, motor systems, and memory.', url: 'https://nba.uth.tmc.edu/neuroscience/' },
+
+      // Computer Science (5)
+      { title: 'Introduction to Python Programming', authors: 'Udayan Das, Aubrey Lawson, Chris Mayfield & Narges Norouzi', publisher: 'OpenStax', subject: 'Computer Science', level: 'Foundational', year: 2024, desc: 'Computational thinking, Python control flow, functions, lists, dictionaries, recursion, classes, and file processing.', url: 'https://openstax.org/details/books/introduction-python-programming' },
+      { title: 'Mathematics for Computer Science', authors: 'Eric Lehman, F. Thomson Leighton & Albert R. Meyer', publisher: 'MIT OpenCourseWare (6.042J)', subject: 'Computer Science', level: 'Intermediate', year: 2018, desc: 'Formal proofs, strong induction, modular number theory, graph theory, combinatorics, and discrete probability.', url: 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/' },
+      { title: 'Introduction to Algorithms (MIT 6.006 / 6.046J)', authors: 'Erik Demaine, Srini Devadas & Jason Ku', publisher: 'MIT OpenCourseWare', subject: 'Computer Science', level: 'Advanced', year: 2020, desc: 'Asymptotic analysis, sorting, hashing, balanced trees, shortest paths, dynamic programming, and NP-completeness.', url: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/' },
+      { title: 'Open Data Structures (Pseudocode & Java/C++)', authors: 'Pat Morin', publisher: 'Athabasca University Press', subject: 'Computer Science', level: 'Intermediate', year: 2021, desc: 'Array lists, linked lists, skip lists, hash tables, binary trees, red-black trees, heaps, and graph representations.', url: 'https://opendatastructures.org/' },
+      { title: 'Operating Systems: Three Easy Pieces', authors: 'Remzi & Andrea Arpaci-Dusseau', publisher: 'Arpaci-Dusseau Books', subject: 'Computer Science', level: 'Advanced', year: 2023, desc: 'Modern operating systems organized around Virtualization (CPU & memory), Concurrency (locks & threads), and Persistence.', url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/' },
+
+      // Astronomy & Earth Science (5)
+      { title: 'Astronomy 2e', authors: 'Andrew Fraknoi, David Morrison & Sidney C. Wolff', publisher: 'OpenStax', subject: 'Astronomy & Earth', level: 'Foundational', year: 2022, desc: 'Celestial mechanics, spectroscopy, exoplanets, stellar evolution, black holes, galaxies, and Big Bang cosmology.', url: 'https://openstax.org/details/books/astronomy-2e' },
+      { title: 'An Introduction to Geology', authors: 'Chris Johnson, Matthew D. Affolter et al.', publisher: 'OpenGeology', subject: 'Astronomy & Earth', level: 'Foundational', year: 2020, desc: 'Plate tectonics, mineral chemistry, igneous/sedimentary/metamorphic rock cycles, geologic time, earthquakes, and water systems.', url: 'https://opengeology.org/textbook/' },
+      { title: 'Earth Science Open Textbook Collection', authors: 'LibreTexts Geosciences Contributors', publisher: 'LibreTexts Geosciences', subject: 'Astronomy & Earth', level: 'Intermediate', year: 2023, desc: 'Integrated Earth system science spanning atmospheric circulation, oceanography, radiative climate forcing, and hydrology.', url: 'https://geo.libretexts.org/' },
+      { title: 'Physical Geography & Climate Science', authors: 'R. Adam Dastrup & LibreTexts Geosciences', publisher: 'LibreTexts Geosciences', subject: 'Astronomy & Earth', level: 'Intermediate', year: 2023, desc: 'Radiative energy budget, atmospheric circulation, Coriolis deflection, ocean currents, glaciology, and climate feedback loops.', url: 'https://geo.libretexts.org/Bookshelves/Geography_(Physical)' },
+      { title: 'Introduction to Astronomy & Astrophysics (MIT 8.282J)', authors: 'Hale Bradt & Saul Rappaport', publisher: 'MIT OpenCourseWare', subject: 'Astronomy & Earth', level: 'Advanced', year: 2019, desc: 'Quantitative astrophysics: radiative transfer, hydrostatic equilibrium, white dwarfs, neutron stars, black holes, and dark matter.', url: 'https://ocw.mit.edu/courses/8-282j-introduction-to-astronomy-spring-2006/' },
+
+      // Engineering (4)
+      { title: 'Engineering Statics: Open and Interactive', authors: 'Daniel Baker & William Haynes', publisher: 'LibreTexts Engineering', subject: 'Engineering', level: 'Foundational', year: 2023, desc: '2D/3D force vectors, free-body diagrams, rigid-body equilibrium, trusses, centroids, friction, and moments of inertia.', url: 'https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Statics%3A_Open_and_Interactive_(Baker_and_Haynes)' },
+      { title: 'Circuits and Electronics (MIT 6.002)', authors: 'Anant Agarwal & Jeffrey Lang', publisher: 'MIT OpenCourseWare', subject: 'Engineering', level: 'Intermediate', year: 2019, desc: 'Lumped circuit abstraction, nodal analysis, Thevenin equivalents, MOSFET switches, op-amps, and frequency response.', url: 'https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/' },
+      { title: 'Introduction to Engineering Thermodynamics', authors: 'Claire Yu Yan', publisher: 'BCcampus / LibreTexts', subject: 'Engineering', level: 'Advanced', year: 2022, desc: 'Steam tables, closed/open-system energy balance, entropy generation, Rankine power cycles, and refrigeration.', url: 'https://eng.libretexts.org/' },
+      { title: 'Signals and Systems (MIT 6.003)', authors: 'Dennis Freeman & Alan Oppenheim', publisher: 'MIT OpenCourseWare', subject: 'Engineering', level: 'Advanced', year: 2020, desc: 'LTI systems, convolution, Fourier transforms, Nyquist sampling theorem, Bode frequency response, and Z-transform filters.', url: 'https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/' }
+    ];
+
+    const ACADEMY_SUBJECTS = ['All', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'Astronomy & Earth', 'Engineering'];
+    const BOOKMARK_STORAGE_KEY = 'nexora_academy_bookmarks_v1';
+    let activeAcademySubject = 'All';
+    let bookmarkedOnlyMode = false;
+    let bookmarkedTitles = new Set(loadSavedBookmarks());
+
+    function loadSavedBookmarks() {
+      try {
+        const raw = localStorage.getItem(BOOKMARK_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function persistBookmarks() {
+      try {
+        localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(Array.from(bookmarkedTitles)));
+      } catch (e) {}
+    }
+
+    function filterAcademyBooksList(query, subject, level, onlyBookmarked) {
+      const q = (query || '').trim().toLowerCase();
+      return ACADEMY_TEXTBOOKS.filter(book => {
+        if (onlyBookmarked && !bookmarkedTitles.has(book.title)) return false;
+        if (subject !== 'All' && book.subject !== subject) return false;
+        if (level !== 'All' && book.level !== level) return false;
+        if (!q) return true;
+        const haystack = (book.title + ' ' + book.authors + ' ' + book.publisher + ' ' + book.subject + ' ' + book.level + ' ' + book.year + ' ' + book.desc).toLowerCase();
+        return q.split(/\s+/).every(token => haystack.includes(token));
+      });
+    }
+
+    function toggleBookBookmark(title) {
+      if (bookmarkedTitles.has(title)) bookmarkedTitles.delete(title);
+      else bookmarkedTitles.add(title);
+      persistBookmarks();
+      renderAcademyBooks();
+    }
+
+    function toggleBookmarkedOnlyFilter() {
+      bookmarkedOnlyMode = !bookmarkedOnlyMode;
+      renderAcademyBooks();
+    }
+
+    function bookmarkFilteredBooks() {
+      const query = (document.getElementById('academySearchInput') || {}).value || '';
+      const level = (document.getElementById('academyDifficultyFilter') || {}).value || 'All';
+      const visible = filterAcademyBooksList(query, activeAcademySubject, level, false);
+      visible.forEach(b => bookmarkedTitles.add(b.title));
+      persistBookmarks();
+      setExportStatus('Bookmarked ' + visible.length + ' filtered STEM textbook(s). Ready to export JSON or CSV!');
+      renderAcademyBooks();
+    }
+
+    function setExportStatus(msg, isWarn) {
+      const el = document.getElementById('academyExportStatus');
+      if (!el) return;
+      el.style.color = isWarn ? 'var(--warning)' : 'var(--success)';
+      el.textContent = msg;
+    }
+
+    function csvCell(val) {
+      const s = String(val == null ? '' : val);
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function exportFilteredBookmarkedTextbooks(format) {
+      const query = (document.getElementById('academySearchInput') || {}).value || '';
+      const level = (document.getElementById('academyDifficultyFilter') || {}).value || 'All';
+      const filteredBookmarked = filterAcademyBooksList(query, activeAcademySubject, level, true);
+      if (filteredBookmarked.length === 0) {
+        setExportStatus('No bookmarked textbooks match the active filter. Star books first or tap "Bookmark Filtered".', true);
+        return;
+      }
+      let content = '';
+      let mime = 'application/json;charset=utf-8';
+      let filename = 'nexora-bookmarked-stem-textbooks.json';
+      if (format === 'json') {
+        content = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          source: 'NEXORA Academy 54 STEM Textbooks Catalog',
+          filters: { query: query.trim(), subject: activeAcademySubject, level: level, bookmarkedOnly: true },
+          count: filteredBookmarked.length,
+          textbooks: filteredBookmarked
+        }, null, 2);
+      } else {
+        mime = 'text/csv;charset=utf-8';
+        filename = 'nexora-bookmarked-stem-textbooks.csv';
+        const header = ['Title', 'Authors', 'Publisher', 'Subject', 'Difficulty', 'Year', 'Description', 'URL'];
+        const rows = filteredBookmarked.map(b => [
+          csvCell(b.title), csvCell(b.authors), csvCell(b.publisher), csvCell(b.subject),
+          csvCell(b.level), csvCell(b.year), csvCell(b.desc), csvCell(b.url)
+        ].join(','));
+        content = [header.join(','), ...rows].join('\n');
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setExportStatus('Exported ' + filteredBookmarked.length + ' filtered bookmarked textbook(s) as ' + format.toUpperCase() + ' (' + filename + ').');
+    }
+
+    function renderAcademySubjectPills() {
+      const bar = document.getElementById('academySubjectBar');
+      if (!bar) return;
+      bar.innerHTML = ACADEMY_SUBJECTS.map(subj => {
+        const count = subj === 'All'
+          ? ACADEMY_TEXTBOOKS.length
+          : ACADEMY_TEXTBOOKS.filter(b => b.subject === subj).length;
+        const activeClass = activeAcademySubject === subj ? ' active' : '';
+        return '<button type="button" role="tab" aria-selected="' + (activeAcademySubject === subj) + '" class="subject-pill' + activeClass + '" onclick="setAcademySubject(\'' + subj.replace(/'/g, "\\'") + '\')">' + escapeHtml(subj) + ' (' + count + ')</button>';
+      }).join('');
+    }
+
+    function setAcademySubject(subj) {
+      activeAcademySubject = subj;
+      renderAcademySubjectPills();
+      renderAcademyBooks();
+    }
+
+    function clearAcademySearchText() {
+      const input = document.getElementById('academySearchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      renderAcademyBooks();
+    }
+
+    function resetAcademyFilters() {
+      const input = document.getElementById('academySearchInput');
+      const diff = document.getElementById('academyDifficultyFilter');
+      if (input) input.value = '';
+      if (diff) diff.value = 'All';
+      activeAcademySubject = 'All';
+      bookmarkedOnlyMode = false;
+      renderAcademySubjectPills();
+      renderAcademyBooks();
+    }
+
+    function renderAcademyBooks() {
+      const input = document.getElementById('academySearchInput');
+      const diff = document.getElementById('academyDifficultyFilter');
+      const clearBtn = document.getElementById('academyClearSearchBtn');
+      const countEl = document.getElementById('academyResultCount');
+      const bmOnlyBtn = document.getElementById('academyBookmarkedOnlyBtn');
+      const grid = document.getElementById('academyBooksGrid');
+      if (!grid) return;
+
+      const query = input ? input.value : '';
+      const level = diff ? diff.value : 'All';
+      if (clearBtn) clearBtn.classList.toggle('visible', query.trim().length > 0);
+      if (bmOnlyBtn) {
+        bmOnlyBtn.textContent = '★ Bookmarked Only (' + bookmarkedTitles.size + ')';
+        bmOnlyBtn.classList.toggle('active', bookmarkedOnlyMode);
+      }
+
+      const matches = filterAcademyBooksList(query, activeAcademySubject, level, bookmarkedOnlyMode);
+      const filteredBookmarkedCount = filterAcademyBooksList(query, activeAcademySubject, level, true).length;
+      if (countEl) {
+        countEl.textContent = 'Showing ' + matches.length + ' of ' + ACADEMY_TEXTBOOKS.length + ' STEM textbooks' +
+          ' • ' + filteredBookmarkedCount + ' bookmarked in view' +
+          (activeAcademySubject !== 'All' ? ' (' + activeAcademySubject + ')' : '') +
+          (level !== 'All' ? ' [' + level + ']' : '');
+      }
+
+      if (matches.length === 0) {
+        grid.innerHTML =
+          '<div class="academy-empty">' +
+            '<p style="margin-bottom:12px;">No STEM textbooks matched with the active filters.</p>' +
+            '<button type="button" class="btn btn-outline" onclick="resetAcademyFilters()">Clear Search &amp; Filters</button>' +
+          '</div>';
+        return;
+      }
+
+      grid.innerHTML = matches.map(book => {
+        const isSaved = bookmarkedTitles.has(book.title);
+        const safeTitleArg = book.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return '<article class="book-card">' +
+          '<div class="book-badges">' +
+            '<span class="book-badge mono">' + escapeHtml(book.subject.toUpperCase()) + '</span>' +
+            '<button type="button" class="bookmark-btn' + (isSaved ? ' saved' : '') + '" onclick="toggleBookBookmark(\'' + safeTitleArg + '\')">' + (isSaved ? '★ Saved' : '☆ Bookmark') + '</button>' +
+          '</div>' +
+          '<h4>' + escapeHtml(book.title) + '</h4>' +
+          '<div class="book-meta">' + escapeHtml(book.publisher) + ' &bull; ' + escapeHtml(book.year) + ' &bull; <span class="book-level mono ' + escapeHtml(book.level) + '">' + escapeHtml(book.level) + '</span></div>' +
+          '<p class="book-desc">' + escapeHtml(book.desc) + '</p>' +
+          '<div class="book-footer">' +
+            '<span style="color:var(--secondary);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%;">' + escapeHtml(book.authors) + '</span>' +
+            '<a class="book-link" href="' + escapeHtml(book.url) + '" target="_blank" rel="noopener noreferrer">Open Book &#8599;</a>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    renderAcademySubjectPills();
+    renderAcademyBooks();
+
+    // ---- 50 Online Interactive Games Arcade Engine ----
+    const ONLINE_GAMES_50 = [
+      // Arcade & Reflex (10)
+      { id: 'neon_snake', title: 'Neon Cyber Snake', emoji: '🐍', cat: 'Arcade & Reflex', engine: 'catcher', desc: 'Collect glowing orbs and build combo streaks.' },
+      { id: 'whack_mole', title: 'Whack-a-Bot Blitz', emoji: '🤖', cat: 'Arcade & Reflex', engine: 'mole', desc: 'Tap popping robots fast before time runs out.' },
+      { id: 'meteor_dodge', title: 'Meteor Star Catcher', emoji: '☄️', cat: 'Arcade & Reflex', engine: 'catcher', desc: 'Catch falling stars and dodge space rocks.' },
+      { id: 'bubble_pop', title: 'Bubble Pop Rush', emoji: '🫧', cat: 'Arcade & Reflex', engine: 'mole', desc: 'Burst neon bubbles on a 3x3 grid for rapid points.' },
+      { id: 'fruit_catch', title: 'Fruit Basket Catch', emoji: '🍎', cat: 'Arcade & Reflex', engine: 'catcher', desc: 'Slide your basket to catch fresh falling fruits.' },
+      { id: 'laser_target', title: 'Laser Target Sniper', emoji: '🎯', cat: 'Arcade & Reflex', engine: 'mole', desc: 'Hit glowing bullseyes with sharp reflexes.' },
+      { id: 'reaction_pro', title: 'F1 Light Reaction', emoji: '⚡', cat: 'Arcade & Reflex', engine: 'reaction', desc: 'Wait for green and tap in under 250ms.' },
+      { id: 'space_miner', title: 'Asteroid Gem Miner', emoji: '💎', cat: 'Arcade & Reflex', engine: 'catcher', desc: 'Mine drifting cosmic crystals in deep space.' },
+      { id: 'bug_squish', title: 'Code Bug Squasher', emoji: '🐛', cat: 'Arcade & Reflex', engine: 'mole', desc: 'Squash software bugs popping up in production.' },
+      { id: 'coin_rain', title: 'Golden Coin Rain', emoji: '🪙', cat: 'Arcade & Reflex', engine: 'catcher', desc: 'Collect falling treasure coins and chain bonuses.' },
+
+      // Board & Strategy (8)
+      { id: 'tic_tac_toe', title: 'Tic-Tac-Toe AI Duel', emoji: '❌', cat: 'Board & Strategy', engine: 'ttt', desc: 'Outsmart the NEXORA AI on a classic 3x3 board.' },
+      { id: 'lights_out', title: 'Lights Out Matrix', emoji: '💡', cat: 'Board & Strategy', engine: 'lights', desc: 'Toggle neighbor tiles to turn every light off.' },
+      { id: 'number_slide', title: 'Sliding Tile 8-Puzzle', emoji: '🔢', cat: 'Board & Strategy', engine: 'slide', desc: 'Slide numbered tiles into order 1 through 8.' },
+      { id: 'neon_2048', title: 'Merge Powers 2048', emoji: '🟪', cat: 'Board & Strategy', engine: 'merge2048', desc: 'Combine matching tiles to reach 2048.' },
+      { id: 'rps_cup', title: 'Rock Paper Scissors Cup', emoji: '✊', cat: 'Board & Strategy', engine: 'rps', desc: 'Best-of tournament against adaptive AI.' },
+      { id: 'higher_lower', title: 'Higher or Lower Deck', emoji: '🃏', cat: 'Board & Strategy', engine: 'highlow', desc: 'Predict if the next mystery card is higher or lower.' },
+      { id: 'mines_safe', title: 'Safe Tile Sweeper', emoji: '🚩', cat: 'Board & Strategy', engine: 'sweeper', desc: 'Uncover safe neon squares without hitting mines.' },
+      { id: 'connect_drop', title: 'Quantum 4-in-a-Row', emoji: '🔵', cat: 'Board & Strategy', engine: 'ttt', desc: 'Classic strategic grid duel against AI.' },
+
+      // Word & Trivia (10)
+      { id: 'word_scramble', title: 'Word Scramble Blitz', emoji: '🔤', cat: 'Word & Trivia', engine: 'scramble', desc: 'Unscramble shuffled English & tech words fast.' },
+      { id: 'science_trivia', title: 'STEM Science Trivia', emoji: '🔬', cat: 'Word & Trivia', engine: 'trivia', topic: 'science', desc: 'Test physics, biology, and chemistry mastery.' },
+      { id: 'world_capitals', title: 'World Capitals Quiz', emoji: '🌍', cat: 'Word & Trivia', engine: 'trivia', topic: 'geo', desc: 'Match countries with their capital cities.' },
+      { id: 'space_trivia', title: 'Cosmos Explorer Quiz', emoji: '🚀', cat: 'Word & Trivia', engine: 'trivia', topic: 'space', desc: 'Planets, black holes, rockets, and astronomy.' },
+      { id: 'coding_trivia', title: 'Coding IQ Challenge', emoji: '💻', cat: 'Word & Trivia', engine: 'trivia', topic: 'code', desc: 'Python, web, algorithms, and computer science.' },
+      { id: 'sports_trivia', title: 'World Sports Trivia', emoji: '🏆', cat: 'Word & Trivia', engine: 'trivia', topic: 'sports', desc: 'Cricket, football, Olympics, and chess facts.' },
+      { id: 'animal_scramble', title: 'Animal Anagrams', emoji: '🦁', cat: 'Word & Trivia', engine: 'scramble', desc: 'Unscramble wild animal names against the clock.' },
+      { id: 'emoji_charades', title: 'Emoji Guess Master', emoji: '🎬', cat: 'Word & Trivia', engine: 'trivia', topic: 'emoji', desc: 'Decode clever emoji clues into words and phrases.' },
+      { id: 'spelling_hero', title: 'Spelling Bee Sprint', emoji: '🐝', cat: 'Word & Trivia', engine: 'scramble', desc: 'Rebuild jumbled vocabulary words accurately.' },
+      { id: 'history_quest', title: 'History Timeline Quiz', emoji: '🏛️', cat: 'Word & Trivia', engine: 'trivia', topic: 'history', desc: 'Key inventions, explorers, and civilizations.' },
+
+      // Math & Logic (8)
+      { id: 'speed_math', title: 'Speed Math Dash', emoji: '➕', cat: 'Math & Logic', engine: 'math', mode: 'mix', desc: 'Solve rapid arithmetic equations for streaks.' },
+      { id: 'times_tables', title: 'Times Table Ninja', emoji: '✖️', cat: 'Math & Logic', engine: 'math', mode: 'mul', desc: 'Master multiplication tables at lightning speed.' },
+      { id: 'number_seq', title: 'IQ Number Sequences', emoji: '📈', cat: 'Math & Logic', engine: 'sequence', desc: 'Spot the hidden pattern and find the next number.' },
+      { id: 'binary_bits', title: 'Binary Byte Decoder', emoji: '0️⃣', cat: 'Math & Logic', engine: 'binary', desc: 'Convert 4-bit binary codes into decimal numbers.' },
+      { id: 'mental_sub', title: 'Mental Subtraction Pro', emoji: '➖', cat: 'Math & Logic', engine: 'math', mode: 'sub', desc: 'Fast subtraction drills for sharp mental agility.' },
+      { id: 'square_master', title: 'Perfect Squares Drill', emoji: '²', cat: 'Math & Logic', engine: 'math', mode: 'sq', desc: 'Compute perfect squares and roots rapidly.' },
+      { id: 'odd_one_out', title: 'Logic Odd-One-Out', emoji: '🧩', cat: 'Math & Logic', engine: 'trivia', topic: 'logic', desc: 'Spot the single item that breaks the rule.' },
+      { id: 'percent_rush', title: 'Quick Percent Solver', emoji: '💯', cat: 'Math & Logic', engine: 'math', mode: 'pct', desc: 'Calculate everyday percentages in seconds.' },
+
+      // Memory & Match (6)
+      { id: 'memory_flip', title: 'Memory Pair Flip', emoji: '🧠', cat: 'Memory & Match', engine: 'memory', desc: 'Flip cards and match all 6 emoji pairs.' },
+      { id: 'simon_echo', title: 'Neon Simon Sequence', emoji: '🎵', cat: 'Memory & Match', engine: 'simon', desc: 'Repeat growing color-and-tile sequences.' },
+      { id: 'stroop_color', title: 'Color Stroop Reflex', emoji: '🎨', cat: 'Memory & Match', engine: 'stroop', desc: 'Tap the INK color, not the word written!' },
+      { id: 'flag_memory', title: 'Emoji Twin Finder', emoji: '✨', cat: 'Memory & Match', engine: 'memory', desc: 'Train visual recall with twin-icon cards.' },
+      { id: 'number_recall', title: 'Digit Span Memory', emoji: '🔐', cat: 'Memory & Match', engine: 'simon', desc: 'Memorize flashing grid patterns step by step.' },
+      { id: 'flash_reflex', title: 'Instant Pulse Tap', emoji: '🟢', cat: 'Memory & Match', engine: 'reaction', desc: 'Measure your millisecond visual reaction speed.' },
+
+      // Kids Learning (4)
+      { id: 'kids_colors', title: 'Kids Color & Shape Pop', emoji: '🌈', cat: 'Kids Learning', engine: 'stroop', desc: 'Cheerful color matching game for young learners.' },
+      { id: 'kids_counting', title: 'Kids Counting Safari', emoji: '🐥', cat: 'Kids Learning', engine: 'counting', desc: 'Count cute animals and tap the matching number.' },
+      { id: 'kids_phonics', title: 'ABC Phonics Match', emoji: '🍎', cat: 'Kids Learning', engine: 'trivia', topic: 'phonics', desc: 'Match letters A–Z with fun everyday words.' },
+      { id: 'kids_manners', title: 'Good Habits Hero', emoji: '🌟', cat: 'Kids Learning', engine: 'trivia', topic: 'discipline', desc: 'Choose kind, honest, and disciplined actions.' },
+
+      // Sports & Fun (4)
+      { id: 'penalty_kick', title: 'Penalty Kick Shootout', emoji: '⚽', cat: 'Sports & Fun', engine: 'penalty', desc: 'Pick Left, Center, or Right to beat the keeper!' },
+      { id: 'basketball_shot', title: 'Basketball Free Throw', emoji: '🏀', cat: 'Sports & Fun', engine: 'penalty', desc: 'Time your shot angle to sink 3-point swishes.' },
+      { id: 'cricket_over', title: 'Super Over Cricket', emoji: '🏏', cat: 'Sports & Fun', engine: 'rps', desc: 'Choose your batting shot to score sixes vs AI.' },
+      { id: 'dice_duel', title: 'Lucky Dice High-Low', emoji: '🎲', cat: 'Sports & Fun', engine: 'highlow', desc: 'Predict high or low rolls for combo streaks.' }
+    ];
+
+    const ARCADE_CATEGORIES = ['All', 'Arcade & Reflex', 'Board & Strategy', 'Word & Trivia', 'Math & Logic', 'Memory & Match', 'Kids Learning', 'Sports & Fun'];
+    let activeArcadeCat = 'All';
+    let currentArcadeGame = ONLINE_GAMES_50[0];
+    let arcadeTimerHandle = null;
+    let arcadeHighScores = (() => {
+      try { return JSON.parse(localStorage.getItem('nexora_arcade_scores_v1') || '{}'); } catch (e) { return {}; }
+    })();
+
+    function saveArcadeScore(gameId, score) {
+      if (score > (arcadeHighScores[gameId] || 0)) {
+        arcadeHighScores[gameId] = score;
+        try { localStorage.setItem('nexora_arcade_scores_v1', JSON.stringify(arcadeHighScores)); } catch (e) {}
+      }
+    }
+
+    function clearArcadeLoop() {
+      if (arcadeTimerHandle) { clearInterval(arcadeTimerHandle); clearTimeout(arcadeTimerHandle); arcadeTimerHandle = null; }
+    }
+
+    function setArcadeCategory(cat) {
+      activeArcadeCat = cat;
+      renderArcadeCatalog();
+    }
+
+    function selectArcadeGame(id) {
+      const found = ONLINE_GAMES_50.find(g => g.id === id);
+      if (!found) return;
+      currentArcadeGame = found;
+      renderArcadeCatalog();
+      launchArcadeGame(found);
+      const stage = document.getElementById('arcadeStage');
+      if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderArcadeCatalog() {
+      const catBar = document.getElementById('arcadeCategoryBar');
+      const grid = document.getElementById('arcadeGamesGrid');
+      const q = ((document.getElementById('arcadeSearchInput') || {}).value || '').trim().toLowerCase();
+      if (!catBar || !grid) return;
+
+      catBar.innerHTML = ARCADE_CATEGORIES.map(c => {
+        const cnt = c === 'All' ? ONLINE_GAMES_50.length : ONLINE_GAMES_50.filter(g => g.cat === c).length;
+        return '<button type="button" class="subject-pill' + (activeArcadeCat === c ? ' active' : '') + '" onclick="setArcadeCategory(\'' + c.replace(/'/g, "\\'") + '\')">' + escapeHtml(c) + ' (' + cnt + ')</button>';
+      }).join('');
+
+      const list = ONLINE_GAMES_50.filter(g => {
+        if (activeArcadeCat !== 'All' && g.cat !== activeArcadeCat) return false;
+        if (!q) return true;
+        return (g.title + ' ' + g.cat + ' ' + g.desc).toLowerCase().includes(q);
+      });
+
+      const badge = document.getElementById('arcadeStatsBadge');
+      if (badge) badge.textContent = 'Showing ' + list.length + ' of ' + ONLINE_GAMES_50.length + ' Online Games';
+
+      grid.innerHTML = list.map(g => {
+        const best = arcadeHighScores[g.id] || 0;
+        const activeCls = currentArcadeGame.id === g.id ? ' active' : '';
+        return '<div class="game-tile' + activeCls + '" onclick="selectArcadeGame(\'' + g.id + '\')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:24px;">' + g.emoji + '</span>' +
+            '<span class="book-badge mono">' + escapeHtml(g.cat.split(' ')[0]) + '</span>' +
+          '</div>' +
+          '<div style="font-weight:700;font-size:14px;">' + escapeHtml(g.title) + '</div>' +
+          '<div style="font-size:12px;color:var(--secondary);flex:1;">' + escapeHtml(g.desc) + '</div>' +
+          '<div class="mono" style="font-size:11px;color:var(--cyan);">Best: ' + best + ' • Tap to Play</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function launchArcadeGame(game) {
+      clearArcadeLoop();
+      const stage = document.getElementById('arcadeStage');
+      if (!stage) return;
+      const best = arcadeHighScores[game.id] || 0;
+      stage.innerHTML =
+        '<div class="arcade-stage-head">' +
+          '<div>' +
+            '<div class="mono" style="font-size:11px;color:var(--cyan);">NOW PLAYING • ' + escapeHtml(game.cat.toUpperCase()) + '</div>' +
+            '<h3 style="font-size:20px;">' + game.emoji + ' ' + escapeHtml(game.title) + '</h3>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+            '<span id="stageScore" class="mono" style="color:var(--warning);font-weight:700;">Score: 0 | Best: ' + best + '</span>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="launchArcadeGame(currentArcadeGame)">Restart</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="stageBody"></div>';
+
+      const body = document.getElementById('stageBody');
+      const setScore = (s) => {
+        saveArcadeScore(game.id, s);
+        const el = document.getElementById('stageScore');
+        if (el) el.textContent = 'Score: ' + s + ' | Best: ' + (arcadeHighScores[game.id] || 0);
+      };
+
+      if (game.engine === 'catcher') {
+        body.innerHTML = '<canvas id="catcherCv" class="arcade-canvas" width="340" height="210"></canvas><p class="mono" style="text-align:center;font-size:12px;color:var(--secondary);">Move mouse or drag/tap left &amp; right to catch ' + game.emoji + '</p>';
+        const cv = document.getElementById('catcherCv');
+        const ctx = cv.getContext('2d');
+        let px = 140, score = 0, item = { x: 160, y: 12, vy: 3.4 };
+        const move = (clientX) => {
+          const r = cv.getBoundingClientRect();
+          px = Math.max(0, Math.min(276, ((clientX - r.left) / r.width) * 340 - 32));
+        };
+        cv.onmousemove = (e) => move(e.clientX);
+        cv.ontouchmove = (e) => { e.preventDefault(); move(e.touches[0].clientX); };
+        cv.onclick = (e) => move(e.clientX);
+        arcadeTimerHandle = setInterval(() => {
+          item.y += item.vy;
+          if (item.y >= 174 && item.x > px - 14 && item.x < px + 74) {
+            score += 10; setScore(score);
+            item = { x: 24 + Math.random() * 292, y: 12, vy: Math.min(7.5, 3.4 + score * 0.025) };
+          } else if (item.y > 210) {
+            item = { x: 24 + Math.random() * 292, y: 12, vy: 3.4 };
+          }
+          ctx.fillStyle = '#060B16'; ctx.fillRect(0, 0, 340, 210);
+          ctx.fillStyle = '#28C5F5'; ctx.fillRect(px, 184, 64, 12);
+          ctx.font = '24px sans-serif'; ctx.fillText(game.emoji, item.x - 12, item.y + 10);
+        }, 30);
+        return;
+      }
+
+      if (game.engine === 'mole') {
+        let score = 0, activeIdx = Math.floor(Math.random() * 9);
+        const draw = () => {
+          body.innerHTML = '<div class="game-board-grid" style="grid-template-columns:repeat(3,1fr);">' +
+            Array.from({ length: 9 }, (_, i) => '<button type="button" class="game-cell" data-i="' + i + '">' + (i === activeIdx ? game.emoji : '·') + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-cell').forEach(btn => btn.onclick = () => {
+            if (Number(btn.dataset.i) === activeIdx) { score += 10; setScore(score); activeIdx = Math.floor(Math.random() * 9); draw(); }
+          });
+        };
+        draw();
+        arcadeTimerHandle = setInterval(() => { activeIdx = Math.floor(Math.random() * 9); draw(); }, 1100);
+        return;
+      }
+
+      if (game.engine === 'reaction') {
+        let state = 'idle', startAt = 0;
+        const render = (label, bg) => {
+          body.innerHTML = '<button id="reactPad" type="button" style="width:100%;height:140px;border-radius:16px;border:1px solid var(--border);background:' + bg + ';color:#fff;font-size:18px;font-weight:800;cursor:pointer;">' + label + '</button>';
+          document.getElementById('reactPad').onclick = () => {
+            if (state === 'idle') {
+              state = 'wait';
+              render('Wait for GREEN...', '#7F1D1D');
+              arcadeTimerHandle = setTimeout(() => { state = 'go'; startAt = performance.now(); render('TAP NOW!', '#065F46'); }, 1100 + Math.random() * 1800);
+            } else if (state === 'wait') {
+              clearArcadeLoop(); state = 'idle'; render('Too early! Tap to retry.', '#19243A');
+            } else if (state === 'go') {
+              const ms = Math.round(performance.now() - startAt);
+              const pts = Math.max(10, 600 - ms);
+              setScore(pts); state = 'idle';
+              render('⚡ ' + ms + ' ms! (' + pts + ' pts) — Tap to play again', '#1E3A8A');
+            }
+          };
+        };
+        render('Tap to Start Reaction Test', '#19243A');
+        return;
+      }
+
+      if (game.engine === 'ttt') {
+        let board = Array(9).fill(''), status = 'Your turn (X)', score = 0;
+        const win = (b, p) => [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(l => l.every(i => b[i] === p));
+        const draw = () => {
+          body.innerHTML = '<p class="mono" style="text-align:center;color:var(--cyan);">' + status + '</p><div class="game-board-grid" style="grid-template-columns:repeat(3,1fr);">' +
+            board.map((v, i) => '<button type="button" class="game-cell" data-i="' + i + '">' + (v || '') + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-cell').forEach(btn => btn.onclick = () => {
+            const idx = Number(btn.dataset.i);
+            if (board[idx] || win(board, 'X') || win(board, 'O')) return;
+            board[idx] = 'X';
+            if (win(board, 'X')) { score += 50; setScore(score); status = '🏆 You Win! Click Restart for next round.'; draw(); return; }
+            const empties = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+            if (!empties.length) { status = 'Draw! Good match.'; draw(); return; }
+            board[empties[Math.floor(Math.random() * empties.length)]] = 'O';
+            status = win(board, 'O') ? 'AI Wins! Try again.' : 'Your turn (X)';
+            draw();
+          });
+        };
+        draw();
+        return;
+      }
+
+      if (game.engine === 'lights') {
+        let grid = Array.from({ length: 9 }, () => Math.random() > 0.45), moves = 0;
+        if (grid.every(v => !v)) grid[4] = true;
+        const toggle = (i) => {
+          const r = Math.floor(i / 3), c = i % 3;
+          [[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr, nc]) => {
+            if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) grid[nr * 3 + nc] = !grid[nr * 3 + nc];
+          });
+          moves++;
+          if (grid.every(v => !v)) setScore(Math.max(20, 150 - moves * 5));
+        };
+        const draw = () => {
+          const solved = grid.every(v => !v);
+          body.innerHTML = '<p class="mono" style="text-align:center;color:var(--cyan);">' + (solved ? '🏆 All lights turned OFF in ' + moves + ' moves!' : 'Turn all lights OFF • Moves: ' + moves) + '</p>' +
+            '<div class="game-board-grid" style="grid-template-columns:repeat(3,1fr);">' +
+            grid.map((on, i) => '<button type="button" class="game-cell" data-i="' + i + '" style="background:' + (on ? 'rgba(40,197,245,0.35)' : '#0B1222') + ';">' + (on ? '💡' : '') + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-cell').forEach(btn => btn.onclick = () => { toggle(Number(btn.dataset.i)); draw(); });
+        };
+        draw();
+        return;
+      }
+
+      if (game.engine === 'slide') {
+        let tiles = [1, 2, 3, 4, 5, 6, 7, 0, 8], moves = 0;
+        const draw = () => {
+          const won = tiles.join(',') === '1,2,3,4,5,6,7,8,0';
+          if (won) setScore(Math.max(30, 120 - moves * 3));
+          body.innerHTML = '<p class="mono" style="text-align:center;color:var(--cyan);">' + (won ? '🏆 Solved in ' + moves + ' moves!' : 'Arrange 1–8 in order • Moves: ' + moves) + '</p>' +
+            '<div class="game-board-grid" style="grid-template-columns:repeat(3,1fr);">' +
+            tiles.map((v, i) => '<button type="button" class="game-cell" data-i="' + i + '">' + (v || '') + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-cell').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.dataset.i), z = tiles.indexOf(0);
+            const adj = Math.abs(Math.floor(i / 3) - Math.floor(z / 3)) + Math.abs((i % 3) - (z % 3)) === 1;
+            if (adj) { [tiles[i], tiles[z]] = [tiles[z], tiles[i]]; moves++; draw(); }
+          });
+        };
+        draw();
+        return;
+      }
+
+      if (game.engine === 'merge2048') {
+        let cells = [2, 2, 4, 0, 0, 2, 0, 4, 0], score = 0;
+        const slide = (dir) => {
+          const lines = dir === 'L' ? [[0,1,2],[3,4,5],[6,7,8]] : dir === 'R' ? [[2,1,0],[5,4,3],[8,7,6]] : dir === 'U' ? [[0,3,6],[1,4,7],[2,5,8]] : [[6,3,0],[7,4,1],[8,5,2]];
+          lines.forEach(l => {
+            const vals = l.map(i => cells[i]).filter(Boolean);
+            for (let k = 0; k < vals.length - 1; k++) {
+              if (vals[k] === vals[k + 1]) { vals[k] *= 2; score += vals[k]; vals.splice(k + 1, 1); }
+            }
+            l.forEach((idx, k) => cells[idx] = vals[k] || 0);
+          });
+          const empties = cells.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+          if (empties.length) cells[empties[Math.floor(Math.random() * empties.length)]] = 2;
+          setScore(score); draw();
+        };
+        const draw = () => {
+          body.innerHTML = '<div class="game-board-grid" style="grid-template-columns:repeat(3,1fr);">' +
+            cells.map(v => '<div class="game-cell" style="cursor:default;background:' + (v ? 'rgba(117,101,255,0.28)' : '#0B1222') + ';">' + (v || '') + '</div>').join('') +
+            '</div><div class="game-opt-row">' +
+            '<button class="game-opt-btn" onclick="window._m2048(\'L\')">⬅ Left</button>' +
+            '<button class="game-opt-btn" onclick="window._m2048(\'U\')">⬆ Up</button>' +
+            '<button class="game-opt-btn" onclick="window._m2048(\'D\')">⬇ Down</button>' +
+            '<button class="game-opt-btn" onclick="window._m2048(\'R\')">➡ Right</button></div>';
+        };
+        window._m2048 = slide;
+        draw();
+        return;
+      }
+
+      if (game.engine === 'memory') {
+        const icons = ['🚀','🐼','⚡','🎯','🌈','💎'];
+        const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+        let open = [], matched = new Set(), moves = 0;
+        const draw = () => {
+          body.innerHTML = '<p class="mono" style="text-align:center;color:var(--cyan);">Matched ' + (matched.size / 2) + '/6 • Moves: ' + moves + '</p>' +
+            '<div class="game-board-grid" style="grid-template-columns:repeat(4,1fr);">' +
+            deck.map((ic, i) => '<button type="button" class="game-cell" data-i="' + i + '">' + (matched.has(i) || open.includes(i) ? ic : '❓') + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-cell').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.dataset.i);
+            if (open.length === 2 || open.includes(i) || matched.has(i)) return;
+            open.push(i); draw();
+            if (open.length === 2) {
+              moves++;
+              const [a, b] = open;
+              if (deck[a] === deck[b]) { matched.add(a); matched.add(b); open = []; setScore(matched.size * 10); draw(); }
+              else { arcadeTimerHandle = setTimeout(() => { open = []; draw(); }, 550); }
+            }
+          });
+        };
+        draw();
+        return;
+      }
+
+      if (game.engine === 'sweeper') {
+        const mines = new Set([Math.floor(Math.random() * 9), Math.floor(Math.random() * 9)]);
+        let opened = new Set(), lost = false, score = 0;
+        const draw = () => {
+          body.innerHTML = '<p class="mono" style="text-align:center;color:var(--cyan);">' + (lost ? '💥 Boom! Hit a mine. Tap Restart!' : 'Uncover safe neon squares (avoid ' + mines.size + ' mines)') + '</p>' +
+            '<div class="game-board-grid" style="grid-template-columns:repeat(3,1fr);">' +
+            Array.from({ length: 9 }, (_, i) => '<button type="button" class="game-cell" data-i="' + i + '">' + (opened.has(i) ? (mines.has(i) ? '💣' : '✅') : '🟦') + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-cell').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.dataset.i);
+            if (lost || opened.has(i)) return;
+            opened.add(i);
+            if (mines.has(i)) { lost = true; } else { score += 15; setScore(score); }
+            draw();
+          });
+        };
+        draw();
+        return;
+      }
+
+      if (game.engine === 'simon') {
+        let seq = [Math.floor(Math.random() * 4)], pos = 0, score = 0;
+        const colors = ['#EF4444','#22C55E','#3B82F6','#F59E0B'];
+        const draw = (msg) => {
+          body.innerHTML = '<p class="mono" style="text-align:center;color:var(--cyan);">' + msg + ' (Pattern: ' + seq.map(x => x + 1).join(' → ') + ')</p>' +
+            '<div class="game-board-grid" style="grid-template-columns:repeat(2,1fr);max-width:240px;">' +
+            colors.map((c, i) => '<button type="button" class="game-cell" data-i="' + i + '" style="background:' + c + '33;border-color:' + c + ';">' + (i + 1) + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-cell').forEach(btn => btn.onclick = () => {
+            const pick = Number(btn.dataset.i);
+            if (pick === seq[pos]) {
+              pos++;
+              if (pos === seq.length) { score += 20; setScore(score); seq.push(Math.floor(Math.random() * 4)); pos = 0; draw('🌟 Great! Next sequence:'); }
+              else draw('Keep going! Step ' + (pos + 1) + ' of ' + seq.length);
+            } else { seq = [Math.floor(Math.random() * 4)]; pos = 0; draw('Oops! Sequence reset:'); }
+          });
+        };
+        draw('Tap the numbers in order:');
+        return;
+      }
+
+      if (game.engine === 'rps' || game.engine === 'penalty') {
+        const opts = game.engine === 'penalty' ? ['⬅ Left','⬆ Center','➡ Right'] : ['🪨 Rock','📄 Paper','✂️ Scissors'];
+        let score = 0, msg = game.engine === 'penalty' ? 'Aim your shot to beat the goalie!' : 'Pick your move vs NEXORA AI!';
+        const draw = () => {
+          body.innerHTML = '<p style="text-align:center;font-size:15px;font-weight:700;color:var(--cyan);">' + msg + '</p><div class="game-opt-row">' +
+            opts.map((o, i) => '<button type="button" class="game-opt-btn" data-i="' + i + '">' + o + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-opt-btn').forEach(btn => btn.onclick = () => {
+            const p = Number(btn.dataset.i), ai = Math.floor(Math.random() * 3);
+            if (game.engine === 'penalty') {
+              if (p !== ai) { score += 15; setScore(score); msg = '⚽ GOAL! Keeper dove ' + opts[ai] + '! +15 pts'; }
+              else { msg = '🧤 Saved! Keeper guessed ' + opts[ai] + '. Shoot again!'; }
+            } else {
+              if (p === ai) msg = 'Draw! Both chose ' + opts[ai];
+              else if ((p + 2) % 3 === ai) { score += 15; setScore(score); msg = '🏆 You win! ' + opts[p] + ' beats ' + opts[ai]; }
+              else msg = 'AI wins round with ' + opts[ai] + '. Try again!';
+            }
+            draw();
+          });
+        };
+        draw();
+        return;
+      }
+
+      if (game.engine === 'highlow') {
+        let cur = 2 + Math.floor(Math.random() * 11), score = 0, msg = 'Will the next number (1–13) be Higher or Lower?';
+        const draw = () => {
+          body.innerHTML = '<div style="text-align:center;font-size:44px;font-weight:800;color:var(--cyan);">' + cur + '</div><p style="text-align:center;color:var(--secondary);font-size:13.5px;">' + msg + '</p>' +
+            '<div class="game-opt-row"><button class="game-opt-btn" id="hlHigh">⬆ Higher</button><button class="game-opt-btn" id="hlLow">⬇ Lower</button></div>';
+          const play = (wantHigh) => {
+            const next = 1 + Math.floor(Math.random() * 13);
+            if ((wantHigh && next >= cur) || (!wantHigh && next <= cur)) { score += 10; setScore(score); msg = '✅ Correct! Next was ' + next + ' (+10)'; }
+            else { score = 0; msg = '❌ It was ' + next + '. Streak reset!'; }
+            cur = next; draw();
+          };
+          document.getElementById('hlHigh').onclick = () => play(true);
+          document.getElementById('hlLow').onclick = () => play(false);
+        };
+        draw();
+        return;
+      }
+
+      if (game.engine === 'stroop') {
+        const pal = [{ n: 'RED', c: '#EF4444' }, { n: 'BLUE', c: '#3B82F6' }, { n: 'GREEN', c: '#22C55E' }, { n: 'YELLOW', c: '#FACC15' }];
+        let score = 0;
+        const draw = (msg) => {
+          const word = pal[Math.floor(Math.random() * pal.length)];
+          const ink = pal[Math.floor(Math.random() * pal.length)];
+          body.innerHTML = '<p style="text-align:center;color:var(--secondary);font-size:13px;">' + msg + '</p><div style="text-align:center;font-size:38px;font-weight:900;color:' + ink.c + ';margin:8px 0;">' + word.n + '</div>' +
+            '<div class="game-opt-row">' + pal.map(p => '<button type="button" class="game-opt-btn" data-n="' + p.n + '">' + p.n + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-opt-btn').forEach(btn => btn.onclick = () => {
+            if (btn.dataset.n === ink.n) { score += 10; setScore(score); draw('✅ Correct ink color! Next:'); }
+            else draw('❌ Tap the INK color (' + ink.n + '), not the word!');
+          });
+        };
+        draw('Tap the INK color shown below:');
+        return;
+      }
+
+      if (game.engine === 'counting') {
+        const icons = ['🍎','🐥','🦋','🍓','🐶','🌟'];
+        let score = 0;
+        const draw = (msg) => {
+          const ic = icons[Math.floor(Math.random() * icons.length)];
+          const cnt = 2 + Math.floor(Math.random() * 8);
+          const opts = Array.from(new Set([cnt, cnt + 1, Math.max(1, cnt - 1), cnt + 2])).slice(0, 4).sort((a, b) => a - b);
+          body.innerHTML = '<p style="text-align:center;color:var(--cyan);">' + msg + '</p><div style="text-align:center;font-size:32px;letter-spacing:6px;margin:10px 0;">' + ic.repeat(cnt) + '</div>' +
+            '<div class="game-opt-row">' + opts.map(n => '<button type="button" class="game-opt-btn" data-n="' + n + '">' + n + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-opt-btn').forEach(btn => btn.onclick = () => {
+            if (Number(btn.dataset.n) === cnt) { score += 10; setScore(score); draw('🌟 Yay! ' + cnt + ' is right!'); }
+            else draw('Count again slowly!');
+          });
+        };
+        draw('How many pictures do you see?');
+        return;
+      }
+
+      if (game.engine === 'math' || game.engine === 'sequence' || game.engine === 'binary') {
+        let score = 0;
+        const draw = (msg) => {
+          let qText = '', ans = 0;
+          if (game.engine === 'binary') {
+            ans = 1 + Math.floor(Math.random() * 15);
+            qText = 'Convert binary ' + ans.toString(2).padStart(4, '0') + ' to decimal:';
+          } else if (game.engine === 'sequence') {
+            const start = 2 + Math.floor(Math.random() * 6), step = 2 + Math.floor(Math.random() * 7);
+            qText = 'Next number: ' + start + ', ' + (start + step) + ', ' + (start + step * 2) + ', ' + (start + step * 3) + ', ?';
+            ans = start + step * 4;
+          } else {
+            const a = 3 + Math.floor(Math.random() * 12), b = 2 + Math.floor(Math.random() * 11);
+            if (game.mode === 'mul') { qText = a + ' × ' + b + ' = ?'; ans = a * b; }
+            else if (game.mode === 'sub') { const hi = Math.max(a + 10, b + 5); qText = hi + ' − ' + b + ' = ?'; ans = hi - b; }
+            else if (game.mode === 'sq') { qText = a + '² = ?'; ans = a * a; }
+            else if (game.mode === 'pct') { const base = (2 + Math.floor(Math.random() * 9)) * 20; qText = '25% of ' + base + ' = ?'; ans = base / 4; }
+            else { qText = (a + 5) + ' + ' + (b + 4) + ' = ?'; ans = a + b + 9; }
+          }
+          const opts = Array.from(new Set([ans, ans + 2, Math.max(1, ans - 2), ans + 5])).slice(0, 4).sort((x, y) => x - y);
+          body.innerHTML = '<p class="mono" style="text-align:center;color:var(--secondary);font-size:12.5px;">' + msg + '</p><h3 style="text-align:center;font-size:24px;margin:8px 0;">' + qText + '</h3>' +
+            '<div class="game-opt-row">' + opts.map(n => '<button type="button" class="game-opt-btn" data-n="' + n + '">' + n + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-opt-btn').forEach(btn => btn.onclick = () => {
+            if (Number(btn.dataset.n) === ans) { score += 10; setScore(score); draw('✅ Correct! +10 pts'); }
+            else draw('❌ Answer was ' + ans + '. Next round:');
+          });
+        };
+        draw('Solve as fast as you can:');
+        return;
+      }
+
+      if (game.engine === 'scramble') {
+        const words = ['GALAXY','PYTHON','ROBOT','PLANET','QUANTUM','TIGER','DOLPHIN','ROCKET','ENERGY','MATRIX','PUZZLE','COMET'];
+        let score = 0;
+        const draw = (msg) => {
+          const w = words[Math.floor(Math.random() * words.length)];
+          const shuf = w.split('').sort(() => Math.random() - 0.5).join('');
+          const opts = Array.from(new Set([w, words[(words.indexOf(w) + 2) % words.length], words[(words.indexOf(w) + 5) % words.length]])).sort(() => Math.random() - 0.5);
+          body.innerHTML = '<p style="text-align:center;color:var(--secondary);font-size:13px;">' + msg + '</p><h3 class="mono" style="text-align:center;font-size:28px;letter-spacing:5px;color:var(--cyan);margin:10px 0;">' + shuf + '</h3>' +
+            '<div class="game-opt-row">' + opts.map(o => '<button type="button" class="game-opt-btn" data-w="' + o + '">' + o + '</button>').join('') + '</div>';
+          body.querySelectorAll('.game-opt-btn').forEach(btn => btn.onclick = () => {
+            if (btn.dataset.w === w) { score += 15; setScore(score); draw('✅ Unscrambled ' + w + '! +15 pts'); }
+            else draw('❌ Try the next scramble:');
+          });
+        };
+        draw('Pick the unscrambled word:');
+        return;
+      }
+
+      // Trivia / Phonics / Discipline / Logic engine
+      const banks = {
+        science: [['Chemical symbol for Gold?', ['Au','Ag','Gd'], 0], ['Speed of light in vacuum?', ['3×10⁸ m/s','3×10⁵ m/s','9.8 m/s²'], 0], ['Powerhouse organelle of the cell?', ['Mitochondria','Ribosome','Vacuole'], 0]],
+        geo: [['Capital of Japan?', ['Tokyo','Osaka','Kyoto'], 0], ['Capital of Australia?', ['Canberra','Sydney','Melbourne'], 0], ['Largest ocean on Earth?', ['Pacific','Atlantic','Indian'], 0]],
+        space: [['Closest planet to the Sun?', ['Mercury','Venus','Mars'], 0], ['Largest planet in our Solar System?', ['Jupiter','Saturn','Neptune'], 0], ['Galaxy containing Earth?', ['Milky Way','Andromeda','Sombrero'], 0]],
+        code: [['Time complexity of Binary Search?', ['O(log n)','O(n²)','O(1)'], 0], ['HTML stands for?', ['HyperText Markup Language','High Transfer Mode Link','Home Tool Markup'], 0], ['Python keyword to define a function?', ['def','func','lambda_fn'], 0]],
+        sports: [['Players per cricket team on field?', ['11','9','15'], 0], ['Points for a basketball shot behind the arc?', ['3','2','4'], 0], ['Chess piece that moves in an L-shape?', ['Knight','Bishop','Rook'], 0]],
+        emoji: [['🚀🌕👨‍🚀 represents?', ['Moon Landing','Submarine','Mountain'], 0], ['⚡👓🧙 represents?', ['Harry Potter','Batman','Pirate'], 0], ['🦁👑🌍 represents?', ['The Lion King','Jungle Boat','Zoo Map'], 0]],
+        history: [['Who invented the World Wide Web?', ['Tim Berners-Lee','Nikola Tesla','Isaac Newton'], 0], ['First human on the Moon (1969)?', ['Neil Armstrong','Yuri Gagarin','Galileo'], 0]],
+        logic: [['Which number does not belong: 2, 4, 6, 9, 10?', ['9','6','10'], 0], ['Odd one out: Apple, Banana, Carrot, Mango?', ['Carrot','Apple','Mango'], 0]],
+        phonics: [['Which word starts with letter A?', ['🍎 Apple','⚽ Ball','🐱 Cat'], 0], ['Which word starts with letter S?', ['☀️ Sun','🦆 Duck','🍇 Grapes'], 0]],
+        discipline: [['After playing with toys, what is the disciplined choice?', ['Put toys back neatly','Leave them on the floor','Hide them'], 0], ['When a timer ends screen time, what should you do?', ['Pause calmly & study','Cry and refuse','Keep watching'], 0]]
+      };
+      const qs = banks[game.topic] || banks.science;
+      let idx = 0, score = 0;
+      const draw = (msg) => {
+        const [q, opts, correct] = qs[idx % qs.length];
+        body.innerHTML = '<p style="text-align:center;color:var(--secondary);font-size:13px;">' + msg + '</p><h3 style="text-align:center;margin:10px 0;">' + escapeHtml(q) + '</h3>' +
+          '<div class="game-opt-row">' + opts.map((o, i) => '<button type="button" class="game-opt-btn" data-i="' + i + '">' + escapeHtml(o) + '</button>').join('') + '</div>';
+        body.querySelectorAll('.game-opt-btn').forEach(btn => btn.onclick = () => {
+          if (Number(btn.dataset.i) === correct) { score += 15; setScore(score); idx++; draw('🌟 Spot on! +15 pts'); }
+          else { idx++; draw('💡 Good try! Here is the next question:'); }
+        });
+      };
+      draw('Answer correctly to climb the scoreboard:');
+    }
+
+    renderArcadeCatalog();
+    launchArcadeGame(ONLINE_GAMES_50[0]);
   </script>
 </body>
 </html>

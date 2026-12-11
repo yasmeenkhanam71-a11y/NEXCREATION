@@ -66,11 +66,14 @@ class AuthRepository(
         internal const val VIP_EMAIL_PLACEHOLDER = "YOUR_NEXORA_VIP_EMAIL"
         internal const val VIP_PASSWORD_PLACEHOLDER = "YOUR_NEXORA_VIP_PASSWORD"
 
+        private const val PREF_CLAIMED_VIP_EMAIL = "claimed_secret_vip_email"
+        private const val PREF_CLAIMED_VIP_HASH = "claimed_secret_vip_hash"
+
         private val EMAIL_REGEX = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
         /**
-         * Hardcoded privileged accounts are disabled. Privileged roles are determined solely
-         * from authenticated user records rather than hardcoded emails or credentials.
+         * Hardcoded privileged accounts are disabled. Privileged roles are verified via
+         * BuildConfig secrets (AI Studio Secrets panel) or a one-time PBKDF2-hashed owner claim.
          */
         @Suppress("UNUSED_PARAMETER")
         fun isSecretEmail(email: String): Boolean = false
@@ -117,6 +120,12 @@ class AuthRepository(
             ?.putString(PREF_LAST_NAME, user.name)
             ?.remove(LEGACY_PREF_SAVED_PASSWORD)
             ?.apply()
+        com.example.auth.DeviceAccountRecognizer.saveRecognizedAccount(
+            context = context,
+            email = user.email,
+            displayName = user.name,
+            provider = provider
+        )
     }
 
     fun clearSession() {
@@ -137,6 +146,13 @@ class AuthRepository(
         val email = prefs?.getString(PREF_LAST_EMAIL, "") ?: ""
         val name = prefs?.getString(PREF_LAST_NAME, "") ?: ""
         return email to name
+    }
+
+    /**
+     * Returns non-sensitive recognized device accounts previously used on this device for one-tap sign-in.
+     */
+    fun getRecognizedDeviceAccounts(): List<com.example.auth.RecognizedDeviceAccount> {
+        return com.example.auth.DeviceAccountRecognizer.loadRecognizedAccounts(context)
     }
 
     suspend fun restoreSession(): UserEntity? {
@@ -219,27 +235,118 @@ class AuthRepository(
         return Result.success(user)
     }
 
-    private fun matchesConfiguredVipCredentials(trimmedEmail: String, password: String): Boolean {
+    fun isEnvSecretVipConfigured(): Boolean {
         val (rawVipEmail, rawVipPassword) = runCatching { vipCredentialsProvider() }
             .getOrDefault("" to "")
         val configuredEmail = rawVipEmail.trim().lowercase()
-        if (configuredEmail.isBlank() ||
-            rawVipPassword.isBlank() ||
-            configuredEmail.equals(VIP_EMAIL_PLACEHOLDER, ignoreCase = true) ||
-            rawVipPassword == VIP_PASSWORD_PLACEHOLDER ||
-            !isValidEmail(configuredEmail)
-        ) {
+        return configuredEmail.isNotBlank() &&
+            rawVipPassword.isNotBlank() &&
+            !configuredEmail.equals(VIP_EMAIL_PLACEHOLDER, ignoreCase = true) &&
+            rawVipPassword != VIP_PASSWORD_PLACEHOLDER &&
+            isValidEmail(configuredEmail)
+    }
+
+    fun hasClaimedLocalSecretVip(): Boolean {
+        val email = prefs?.getString(PREF_CLAIMED_VIP_EMAIL, null)
+        val hash = prefs?.getString(PREF_CLAIMED_VIP_HASH, null)
+        return !email.isNullOrBlank() && !hash.isNullOrBlank()
+    }
+
+    fun isSecretVipConfigured(): Boolean = isEnvSecretVipConfigured() || hasClaimedLocalSecretVip()
+
+    /**
+     * One-time first-run owner claim when NEXORA_VIP_EMAIL / NEXORA_VIP_PASSWORD are not
+     * set in AI Studio Secrets. Stores ONLY the normalized email and salted PBKDF2-HMAC-SHA256
+     * password hash, locks itself once claimed, and immediately signs the owner in with
+     * Unlimited Lifetime VIP privileges.
+     */
+    suspend fun activateFirstRunSecretVip(email: String, password: String): Result<UserEntity> {
+        if (isEnvSecretVipConfigured()) {
+            return Result.failure(
+                IllegalStateException("Secret VIP credentials are already configured in Secrets. Please sign in with them directly.")
+            )
+        }
+        if (hasClaimedLocalSecretVip()) {
+            return Result.failure(
+                IllegalStateException("Secret VIP credentials are already activated. Use Log In with your Secret VIP email and password.")
+            )
+        }
+        val trimmedEmail = email.trim().lowercase()
+        if (!isValidEmail(trimmedEmail)) {
+            return Result.failure(IllegalArgumentException("Please enter a valid Secret VIP email address."))
+        }
+        val (validPass, passErr) = validatePassword(password)
+        if (!validPass) {
+            return Result.failure(IllegalArgumentException(passErr ?: "Secret VIP password does not meet security requirements."))
+        }
+
+        val saltedHash = hashPassword(password)
+        prefs?.edit()
+            ?.putString(PREF_CLAIMED_VIP_EMAIL, trimmedEmail)
+            ?.putString(PREF_CLAIMED_VIP_HASH, saltedHash)
+            ?.apply()
+
+        return grantLifetimeVipSession(trimmedEmail, saltedHash)
+    }
+
+    private suspend fun grantLifetimeVipSession(trimmedEmail: String, passwordHash: String): Result<UserEntity> {
+        val existingVip = userDao.getUserByEmail(trimmedEmail)
+        val vipUser = if (existingVip == null) {
+            val created = UserEntity(
+                email = trimmedEmail,
+                passwordHash = passwordHash,
+                name = "NEXORA Lifetime VIP",
+                role = "vip",
+                credits = UNLIMITED_CREDITS_VALUE,
+                isUnlimited = true,
+                isActive = true
+            )
+            val id = userDao.insertUser(created)
+            created.copy(id = id)
+        } else {
+            val upgraded = existingVip.copy(
+                passwordHash = passwordHash,
+                role = "vip",
+                credits = UNLIMITED_CREDITS_VALUE,
+                isUnlimited = true,
+                isActive = true
+            )
+            userDao.updateUser(upgraded)
+            upgraded
+        }
+        _currentUser.value = vipUser
+        saveSession(vipUser, "vip_email")
+        return Result.success(vipUser)
+    }
+
+    private fun matchesConfiguredVipCredentials(trimmedEmail: String, password: String): Boolean {
+        // Priority 1: Configured AI Studio Secrets always override any local claim
+        if (isEnvSecretVipConfigured()) {
+            val (rawVipEmail, rawVipPassword) = runCatching { vipCredentialsProvider() }
+                .getOrDefault("" to "")
+            val configuredEmail = rawVipEmail.trim().lowercase()
+            val emailMatch = MessageDigest.isEqual(
+                trimmedEmail.toByteArray(Charsets.UTF_8),
+                configuredEmail.toByteArray(Charsets.UTF_8)
+            )
+            val passwordMatch = MessageDigest.isEqual(
+                password.toByteArray(Charsets.UTF_8),
+                rawVipPassword.toByteArray(Charsets.UTF_8)
+            )
+            return emailMatch && passwordMatch
+        }
+
+        // Priority 2: Verify against one-time PBKDF2-hashed local Secret VIP claim
+        val claimedEmail = prefs?.getString(PREF_CLAIMED_VIP_EMAIL, null)?.trim()?.lowercase()
+        val claimedHash = prefs?.getString(PREF_CLAIMED_VIP_HASH, null)
+        if (claimedEmail.isNullOrBlank() || claimedHash.isNullOrBlank()) {
             return false
         }
         val emailMatch = MessageDigest.isEqual(
             trimmedEmail.toByteArray(Charsets.UTF_8),
-            configuredEmail.toByteArray(Charsets.UTF_8)
+            claimedEmail.toByteArray(Charsets.UTF_8)
         )
-        val passwordMatch = MessageDigest.isEqual(
-            password.toByteArray(Charsets.UTF_8),
-            rawVipPassword.toByteArray(Charsets.UTF_8)
-        )
-        return emailMatch && passwordMatch
+        return emailMatch && verifyPassword(password, claimedHash).matches
     }
 
     suspend fun login(email: String, password: String): Result<UserEntity> {

@@ -15,37 +15,41 @@ import androidx.compose.ui.unit.dp
 val QuantumShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(24.dp)
 )
 
-private val NexarvisCommandDarkScheme = darkColorScheme(
+private val NexoraClassicDarkScheme = darkColorScheme(
     primary = NexarvisPrimaryBlue,
     onPrimary = Color.White,
-    primaryContainer = NexarvisSurfaceElevated,
-    onPrimaryContainer = NexarvisWhiteText,
+    primaryContainer = Color(0xFF1C3266),
+    onPrimaryContainer = Color(0xFFDCE7FF),
     secondary = NexarvisCyan,
-    onSecondary = NexarvisBg,
-    secondaryContainer = Color(0xFF122742),
-    onSecondaryContainer = NexarvisWhiteText,
+    onSecondary = Color(0xFF041C29),
+    secondaryContainer = NexoraOceanContainer,
+    onSecondaryContainer = NexoraOceanOnContainer,
     tertiary = NexarvisViolet,
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFF1F1B44),
-    onTertiaryContainer = NexarvisWhiteText,
+    tertiaryContainer = QuantumPurpleWash,
+    onTertiaryContainer = Color(0xFFE2DDFF),
     background = NexarvisBg,
     onBackground = NexarvisWhiteText,
     surface = NexarvisSurface,
     onSurface = NexarvisWhiteText,
     surfaceVariant = NexarvisSurfaceElevated,
     onSurfaceVariant = NexarvisSecondaryText,
-    surfaceContainer = NexarvisSurface,
-    surfaceContainerHigh = NexarvisSurfaceElevated,
-    surfaceContainerHighest = NexarvisSurfaceHigh,
-    outline = NexarvisBorder,
-    outlineVariant = NexarvisBorderBright,
+    surfaceContainerLowest = Color(0xFF0A1020),
+    surfaceContainerLow = NexarvisSurface,
+    surfaceContainer = NexarvisSurfaceElevated,
+    surfaceContainerHigh = NexarvisSurfaceHigh,
+    surfaceContainerHighest = Color(0xFF2B3D61),
+    outline = NexoraStudioOutline,
+    outlineVariant = NexarvisBorder,
     error = NexarvisError,
-    onError = Color.White
+    onError = Color.White,
+    errorContainer = SwissCoralWash,
+    onErrorContainer = Color(0xFFFFD6DD)
 )
 
 @Composable
@@ -59,7 +63,7 @@ fun NexoraAiTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        else -> NexarvisCommandDarkScheme
+        else -> NexoraClassicDarkScheme
     }
 
     MaterialTheme(

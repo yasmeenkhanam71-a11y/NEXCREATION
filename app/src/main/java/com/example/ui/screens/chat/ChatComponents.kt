@@ -15,6 +15,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -116,73 +118,117 @@ fun MessageBubble(
     var selectedArtifactForStudio by remember { mutableStateOf<ClaudeArtifact?>(null) }
     val context = LocalContext.current
 
-    // Extract thinking process if present (<think>...</think> or [Thought: ...])
-    val (thoughtText, rawContent) = remember(message.content) {
-        extractThinkingAndContent(message.content)
+    // Extract thinking process if present (<think>...</think>, live unclosed <think>, or [Thought: ...])
+    val parsedThinking = remember(message.content) {
+        parseThinkingAndContent(message.content)
     }
+    val thoughtText = parsedThinking.thought
+    val rawContent = parsedThinking.answer
+    val isThinkingInProgress = !isUser && parsedThinking.isThinkingInProgress
 
-    // Clean stars (*) and hashtags (#) from AI response content
+    // Plain-text version strictly for Copy / Speak / Knowledge actions (preserves raw markdown for RichTextRenderer)
     val cleanContent = remember(rawContent, isUser) {
-        if (!isUser) ResponseTextCleaner.cleanStarsAndHashtags(rawContent) else rawContent
+        val withoutOfficeTag = rawContent.substringBefore("[OFFICE_DOC:").trim()
+        if (!isUser) ResponseTextCleaner.cleanStarsAndHashtags(withoutOfficeTag) else withoutOfficeTag
     }
 
     // Extract artifact if present (<antArtifact> or html/react/python code blocks with headers)
-    val detectedArtifacts = remember(message.content) {
-        extractClaudeArtifacts(cleanContent)
+    val detectedArtifacts = remember(rawContent) {
+        extractClaudeArtifacts(rawContent)
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp, horizontal = 12.dp),
+            .padding(vertical = 8.dp, horizontal = 14.dp),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Top
     ) {
         if (!isUser) {
-            // NEXORA AI Badge
-            NexoraLogoBadge(
-                size = 36.dp,
-                showGlow = false
+            // Iconic Burgundy 4-Point Star Avatar matching nexora_ai_multimodal_workspace.html
+            com.example.ui.components.NexoraFourPointStarMark(
+                size = 30.dp,
+                circular = true
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(10.dp))
         }
 
         Column(
-            modifier = Modifier.widthIn(max = 330.dp),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .widthIn(max = 580.dp),
             horizontalAlignment = if (isUser) Alignment.End else Alignment.Start
         ) {
-            // Thinking Process Accordion (Claude 3.7 / o1 / DeepSeek CoT)
-            if (!isUser && !thoughtText.isNullOrBlank()) {
-                val cleanThought = remember(thoughtText) {
-                    ResponseTextCleaner.cleanStarsAndHashtags(thoughtText)
+            // Editorial Assistant Identity Header Row ("Nexora AI  •  Verified  •  mono tokens")
+            if (!isUser) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 6.dp)
+                ) {
+                    Text(
+                        text = "Nexora AI",
+                        fontFamily = com.example.ui.theme.SpaceGroteskFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
+                        color = com.example.ui.theme.NexoraInk
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = com.example.ui.theme.NexoraEmeraldContainer
+                    ) {
+                        Text(
+                            text = if (isThinkingInProgress) "Reasoning..." else "Verified",
+                            fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = com.example.ui.theme.NexoraEmeraldOnContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                    val estTokens = ((rawContent.length / 4).coerceAtLeast(8))
+                    Text(
+                        text = "$estTokens tok",
+                        fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                        fontSize = 10.sp,
+                        color = com.example.ui.theme.NexoraInkMuted
+                    )
+                }
+            }
+
+            // Thinking Process Accordion (Claude 3.7 / Gemini 2.5 Pro / DeepSeek CoT — supports live streaming)
+            if (!isUser && (!thoughtText.isNullOrBlank() || isThinkingInProgress)) {
+                val safeThought = thoughtText.orEmpty()
+                val cleanThought = remember(safeThought) {
+                    ResponseTextCleaner.cleanStarsAndHashtags(safeThought)
                 }
                 ThinkingProcessCard(
                     thoughtContent = cleanThought,
-                    thoughtTokens = (cleanThought.length * 1.3).toInt() + 150,
-                    thinkingTimeSeconds = (cleanThought.length / 180f).coerceIn(2.4f, 14.5f),
-                    initiallyExpanded = false
+                    thoughtTokens = ((cleanThought.length / 4).coerceAtLeast(12)) + 40,
+                    thinkingTimeSeconds = (cleanThought.length / 180f).coerceIn(1.2f, 18.5f),
+                    initiallyExpanded = false,
+                    isThinkingInProgress = isThinkingInProgress
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                if (rawContent.isNotBlank() || !message.imageBase64.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
             }
 
+            val shouldShowAnswerCard = isUser || rawContent.isNotBlank() || !message.imageBase64.isNullOrBlank() || (!isThinkingInProgress && thoughtText.isNullOrBlank())
+            if (shouldShowAnswerCard) {
             Card(
-                shape = RoundedCornerShape(
-                    topStart = 18.dp,
-                    topEnd = 18.dp,
-                    bottomStart = if (isUser) 18.dp else 4.dp,
-                    bottomEnd = if (isUser) 4.dp else 18.dp
-                ),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (isUser) {
-                        Color(0xFF20263C)
+                        com.example.ui.theme.NexoraStudioSurfaceLow
                     } else {
-                        Color(0xFF131726)
+                        com.example.ui.theme.NexoraStudioSurfaceLowest
                     }
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (isUser) 0.dp else 1.dp),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (isUser) FuturisticGoldPrimary.copy(alpha = 0.4f) else Color(0xFF252B44)
+                    com.example.ui.theme.NexoraStudioBorder
                 )
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -242,18 +288,36 @@ fun MessageBubble(
                             }
                         }
                     } else {
-                        // Render Content (Supports Markdown Code Blocks, Headings, Math)
-                        RichTextRenderer(
-                            text = cleanContent,
-                            textColor = if (isUser) {
-                                Color.White
-                            } else {
-                                Color(0xFFECEFF4)
-                            },
-                            onOpenArtifact = { artifact ->
-                                selectedArtifactForStudio = artifact
+                        val visibleMarkdown = remember(rawContent) {
+                            rawContent.substringBefore("[OFFICE_DOC:").trim()
+                        }
+                        if (!isUser && visibleMarkdown.isBlank() && message.imageBase64.isNullOrBlank()) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
+                                    color = FuturisticCyanAccent
+                                )
+                                Text(
+                                    text = "Analyzing & composing response…",
+                                    fontFamily = com.example.ui.theme.GeistFontFamily,
+                                    fontSize = 13.sp,
+                                    color = com.example.ui.theme.NexoraInkMuted
+                                )
                             }
-                        )
+                        } else {
+                            // Render Rich Markdown (Headings, Bold, Italics, Inline Code, Code Blocks, Tables)
+                            RichTextRenderer(
+                                text = visibleMarkdown,
+                                textColor = com.example.ui.theme.NexoraInk,
+                                onOpenArtifact = { artifact ->
+                                    selectedArtifactForStudio = artifact
+                                }
+                            )
+                        }
 
                         // Render Claude Artifact Bubble Cards if found
                         detectedArtifacts.forEach { artifact ->
@@ -273,9 +337,10 @@ fun MessageBubble(
                     }
                 }
             }
+            }
 
             // Action Buttons Row (Copy, Speak, Edit, Regenerate, Delete)
-            if (!isEditing && message.content.isNotBlank()) {
+            if (!isEditing && !isThinkingInProgress && rawContent.isNotBlank()) {
                 Row(
                     modifier = Modifier.padding(top = 2.dp, start = 4.dp, end = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -431,19 +496,20 @@ fun MessageBubble(
 
         if (isUser) {
             Spacer(modifier = Modifier.width(8.dp))
-            // User Avatar
+            // Editorial Warm User Avatar Pill
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(30.dp)
                     .clip(CircleShape)
-                    .background(FuturisticGoldPrimary),
+                    .background(com.example.ui.theme.NexoraStudioSurfaceHigh)
+                    .border(1.dp, com.example.ui.theme.NexoraStudioBorder, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Person,
                     contentDescription = "You",
-                    tint = Color.Black,
-                    modifier = Modifier.size(20.dp)
+                    tint = com.example.ui.theme.NexoraInk,
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -458,17 +524,43 @@ fun MessageBubble(
     }
 }
 
+data class ParsedThinkingMessage(
+    val thought: String?,
+    val answer: String,
+    val isThinkingInProgress: Boolean = false
+)
+
 /**
- * Extracts Thinking (CoT) block from response
+ * Parses completed `<think>...</think>` blocks, live in-progress unclosed `<think>` blocks
+ * during streaming, and legacy `Thought:` / `[Thinking Process:` blocks.
  */
-fun extractThinkingAndContent(raw: String): Pair<String?, String> {
-    if (raw.contains("<think>") && raw.contains("</think>")) {
-        val startIndex = raw.indexOf("<think>") + 7
-        val endIndex = raw.indexOf("</think>")
-        val thought = raw.substring(startIndex, endIndex).trim()
-        val clean = (raw.substring(0, startIndex - 7) + raw.substring(endIndex + 8)).trim()
-        return Pair(thought, clean)
-    } else if (raw.startsWith("Thought:") || raw.startsWith("[Thinking Process:")) {
+fun parseThinkingAndContent(raw: String): ParsedThinkingMessage {
+    val openIdx = raw.indexOf("<think>")
+    if (openIdx >= 0) {
+        val contentStart = openIdx + "<think>".length
+        val closeIdx = raw.indexOf("</think>", startIndex = contentStart)
+        if (closeIdx >= 0) {
+            val thought = raw.substring(contentStart, closeIdx).trim()
+            val before = raw.substring(0, openIdx).trim()
+            val after = raw.substring(closeIdx + "</think>".length).trim()
+            val answer = listOf(before, after).filter { it.isNotBlank() }.joinToString("\n\n")
+            return ParsedThinkingMessage(
+                thought = thought.ifBlank { null },
+                answer = answer,
+                isThinkingInProgress = false
+            )
+        } else {
+            val liveThought = raw.substring(contentStart).trim()
+            val before = raw.substring(0, openIdx).trim()
+            return ParsedThinkingMessage(
+                thought = liveThought,
+                answer = before,
+                isThinkingInProgress = true
+            )
+        }
+    }
+
+    if (raw.startsWith("Thought:") || raw.startsWith("[Thinking Process:")) {
         val lines = raw.lines()
         val thoughtLines = mutableListOf<String>()
         var foundBreak = false
@@ -484,10 +576,22 @@ fun extractThinkingAndContent(raw: String): Pair<String?, String> {
             }
         }
         if (thoughtLines.isNotEmpty() && contentLines.isNotEmpty()) {
-            return Pair(thoughtLines.joinToString("\n").replace("Thought:", "").trim(), contentLines.joinToString("\n").trim())
+            return ParsedThinkingMessage(
+                thought = thoughtLines.joinToString("\n").replace("Thought:", "").trim(),
+                answer = contentLines.joinToString("\n").trim(),
+                isThinkingInProgress = false
+            )
         }
     }
-    return Pair(null, raw)
+    return ParsedThinkingMessage(thought = null, answer = raw, isThinkingInProgress = false)
+}
+
+/**
+ * Backward-compatible extractor for callers needing a Pair<thought, answer>.
+ */
+fun extractThinkingAndContent(raw: String): Pair<String?, String> {
+    val parsed = parseThinkingAndContent(raw)
+    return Pair(parsed.thought, parsed.answer)
 }
 
 /**
@@ -540,29 +644,40 @@ fun RichTextRenderer(
                     part.trim()
                 }
 
+                // Editorial Code Artifact Card matching nexora_ai_multimodal_workspace.html
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 6.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF0F121C)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF262E48))
+                        .padding(vertical = 8.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.NexoraStudioSurfaceLowest),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.NexoraStudioBorder)
                 ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
+                    Column {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(com.example.ui.theme.NexoraStudioSurfaceLow)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = language.uppercase(),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FuturisticCyanAccent
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = com.example.ui.theme.NexoraStudioSurfaceLowest,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.NexoraStudioBorder)
+                                ) {
+                                    Text(
+                                        text = language.uppercase(),
+                                        fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = com.example.ui.theme.NexoraBurgundy,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
                                 if (language.lowercase() in listOf("html", "javascript", "react", "svg", "python", "kotlin")) {
-                                    Spacer(modifier = Modifier.width(6.dp))
                                     TextButton(
                                         onClick = {
                                             onOpenArtifact?.invoke(
@@ -577,44 +692,137 @@ fun RichTextRenderer(
                                         },
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
-                                        Icon(Icons.Default.Layers, contentDescription = null, tint = FuturisticGoldPrimary, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Layers, contentDescription = null, tint = com.example.ui.theme.NexoraOceanBlue, modifier = Modifier.size(13.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Open in Studio", fontSize = 10.5.sp, color = FuturisticGoldPrimary, fontWeight = FontWeight.Bold)
+                                        Text("Studio Preview", fontSize = 10.5.sp, color = com.example.ui.theme.NexoraOceanBlue, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
 
-                            IconButton(
-                                onClick = {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    clipboard.setPrimaryClip(ClipData.newPlainText("Code", codeContent))
-                                    Toast.makeText(context, "Code copied", Toast.LENGTH_SHORT).show()
-                                },
-                                modifier = Modifier.size(24.dp)
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = com.example.ui.theme.NexoraStudioSurfaceLowest,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.NexoraStudioBorder),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable {
+                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                        clipboard.setPrimaryClip(ClipData.newPlainText("Code", codeContent))
+                                        Toast.makeText(context, "Snippet copied", Toast.LENGTH_SHORT).show()
+                                    }
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.ContentCopy,
-                                    contentDescription = "Copy code",
-                                    tint = Color.LightGray,
-                                    modifier = Modifier.size(14.dp)
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.ContentCopy,
+                                        contentDescription = "Copy snippet",
+                                        tint = com.example.ui.theme.NexoraInkSecondary,
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "Copy snippet",
+                                        fontFamily = com.example.ui.theme.GeistFontFamily,
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = com.example.ui.theme.NexoraInkSecondary
+                                    )
+                                }
                             }
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = codeContent,
-                            fontFamily = JetBrainsMonoFontFamily,
+                            fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
                             fontSize = 12.sp,
-                            color = Color(0xFFCDD6F4),
-                            lineHeight = 17.sp
+                            color = com.example.ui.theme.NexoraInk,
+                            lineHeight = 18.sp,
+                            modifier = Modifier.padding(12.dp)
                         )
                     }
                 }
             } else {
-                // Regular formatted text (all stars and hashtags removed, clean formatting preserved)
+                // Narrative + Markdown Tables rendering
                 if (part.isNotBlank()) {
-                    val cleanAnnotatedText = remember(part) {
-                        ResponseTextCleaner.buildCleanAnnotatedString(part.trim())
+                    RenderMarkdownWithTables(
+                        markdown = part.trim(),
+                        textColor = textColor
+                    )
+                }
+            }
+        }
+    }
+}
+
+private sealed class MarkdownSegment {
+    data class Prose(val text: String) : MarkdownSegment()
+    data class Table(val headers: List<String>, val rows: List<List<String>>) : MarkdownSegment()
+}
+
+private fun splitMarkdownIntoSegments(markdown: String): List<MarkdownSegment> {
+    val lines = markdown.lines()
+    val segments = mutableListOf<MarkdownSegment>()
+    val proseBuffer = mutableListOf<String>()
+    var i = 0
+
+    fun flushProse() {
+        val joined = proseBuffer.joinToString("\n").trim()
+        if (joined.isNotBlank()) {
+            segments.add(MarkdownSegment.Prose(joined))
+        }
+        proseBuffer.clear()
+    }
+
+    fun isTableSeparator(line: String): Boolean {
+        val trimmed = line.trim()
+        return trimmed.contains("|") && Regex("""^\|?[\s:\-|]+\|?$""").matches(trimmed) && trimmed.contains("-")
+    }
+
+    fun parseRowCells(line: String): List<String> {
+        return line.trim()
+            .removePrefix("|")
+            .removeSuffix("|")
+            .split("|")
+            .map { ResponseTextCleaner.cleanStarsAndHashtags(it.trim()) }
+    }
+
+    while (i < lines.size) {
+        val line = lines[i]
+        val nextLine = lines.getOrNull(i + 1)
+        if (line.contains("|") && nextLine != null && isTableSeparator(nextLine)) {
+            flushProse()
+            val headers = parseRowCells(line)
+            i += 2
+            val rows = mutableListOf<List<String>>()
+            while (i < lines.size && lines[i].trim().contains("|") && lines[i].isNotBlank()) {
+                rows.add(parseRowCells(lines[i]))
+                i++
+            }
+            if (headers.isNotEmpty()) {
+                segments.add(MarkdownSegment.Table(headers, rows))
+            }
+        } else {
+            proseBuffer.add(line)
+            i++
+        }
+    }
+    flushProse()
+    return segments
+}
+
+@Composable
+private fun RenderMarkdownWithTables(
+    markdown: String,
+    textColor: Color
+) {
+    val segments = remember(markdown) { splitMarkdownIntoSegments(markdown) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        segments.forEach { segment ->
+            when (segment) {
+                is MarkdownSegment.Prose -> {
+                    val cleanAnnotatedText = remember(segment.text) {
+                        ResponseTextCleaner.buildCleanAnnotatedString(segment.text)
                     }
                     Text(
                         text = cleanAnnotatedText,
@@ -624,6 +832,62 @@ fun RichTextRenderer(
                         ),
                         color = textColor
                     )
+                }
+                is MarkdownSegment.Table -> {
+                    val colCount = segment.headers.size.coerceAtLeast(1)
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF0E1320)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF28324E))
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .horizontalScroll(rememberScrollState())
+                                .padding(8.dp)
+                        ) {
+                            // Header row
+                            Row(
+                                modifier = Modifier
+                                    .background(Color(0xFF19223A), RoundedCornerShape(6.dp))
+                                    .padding(vertical = 6.dp, horizontal = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                segment.headers.forEach { header ->
+                                    Text(
+                                        text = header,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = FuturisticCyanAccent,
+                                        modifier = Modifier.widthIn(min = 96.dp, max = 180.dp)
+                                    )
+                                }
+                            }
+                            segment.rows.forEachIndexed { rIdx, row ->
+                                Row(
+                                    modifier = Modifier
+                                        .background(
+                                            if (rIdx % 2 == 1) Color(0xFF131A2C) else Color.Transparent,
+                                            RoundedCornerShape(4.dp)
+                                        )
+                                        .padding(vertical = 6.dp, horizontal = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    for (c in 0 until colCount) {
+                                        Text(
+                                            text = row.getOrElse(c) { "" },
+                                            fontSize = 12.sp,
+                                            lineHeight = 17.sp,
+                                            color = Color(0xFFE2E8F0),
+                                            modifier = Modifier.widthIn(min = 96.dp, max = 180.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

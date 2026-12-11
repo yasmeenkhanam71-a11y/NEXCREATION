@@ -57,13 +57,11 @@ object NexoraAiClient {
         .build()
 
     private val okHttpClient = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(180, TimeUnit.SECONDS)
-        .writeTimeout(60, TimeUnit.SECONDS)
-        .addInterceptor(HttpLoggingInterceptor().apply {
-            // Never log request URLs (they carry the API key) in release builds
-            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
-        })
+        .connectionPool(okhttp3.ConnectionPool(8, 5, TimeUnit.MINUTES))
+        .connectTimeout(12, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true)
         .build()
 
     private val retrofit = Retrofit.Builder()
@@ -87,30 +85,278 @@ object NexoraAiClient {
         return k.isBlank() || k == "MY_GEMINI_API_KEY"
     }
 
+    @Volatile
+    private var cachedWorkingFlashModel: String? = null
+
+    @Volatile
+    private var cachedWorkingProModel: String? = null
+
+    @Volatile
+    private var cachedDiscoveredModels: List<String> = emptyList()
+
+    @Volatile
+    private var cachedDiscoveredAtMs: Long = 0L
+
+    private val overloadedUntilMs = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val deadModels = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val thinkingUnsupportedModels = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    private data class CachedFastReply(val response: NexoraAiResponse, val cachedAtMs: Long)
+    private val fastResponseCache = java.util.concurrent.ConcurrentHashMap<String, CachedFastReply>()
+    private const val FAST_CACHE_MAX_ENTRIES = 48
+    private const val FAST_CACHE_TTL_MS = 5 * 60_000L
+
+    private const val OVERLOAD_COOLDOWN_MS = 60_000L
+    private const val MODEL_CATALOG_TTL_MS = 15 * 60_000L
+    internal const val PRIMARY_FAST_MODEL = "gemini-2.5-flash"
+
+    @Volatile
+    private var warmUpStarted = false
+
+    /**
+     * Pre-warms DNS, TLS, and the HTTP/2 connection pool to generativelanguage.googleapis.com
+     * on a background IO thread at app launch so the very first AI question skips cold handshake latency.
+     */
+    fun warmUpConnectionAsync() {
+        if (warmUpStarted || hasNoKey()) return
+        warmUpStarted = true
+        val t = Thread {
+            try {
+                val req = Request.Builder()
+                    .url("${BASE_URL}v1beta/models?key=${getApiKey()}&pageSize=1")
+                    .head()
+                    .build()
+                okHttpClient.newCall(req).execute().use { /* connection pooled */ }
+            } catch (_: Throwable) {
+                // Best-effort warm-up only
+            }
+        }
+        t.isDaemon = true
+        t.name = "nexora-ai-warmup"
+        t.start()
+    }
+
+    internal fun clearFastCache() {
+        fastResponseCache.clear()
+    }
+
+    private fun buildCacheKey(model: String, request: NexoraAiRequest): String? {
+        if (request.tools?.isNotEmpty() == true) return null
+        if (request.generationConfig?.responseModalities != null) return null
+        if (request.contents.size > 2) return null
+        if (request.contents.any { c -> c.parts.any { it.inlineData != null } }) return null
+        val prompt = request.contents.joinToString("|") { c ->
+            c.parts.joinToString("") { it.text.orEmpty() }
+        }.trim()
+        if (prompt.isBlank() || prompt.length > 1200) return null
+        val sys = request.systemInstruction?.parts?.firstOrNull()?.text.orEmpty().take(200)
+        return "$model::${sys.hashCode()}::${prompt.lowercase()}"
+    }
+
+    internal fun isModelCoolingDown(endpoint: String, nowMs: Long = System.currentTimeMillis()): Boolean {
+        val until = overloadedUntilMs[endpoint] ?: return false
+        if (nowMs >= until) {
+            overloadedUntilMs.remove(endpoint)
+            return false
+        }
+        return true
+    }
+
+    internal fun markModelOverloaded(endpoint: String, nowMs: Long = System.currentTimeMillis()) {
+        overloadedUntilMs[endpoint] = nowMs + OVERLOAD_COOLDOWN_MS
+        if (cachedWorkingFlashModel == endpoint) cachedWorkingFlashModel = null
+        if (cachedWorkingProModel == endpoint) cachedWorkingProModel = null
+    }
+
+    internal fun markModelDead(endpoint: String) {
+        deadModels.add(endpoint)
+        if (cachedWorkingFlashModel == endpoint) cachedWorkingFlashModel = null
+        if (cachedWorkingProModel == endpoint) cachedWorkingProModel = null
+    }
+
+    private fun pickHealthyDefault(preferPro: Boolean): String {
+        val preferred = if (preferPro) cachedWorkingProModel else cachedWorkingFlashModel
+        if (preferred != null && preferred !in deadModels && !isModelCoolingDown(preferred)) {
+            return preferred
+        }
+        val pool = (candidateFallbackChain(PRIMARY_FAST_MODEL, preferPro) + cachedDiscoveredModels).distinct()
+        return pool.firstOrNull { it !in deadModels && !isModelCoolingDown(it) }
+            ?: pool.firstOrNull { it !in deadModels }
+            ?: PRIMARY_FAST_MODEL
+    }
+
     fun resolveApiEndpointModel(model: String): String {
         val lower = model.lowercase().trim()
         return when {
-            lower == "gemini-nano-banana-2.1" || lower == "nano-banana-2.1" || lower == "banana" -> "gemini-nano-banana-2.1"
-            lower == "gemini-2.5-flash-image" || lower == "gemini-3.1-flash-image-preview" || lower == "nexora-image" || lower == "image" -> "gemini-nano-banana-2.1"
-            lower == "nexora-smart" || lower == "nexora-fast" || lower == "fast" || lower == "quantum-fast" -> "gemini-3.5-flash"
-            lower == "nexora-reasoning" || lower == "reasoning" || lower == "deep-thinking" || lower == "world-best-thinking" -> "gemini-3.1-pro-preview"
-            lower == "nexora-vision" -> "gemini-3.1-flash-image-preview"
-            lower == "nexora-creative" -> "gemini-3.1-pro-preview"
-            lower == "claude-3-7-sonnet" || lower == "deepseek-r1" || lower == "gpt-4o" -> "gemini-3.1-pro-preview"
+            lower == "gemini-nano-banana-2.1" || lower == "nano-banana-2.1" || lower == "banana" -> "gemini-2.5-flash-image"
+            lower == "gemini-2.5-flash-image" || lower == "gemini-3.1-flash-image-preview" || lower == "nexora-image" || lower == "image" -> "gemini-2.5-flash-image"
+            lower == "nexora-smart" || lower == "nexora-fast" || lower == "fast" || lower == "quantum-fast" ||
+                lower == "gemini-3.5-flash" || lower == "gemini-3.8-flash" ->
+                pickHealthyDefault(preferPro = false)
+            lower == "nexora-reasoning" || lower == "reasoning" || lower == "deep-thinking" || lower == "world-best-thinking" ->
+                pickHealthyDefault(preferPro = true)
+            lower == "nexora-vision" -> pickHealthyDefault(preferPro = false)
+            lower == "nexora-creative" -> pickHealthyDefault(preferPro = true)
+            lower == "claude-3-7-sonnet" || lower == "deepseek-r1" || lower == "gpt-4o" || lower == "gemini-3.1-pro-preview" ->
+                pickHealthyDefault(preferPro = true)
             lower == "veo-fast" || lower == "video" -> "veo-3.1-fast-generate-preview"
             lower == "veo-hd" -> "veo-3.1-generate-preview"
             // Live/audio-only models cannot serve generateContent text requests
-            lower.contains("live") -> "gemini-3.5-flash"
-            model.startsWith("gemini-") || model.startsWith("veo-") -> model
-            else -> "gemini-3.5-flash"
+            lower.contains("live") -> pickHealthyDefault(preferPro = false)
+            lower == "gemini-2.0-flash" || lower == "gemini-1.5-flash" || lower == "gemini-1.5-pro" ->
+                pickHealthyDefault(preferPro = false)
+            model.startsWith("gemini-") || model.startsWith("veo-") -> {
+                if (model in deadModels || isModelCoolingDown(model)) pickHealthyDefault(preferPro = lower.contains("pro")) else model
+            }
+            else -> pickHealthyDefault(preferPro = false)
         }
     }
 
-    /** Stable model used when a preview/unknown model id is rejected with 404. */
-    private fun fallbackModel(endpoint: String): String = when {
-        endpoint.contains("image") -> "gemini-2.5-flash-image"
-        endpoint.contains("pro") -> "gemini-2.5-pro"
-        else -> "gemini-2.5-flash"
+    /**
+     * Parses a recommended replacement model id from a Gemini API 404/deprecation message, e.g.:
+     * "Please update your code to use models/gemini-3.8-flash for the latest features..."
+     */
+    fun extractSuggestedModelFromError(errBody: String?): String? {
+        if (errBody.isNullOrBlank()) return null
+        val text = try {
+            JSONObject(errBody).optJSONObject("error")?.optString("message").takeIf { !it.isNullOrBlank() } ?: errBody
+        } catch (_: Exception) {
+            errBody
+        }
+        val explicitUse = Regex("""(?:use|try|switch to|update[^.\n]*?to)\s+models/([a-zA-Z0-9._-]+)""", RegexOption.IGNORE_CASE)
+            .find(text)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.trimEnd('.', ',', ';', ')')
+        if (!explicitUse.isNullOrBlank()) return explicitUse
+
+        val allModels = Regex("""models/(gemini-[a-zA-Z0-9._-]+)""", RegexOption.IGNORE_CASE)
+            .findAll(text)
+            .map { it.groupValues[1].trimEnd('.', ',', ';', ')') }
+            .toList()
+        return if (allModels.size >= 2) allModels.last() else null
+    }
+
+    internal fun candidateFallbackChain(initialEndpoint: String, preferPro: Boolean): List<String> {
+        if (initialEndpoint.contains("image")) {
+            return listOf("gemini-2.5-flash-image", "gemini-3.1-flash-image-preview")
+        }
+        return if (preferPro) {
+            listOf(
+                "gemini-2.5-flash",
+                "gemini-2.5-pro",
+                "gemini-2.5-flash-lite",
+                "gemini-2.0-flash"
+            )
+        } else {
+            listOf(
+                "gemini-2.5-flash",
+                "gemini-2.5-flash-lite",
+                "gemini-2.0-flash",
+                "gemini-2.5-pro"
+            )
+        }
+    }
+
+    private suspend fun discoverLiveTextModels(apiKey: String, preferPro: Boolean): List<String> {
+        val now = System.currentTimeMillis()
+        if (cachedDiscoveredModels.isNotEmpty() && now - cachedDiscoveredAtMs < MODEL_CATALOG_TTL_MS) {
+            return cachedDiscoveredModels
+        }
+        return try {
+            val res = apiService.listModels(apiKey = apiKey)
+            if (!res.isSuccessful) return emptyList()
+            val raw = res.body()?.string() ?: return emptyList()
+            val arr = JSONObject(raw).optJSONArray("models") ?: return emptyList()
+            val candidates = mutableListOf<String>()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val methods = obj.optJSONArray("supportedGenerationMethods") ?: continue
+                var supportsGenerate = false
+                for (m in 0 until methods.length()) {
+                    if (methods.optString(m) == "generateContent") {
+                        supportsGenerate = true
+                        break
+                    }
+                }
+                if (!supportsGenerate) continue
+                val shortName = obj.optString("name").removePrefix("models/").trim()
+                val lower = shortName.lowercase()
+                if (!lower.startsWith("gemini-")) continue
+                if (lower.contains("embedding") || lower.contains("tts") || lower.contains("audio") ||
+                    lower.contains("image") || lower.contains("live") || lower.contains("vision-only")
+                ) continue
+                candidates.add(shortName)
+            }
+            val ranked = candidates.distinct().sortedByDescending { name ->
+                val verMatch = Regex("""gemini-(\d+)(?:\.(\d+))?""").find(name.lowercase())
+                val major = verMatch?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+                val minor = verMatch?.groupValues?.getOrNull(2)?.toIntOrNull() ?: 0
+                val roleBonus = when {
+                    preferPro && name.contains("pro", ignoreCase = true) -> 25
+                    !preferPro && name.contains("flash", ignoreCase = true) && !name.contains("lite", ignoreCase = true) -> 25
+                    name.contains("flash", ignoreCase = true) -> 18
+                    else -> 8
+                }
+                val penalty = if (name.contains("exp", ignoreCase = true)) -10 else 0
+                major * 1000 + minor * 50 + roleBonus + penalty
+            }
+            if (ranked.isNotEmpty()) {
+                cachedDiscoveredModels = ranked
+                cachedDiscoveredAtMs = now
+            }
+            ranked
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private suspend fun pickNextFailoverModel(
+        apiKey: String,
+        currentEndpoint: String,
+        triedModels: Set<String>,
+        preferPro: Boolean,
+        suggestedFromError: String?,
+        discoveredFetched: Boolean
+    ): Pair<String?, Boolean> {
+        if (suggestedFromError != null && suggestedFromError !in triedModels && suggestedFromError !in deadModels) {
+            return suggestedFromError to discoveredFetched
+        }
+        val staticCandidates = candidateFallbackChain(currentEndpoint, preferPro)
+        val liveList = if (!discoveredFetched && !currentEndpoint.contains("image")) {
+            discoverLiveTextModels(apiKey, preferPro)
+        } else {
+            cachedDiscoveredModels
+        }
+        val fetchedNow = discoveredFetched || !currentEndpoint.contains("image")
+        val combined = (liveList + staticCandidates).distinct()
+        val healthyNext = combined.firstOrNull { it !in triedModels && it !in deadModels && !isModelCoolingDown(it) }
+            ?: combined.firstOrNull { it !in triedModels && it !in deadModels }
+        return healthyNext to fetchedNow
+    }
+
+    private fun rememberWorkingModel(endpoint: String, preferPro: Boolean) {
+        if (endpoint.contains("image") || endpoint.contains("veo")) return
+        overloadedUntilMs.remove(endpoint)
+        deadModels.remove(endpoint)
+        if (preferPro) {
+            cachedWorkingProModel = endpoint
+        }
+        if (endpoint.contains("flash", ignoreCase = true) || cachedWorkingFlashModel == null) {
+            cachedWorkingFlashModel = endpoint
+        }
+    }
+
+    private fun isThinkingConfigRejected(code: Int, body: String?): Boolean {
+        if (code != 400) return false
+        val b = body?.lowercase() ?: return false
+        return b.contains("thinking") || b.contains("thinkingconfig") || b.contains("thinking_config")
+    }
+
+    private fun isToolsConfigRejected(code: Int, body: String?): Boolean {
+        if (code != 400) return false
+        val b = body?.lowercase() ?: return false
+        return b.contains("google_search") || b.contains("googlesearch") || b.contains("tools") || b.contains("grounding")
     }
 
     // ---------------------------------------------------------------- errors
@@ -118,7 +364,17 @@ object NexoraAiClient {
     private fun isModelMissing(code: Int, body: String?): Boolean {
         if (code == 404) return true
         val b = body?.lowercase() ?: return false
-        return code == 400 && (b.contains("is not found") || b.contains("not supported for generatecontent"))
+        return code == 400 && (
+            b.contains("is not found") ||
+                b.contains("no longer available") ||
+                b.contains("not supported for generatecontent")
+            )
+    }
+
+    private fun isOverloadedOrQuota(code: Int, body: String?): Boolean {
+        if (code in RETRYABLE_CODES) return true
+        val b = body?.lowercase() ?: return false
+        return b.contains("high demand") || b.contains("overloaded") || b.contains("unavailable") || b.contains("resource_exhausted")
     }
 
     private fun friendlyError(code: Int, body: String?): String {
@@ -134,8 +390,8 @@ object NexoraAiClient {
             code == 401 || code == 403 ->
                 "Nexora Smart AI API key is invalid, restricted, or lacks permission (HTTP $code)."
             code == 404 -> "That model is not available for your API key (404)."
-            code == 429 -> "Rate limit or free quota reached (429). Wait a minute and retry, or enable billing."
-            code in 500..599 -> "Nexora Smart AI is temporarily overloaded (HTTP $code). Please retry."
+            code == 429 -> "Rate limit or free quota reached (429). Wait a moment and retry."
+            code in 500..599 -> "All Nexora AI models are temporarily busy (HTTP $code). Please retry in a few seconds."
             else -> "Nexora Smart AI API error (HTTP $code)."
         }
         return if (!apiMsg.isNullOrBlank()) "$base\n\nDetails: ${apiMsg.take(300)}" else base
@@ -148,12 +404,22 @@ object NexoraAiClient {
         else -> "The model returned an empty response. Try rephrasing your request."
     }
 
-    /** Thinking models spend output tokens on reasoning; a low cap truncates or empties answers. */
-    private fun NexoraAiRequest.withSaneDefaults(): NexoraAiRequest {
+    /**
+     * Ensures fast low-latency defaults: sets thinkingBudget = 0 when caller omitted thinkingConfig
+     * (so Gemini 2.5 Flash responds in <1s instead of spending 5-15s on hidden dynamic thinking)
+     * and preserves caller's maxOutputTokens (defaulting to 4096).
+     */
+    private fun NexoraAiRequest.withSaneDefaults(endpoint: String = PRIMARY_FAST_MODEL): NexoraAiRequest {
         val cfg = generationConfig ?: NexoraAiGenerationConfig()
         if (cfg.responseModalities != null) return this // image / audio requests: leave untouched
-        val tokens = maxOf(cfg.maxOutputTokens ?: 0, 16384)
-        return copy(generationConfig = cfg.copy(maxOutputTokens = tokens))
+        val tokens = (cfg.maxOutputTokens ?: 4096).coerceIn(128, 16384)
+        val effectiveThinking = when {
+            endpoint in thinkingUnsupportedModels -> null
+            cfg.thinkingConfig != null -> cfg.thinkingConfig
+            endpoint.contains("2.5-flash") -> NexoraAiThinkingConfig(includeThoughts = false, thinkingBudget = 0)
+            else -> null
+        }
+        return copy(generationConfig = cfg.copy(maxOutputTokens = tokens, thinkingConfig = effectiveThinking))
     }
 
     /** Offline text-only answer when no API key is configured. Search/maps/vision are NOT faked. */
@@ -177,7 +443,22 @@ object NexoraAiClient {
 
     // ------------------------------------------------------------ one request
 
-    private suspend fun executeGenerate(endpointModel: String, request: NexoraAiRequest): Result<NexoraAiResponse> {
+    private data class SingleAttemptOutcome(
+        val result: Result<NexoraAiResponse>,
+        val httpCode: Int = 0,
+        val rawErrorBody: String? = null,
+        val modelMissing: Boolean = false,
+        val overloaded: Boolean = false
+    )
+
+    private suspend fun executeGenerate(endpointModel: String, request: NexoraAiRequest): Result<NexoraAiResponse> =
+        executeGenerateDetailed(endpointModel, request).result
+
+    private suspend fun executeGenerateDetailed(
+        endpointModel: String,
+        request: NexoraAiRequest,
+        maxRetriesOnSameModel: Int = 0
+    ): SingleAttemptOutcome {
         val key = getApiKey()
         var attempt = 0
         while (true) {
@@ -185,62 +466,134 @@ object NexoraAiClient {
                 val response = apiService.generateContent(model = endpointModel, apiKey = key, request = request)
                 if (response.isSuccessful) {
                     val body = response.body()
-                        ?: return Result.failure(NexoraAiApiException("Empty response from Nexora Smart AI."))
+                        ?: return SingleAttemptOutcome(Result.failure(NexoraAiApiException("Empty response from Nexora Smart AI.")))
                     val cand = body.candidates?.firstOrNull()
                     val hasContent = cand?.content?.parts?.any { !it.text.isNullOrEmpty() || it.inlineData != null } == true
                     if (!hasContent) {
-                        return Result.failure(NexoraAiApiException(emptyReasonMessage(cand?.finishReason)))
+                        return SingleAttemptOutcome(Result.failure(NexoraAiApiException(emptyReasonMessage(cand?.finishReason))))
                     }
-                    return Result.success(body)
+                    return SingleAttemptOutcome(Result.success(body), httpCode = 200)
                 }
                 val code = response.code()
                 val err = response.errorBody()?.string()
-                if (code in RETRYABLE_CODES && attempt < 2) {
+                val overloaded = isOverloadedOrQuota(code, err)
+                if (overloaded && attempt < maxRetriesOnSameModel) {
                     attempt++
-                    delay(1500L * attempt)
+                    delay(200L * attempt)
                     continue
                 }
-                return Result.failure(NexoraAiApiException(friendlyError(code, err), code, isModelMissing(code, err)))
+                val missing = isModelMissing(code, err)
+                return SingleAttemptOutcome(
+                    result = Result.failure(NexoraAiApiException(friendlyError(code, err), code, missing)),
+                    httpCode = code,
+                    rawErrorBody = err,
+                    modelMissing = missing,
+                    overloaded = overloaded
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
-                if (attempt < 2) {
+                if (attempt < maxRetriesOnSameModel) {
                     attempt++
-                    delay(1500L * attempt)
+                    delay(250L * attempt)
                     continue
                 }
-                return Result.failure(NexoraAiApiException("Network problem — check your internet connection and try again."))
+                return SingleAttemptOutcome(Result.failure(NexoraAiApiException("Network problem — check your internet connection and try again.")))
             } catch (e: Exception) {
-                return Result.failure(NexoraAiApiException("Unexpected error: ${e.message ?: e.javaClass.simpleName}"))
+                return SingleAttemptOutcome(Result.failure(NexoraAiApiException("Unexpected error: ${e.message ?: e.javaClass.simpleName}")))
             }
         }
     }
 
     /**
-     * Single-shot generation. Returns a real failure (with a readable message) instead of fake text.
+     * Single-shot generation with fast-path caching and instant multi-model failover.
      */
     suspend fun generate(
         request: NexoraAiRequest,
-        model: String = "gemini-3.5-flash"
+        model: String = PRIMARY_FAST_MODEL
     ): Result<NexoraAiResponse> = withContext(Dispatchers.IO) {
         if (hasNoKey()) {
             val text = offlineText(request)
                 ?: return@withContext Result.failure(NexoraAiApiException(NO_KEY_MESSAGE))
             return@withContext Result.success(textResponse(text))
         }
-        val req = request.withSaneDefaults()
-        val endpoint = resolveApiEndpointModel(model)
-        val first = executeGenerate(endpoint, req)
-        val err = first.exceptionOrNull() as? NexoraAiApiException
-        if (first.isFailure && err?.modelMissing == true) {
-            val fb = fallbackModel(endpoint)
-            if (fb != endpoint) return@withContext executeGenerate(fb, req)
+        val cacheKey = buildCacheKey(model, request)
+        if (cacheKey != null) {
+            val hit = fastResponseCache[cacheKey]
+            if (hit != null && System.currentTimeMillis() - hit.cachedAtMs < FAST_CACHE_TTL_MS) {
+                return@withContext Result.success(hit.response)
+            }
         }
-        first
+        val key = getApiKey()
+        val preferPro = model.contains("pro", ignoreCase = true) || model.contains("reason", ignoreCase = true)
+        var endpoint = resolveApiEndpointModel(model)
+        var req = request.withSaneDefaults(endpoint)
+        val tried = linkedSetOf<String>()
+        var discoveredFetched = false
+        var strippedThinking = false
+        var strippedTools = false
+        val maxModelHops = 4
+
+        while (tried.size < maxModelHops) {
+            tried.add(endpoint)
+            val outcome = executeGenerateDetailed(
+                endpointModel = endpoint,
+                request = req,
+                maxRetriesOnSameModel = 0
+            )
+            if (outcome.result.isSuccess) {
+                rememberWorkingModel(endpoint, preferPro)
+                if (cacheKey != null) {
+                    if (fastResponseCache.size >= FAST_CACHE_MAX_ENTRIES) {
+                        fastResponseCache.clear()
+                    }
+                    outcome.result.getOrNull()?.let { resp ->
+                        fastResponseCache[cacheKey] = CachedFastReply(resp, System.currentTimeMillis())
+                    }
+                }
+                return@withContext outcome.result
+            }
+            if (isThinkingConfigRejected(outcome.httpCode, outcome.rawErrorBody) && !strippedThinking && req.generationConfig?.thinkingConfig != null) {
+                strippedThinking = true
+                thinkingUnsupportedModels.add(endpoint)
+                req = req.copy(generationConfig = req.generationConfig?.copy(thinkingConfig = null))
+                tried.remove(endpoint)
+                continue
+            }
+            if (isToolsConfigRejected(outcome.httpCode, outcome.rawErrorBody) && !strippedTools && !req.tools.isNullOrEmpty()) {
+                strippedTools = true
+                req = req.copy(tools = null)
+                tried.remove(endpoint)
+                continue
+            }
+            if (outcome.modelMissing || outcome.overloaded) {
+                if (outcome.modelMissing) markModelDead(endpoint) else markModelOverloaded(endpoint)
+                val suggested = if (outcome.modelMissing) extractSuggestedModelFromError(outcome.rawErrorBody) else null
+                val (nextEndpoint, fetched) = pickNextFailoverModel(
+                    apiKey = key,
+                    currentEndpoint = endpoint,
+                    triedModels = tried,
+                    preferPro = preferPro,
+                    suggestedFromError = suggested,
+                    discoveredFetched = discoveredFetched
+                )
+                discoveredFetched = fetched
+                if (nextEndpoint != null) {
+                    endpoint = nextEndpoint
+                    req = request.withSaneDefaults(endpoint).let { r ->
+                        if (strippedTools) r.copy(tools = null) else r
+                    }
+                    strippedThinking = false
+                    continue
+                }
+            }
+            return@withContext outcome.result
+        }
+        Result.failure(NexoraAiApiException("All Nexora AI models are temporarily busy. Please retry in a moment."))
     }
 
     /**
-     * Streams text chunk-by-chunk (SSE). Errors are emitted as a readable "⚠️ ..." message.
+     * Streams text chunk-by-chunk (SSE) with low-latency fast-first model routing and instant failover.
      */
     fun streamGenerate(
         request: NexoraAiRequest,
@@ -251,32 +604,34 @@ object NexoraAiClient {
             if (offline == null) {
                 emit(NO_KEY_MESSAGE)
             } else {
-                for (word in offline.split(" ")) {
-                    delay(25)
-                    emit("$word ")
-                }
+                emit(offline)
             }
             return@flow
         }
 
         val key = getApiKey()
-        val req = request.withSaneDefaults()
         val adapter = moshi.adapter(NexoraAiResponse::class.java)
+        val preferPro = model.contains("pro", ignoreCase = true) || model.contains("reason", ignoreCase = true)
         var endpoint = resolveApiEndpointModel(model)
-        var attempt = 0
-        var triedFallback = false
+        var req = request.withSaneDefaults(endpoint)
+        val triedModels = linkedSetOf<String>()
+        var discoveredFetched = false
+        var sameModelRetryCount = 0
+        var strippedThinkingConfig = false
+        var strippedToolsConfig = false
+        val maxModelHops = 4
 
         while (true) {
-            // ---- open the connection (no emit inside try/catch)
+            triedModels.add(endpoint)
             var errorMessage: String? = null
-            var retry = false
+            var retrySameModel = false
             val response = try {
                 apiService.streamGenerateContent(model = endpoint, apiKey = key, request = req)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
                 errorMessage = "Network problem — check your internet connection and try again."
-                retry = attempt < 2
+                retrySameModel = sameModelRetryCount < 1
                 null
             } catch (e: Exception) {
                 errorMessage = "Unexpected error: ${e.message ?: e.javaClass.simpleName}"
@@ -286,35 +641,79 @@ object NexoraAiClient {
             if (response != null && !response.isSuccessful) {
                 val code = response.code()
                 val errBody = try { response.errorBody()?.string() } catch (e: Exception) { null }
-                if (code in RETRYABLE_CODES && attempt < 2) {
-                    retry = true
-                } else if (isModelMissing(code, errBody) && !triedFallback && fallbackModel(endpoint) != endpoint) {
-                    triedFallback = true
-                    endpoint = fallbackModel(endpoint)
+
+                if (isThinkingConfigRejected(code, errBody) && !strippedThinkingConfig && req.generationConfig?.thinkingConfig != null) {
+                    strippedThinkingConfig = true
+                    thinkingUnsupportedModels.add(endpoint)
+                    req = req.copy(generationConfig = req.generationConfig?.copy(thinkingConfig = null))
+                    triedModels.remove(endpoint)
                     continue
+                }
+                if (isToolsConfigRejected(code, errBody) && !strippedToolsConfig && !req.tools.isNullOrEmpty()) {
+                    strippedToolsConfig = true
+                    req = req.copy(tools = null)
+                    triedModels.remove(endpoint)
+                    continue
+                }
+
+                val missing = isModelMissing(code, errBody)
+                val overloaded = isOverloadedOrQuota(code, errBody)
+
+                if ((missing || overloaded) && triedModels.size < maxModelHops) {
+                    if (missing) markModelDead(endpoint) else markModelOverloaded(endpoint)
+                    val suggested = if (missing) extractSuggestedModelFromError(errBody) else null
+                    val (nextEndpoint, fetched) = pickNextFailoverModel(
+                        apiKey = key,
+                        currentEndpoint = endpoint,
+                        triedModels = triedModels,
+                        preferPro = preferPro,
+                        suggestedFromError = suggested,
+                        discoveredFetched = discoveredFetched
+                    )
+                    discoveredFetched = fetched
+                    if (nextEndpoint != null) {
+                        endpoint = nextEndpoint
+                        req = request.withSaneDefaults(endpoint).let { r ->
+                            if (strippedToolsConfig) r.copy(tools = null) else r
+                        }
+                        strippedThinkingConfig = false
+                        sameModelRetryCount = 0
+                        continue
+                    }
                 }
                 errorMessage = friendlyError(code, errBody)
             }
 
             if (response == null || !response.isSuccessful) {
-                if (retry) {
-                    attempt++
-                    delay(1500L * attempt)
+                if (retrySameModel) {
+                    sameModelRetryCount++
+                    delay(250L)
                     continue
+                }
+                // Last-resort fallback: try non-streaming generate() in case SSE streaming endpoint alone was congested
+                val nonStreamFallback = generate(request = req, model = model)
+                val fallbackText = nonStreamFallback.getOrNull()?.textOrNull()
+                if (!fallbackText.isNullOrBlank()) {
+                    emit(fallbackText)
+                    return@flow
                 }
                 emit("⚠️ ${errorMessage ?: "Generation failed."}")
                 return@flow
             }
 
-            // ---- read the stream
+            rememberWorkingModel(endpoint, preferPro)
+
+            // ---- read the SSE stream (preserving native Gemini thought parts in <think>...</think>)
             val body = response.body()
             if (body == null) {
                 emit("⚠️ Empty response from Nexora Smart AI.")
                 return@flow
             }
             var emittedAny = false
+            var inNativeThoughtBlock = false
             var finishReason: String? = null
             var streamError: IOException? = null
+            val groundingLinks = linkedMapOf<String, String>() // uri -> title
             val reader = body.byteStream().bufferedReader()
             try {
                 while (true) {
@@ -332,23 +731,81 @@ object NexoraAiClient {
                     val parsed = (try { adapter.fromJson(json) } catch (e: Exception) { null }) ?: continue
                     val cand = parsed.candidates?.firstOrNull()
                     if (cand?.finishReason != null) finishReason = cand.finishReason
-                    val chunk = cand?.content?.parts
-                        ?.filter { it.thought != true && !it.text.isNullOrEmpty() }
-                        ?.joinToString("") { it.text ?: "" }
-                    if (!chunk.isNullOrEmpty()) {
-                        emittedAny = true
-                        emit(chunk)
+
+                    cand?.groundingMetadata?.groundingChunks?.forEach { chunk ->
+                        val webUri = chunk.web?.uri?.takeIf { it.isNotBlank() }
+                        val webTitle = chunk.web?.title?.takeIf { it.isNotBlank() }
+                        if (webUri != null) {
+                            groundingLinks[webUri] = webTitle ?: webUri
+                        }
+                        val mapUri = chunk.maps?.uri?.takeIf { it.isNotBlank() }
+                        val mapName = chunk.maps?.placeName?.takeIf { it.isNotBlank() }
+                        if (mapUri != null) {
+                            groundingLinks[mapUri] = mapName ?: mapUri
+                        }
+                    }
+
+                    val parts = cand?.content?.parts.orEmpty()
+                    for (part in parts) {
+                        val txt = part.text
+                        if (txt.isNullOrEmpty()) continue
+                        if (part.thought == true) {
+                            if (!inNativeThoughtBlock) {
+                                inNativeThoughtBlock = true
+                                emit("<think>\n")
+                            }
+                            emittedAny = true
+                            emit(txt)
+                        } else {
+                            if (inNativeThoughtBlock) {
+                                inNativeThoughtBlock = false
+                                emit("\n</think>\n\n")
+                            }
+                            emittedAny = true
+                            emit(txt)
+                        }
                     }
                 }
             } finally {
                 try { reader.close() } catch (e: Exception) { }
             }
 
+            if (inNativeThoughtBlock) {
+                emit("\n</think>\n")
+            }
+
+            if (groundingLinks.isNotEmpty() && emittedAny) {
+                val sourcesBlock = buildString {
+                    append("\n\n**Verified Sources**\n")
+                    groundingLinks.entries.take(5).forEachIndexed { idx, (uri, title) ->
+                        append("${idx + 1}. $title — $uri\n")
+                    }
+                }
+                emit(sourcesBlock)
+            }
+
             if (!emittedAny) {
-                if (streamError != null && attempt < 2) {
-                    attempt++
-                    delay(1500L * attempt)
+                if (streamError != null && sameModelRetryCount < 1) {
+                    sameModelRetryCount++
+                    delay(900L)
                     continue
+                }
+                if (triedModels.size < maxModelHops) {
+                    markModelOverloaded(endpoint)
+                    val (nextEndpoint, fetched) = pickNextFailoverModel(
+                        apiKey = key,
+                        currentEndpoint = endpoint,
+                        triedModels = triedModels,
+                        preferPro = preferPro,
+                        suggestedFromError = null,
+                        discoveredFetched = discoveredFetched
+                    )
+                    discoveredFetched = fetched
+                    if (nextEndpoint != null) {
+                        endpoint = nextEndpoint
+                        sameModelRetryCount = 0
+                        continue
+                    }
                 }
                 emit("⚠️ ${emptyReasonMessage(finishReason)}")
             } else if (streamError != null) {
@@ -366,9 +823,8 @@ object NexoraAiClient {
     // ----------------------------------------------------------------- images
 
     private val IMAGE_MODELS = listOf(
-        "gemini-nano-banana-2.1",
-        "gemini-3.1-flash-image-preview",
-        "gemini-2.5-flash-image"
+        "gemini-2.5-flash-image",
+        "gemini-3.1-flash-image-preview"
     )
 
     private suspend fun runImageRequest(request: NexoraAiRequest): Result<Pair<NexoraAiInlineData, String?>> {
@@ -627,7 +1083,7 @@ object NexoraAiClient {
                 )
             )
         )
-        generate(request, model = "gemini-3.5-flash").mapCatching { resp ->
+        generate(request, model = PRIMARY_FAST_MODEL).mapCatching { resp ->
             resp.textOrNull() ?: throw NexoraAiApiException("No speech was detected in the audio.")
         }
     }

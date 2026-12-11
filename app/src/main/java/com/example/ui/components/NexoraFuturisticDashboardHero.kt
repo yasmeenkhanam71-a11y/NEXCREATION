@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.FolderSpecial
@@ -361,9 +362,8 @@ val FUTURISTIC_STUDIO_CARDS = listOf(
     FuturisticStudioCard("Project Workspace", "Organize multi-file projects & saved assets", "project_workspace", Icons.Rounded.FolderSpecial, listOf(NexarvisPrimaryBlue, NexarvisViolet), NexarvisViolet, isVip = true),
     FuturisticStudioCard("Automation Studio", "Automate device workflows & app actions", "automation_studio", Icons.Rounded.AccountTree, listOf(NexarvisSuccess, NexarvisCyan), NexarvisSuccess),
     FuturisticStudioCard("Device Control", "Camera, flashlight, volume, apps & sensors", "device_control", Icons.Rounded.Devices, listOf(NexarvisWarning, NexarvisPrimaryBlue), NexarvisWarning),
-    FuturisticStudioCard("Image Generator", "Create artwork from text prompts", "image_studio", Icons.Rounded.Image, listOf(NexarvisViolet, NexarvisCyan), NexarvisViolet),
-    FuturisticStudioCard("Video Generator", "Create motion scenes from text or images", "video_studio", Icons.Rounded.MovieCreation, listOf(NexarvisPrimaryBlue, NexarvisCyan), NexarvisPrimaryBlue),
-    FuturisticStudioCard("Music Generator", "Compose instrumentals & tracks", "music_studio", Icons.Rounded.LibraryMusic, listOf(NexarvisCyan, NexarvisViolet), NexarvisCyan),
+    FuturisticStudioCard("Prompt Generator", "Craft pro prompts for Image, Video, Code & Chat", "prompt_generator", Icons.Rounded.AutoAwesome, listOf(NexarvisViolet, NexarvisCyan), NexarvisViolet, isVip = true),
+    FuturisticStudioCard("Kids Learning Hub", "Playable rhymes audio, brain games & good habits", "kids_learning", Icons.Rounded.LibraryMusic, listOf(Color(0xFFEC4899), NexarvisViolet), Color(0xFFEC4899)),
     FuturisticStudioCard("All Modules", "Access specialized agents in one place", "agent_mode", Icons.Rounded.Apps, listOf(NexarvisPrimaryBlue, NexarvisCyan), NexarvisPrimaryBlue)
 )
 

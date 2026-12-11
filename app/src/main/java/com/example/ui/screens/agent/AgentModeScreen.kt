@@ -94,6 +94,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material.icons.rounded.ShowChart
+import com.example.ui.theme.NexarvisBg
+import com.example.ui.theme.NexarvisCyan
+import com.example.ui.theme.NexarvisPrimaryBlue
+import com.example.ui.theme.NexarvisSecondaryText
+import com.example.ui.theme.NexarvisSurface
+import com.example.ui.theme.NexarvisSurfaceElevated
+import com.example.ui.theme.NexarvisViolet
+import com.example.ui.theme.NexarvisWhiteText
 import com.example.ui.theme.PrimaryIndigo
 import com.example.ui.theme.SecondaryCyan
 import com.example.ui.theme.JetBrainsMonoFontFamily
@@ -107,7 +116,7 @@ fun AgentModeScreen(
     onBack: () -> Unit,
     onLaunchAgent: () -> Unit
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: Text-to-Video, 1: Goal Planner
+    var selectedTab by remember { mutableIntStateOf(0) } // 0: NEXORA PRISM Desk, 1: Text-to-Video, 2: Goal Planner
 
     Scaffold(
         topBar = {
@@ -118,11 +127,15 @@ fun AgentModeScreen(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .background(Brush.linearGradient(listOf(Color(0xFFA855F7), SecondaryCyan))),
+                                .background(Brush.linearGradient(listOf(NexarvisPrimaryBlue, NexarvisCyan, NexarvisViolet))),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = if (selectedTab == 0) Icons.Default.Movie else Icons.Default.SmartToy,
+                                imageVector = when (selectedTab) {
+                                    0 -> Icons.Rounded.ShowChart
+                                    1 -> Icons.Default.Movie
+                                    else -> Icons.Default.SmartToy
+                                },
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
@@ -131,104 +144,105 @@ fun AgentModeScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "NEXORA AI Agent Studio",
+                                text = "NEXORA AI Agents",
                                 fontWeight = FontWeight.Bold,
+                                color = NexarvisWhiteText,
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = if (selectedTab == 0) "Text-to-Video Director & Nexora Video" else "Autonomous Multi-Step Planner",
+                                text = when (selectedTab) {
+                                    0 -> "PRISM Market Intelligence Desk"
+                                    1 -> "Text-to-Video Director & Nexora Video"
+                                    else -> "Autonomous Multi-Step Planner"
+                                },
                                 fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = NexarvisCyan
                             )
                         }
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = NexarvisWhiteText)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = NexarvisSurface
                 )
             )
-        }
+        },
+        containerColor = NexarvisBg
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(MaterialTheme.colorScheme.background)
+                .background(NexarvisBg)
         ) {
-            // Mode Tabs
+            // Mode Tabs: NEXORA PRISM Desk (Primary) | Text to Video | Goal Planner
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(4.dp)
+                    .background(NexarvisSurface)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (selectedTab == 0) Color(0xFFA855F7) else Color.Transparent)
-                        .clickable { selectedTab = 0 }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Movie,
-                            contentDescription = null,
-                            tint = if (selectedTab == 0) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "🎬 Text to Video",
-                            fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selectedTab == 0) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp
-                        )
-                    }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (selectedTab == 1) Color(0xFFA855F7) else Color.Transparent)
-                        .clickable { selectedTab = 1 }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.SmartToy,
-                            contentDescription = null,
-                            tint = if (selectedTab == 1) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "📋 Goal Planner",
-                            fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selectedTab == 1) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp
-                        )
+                val tabs = listOf(
+                    Triple(0, "PRISM Desk", Icons.Rounded.ShowChart),
+                    Triple(1, "Video Agent", Icons.Default.Movie),
+                    Triple(2, "Goal Planner", Icons.Default.SmartToy)
+                )
+                tabs.forEach { (idx, label, icon) ->
+                    val isSelected = selectedTab == idx
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (isSelected) Brush.linearGradient(listOf(NexarvisPrimaryBlue, NexarvisViolet))
+                                else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
+                            )
+                            .clickable { selectedTab = idx }
+                            .padding(vertical = 10.dp)
+                            .testTag("agent_mode_tab_$idx"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = if (isSelected) Color.White else NexarvisSecondaryText,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = label,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) Color.White else NexarvisSecondaryText,
+                                fontSize = 11.5.sp,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }
 
-            if (selectedTab == 0) {
-                TextToVideoAgentTab(
+            when (selectedTab) {
+                0 -> NexoraPrismDeskModule(
+                    onAnalyzeWithAgent = { prompt ->
+                        chatViewModel.setMode("AGENT", "NEXORA PRISM Analyst")
+                        chatViewModel.startNewChat("AGENT", "NEXORA PRISM Analyst")
+                        chatViewModel.sendMessage(prompt)
+                        onLaunchAgent()
+                    }
+                )
+                1 -> TextToVideoAgentTab(
                     chatViewModel = chatViewModel,
                     onLaunchAgent = onLaunchAgent
                 )
-            } else {
-                AutonomousGoalPlannerTab(
+                else -> AutonomousGoalPlannerTab(
                     chatViewModel = chatViewModel,
                     onLaunchAgent = onLaunchAgent
                 )

@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.AltRoute
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Code
@@ -117,7 +118,9 @@ import com.example.service.NexarvisRuntimeBridge
 import com.example.ui.components.NexoraBottomSloganBar
 import com.example.ui.components.NexoraCosmicBrandHeader
 import com.example.ui.components.NexoraDrawerSheetContent
+import com.example.ui.components.NexoraEditorialHeroFrontVisual
 import com.example.ui.components.NexoraFoldedNMark
+import com.example.ui.components.NexoraFourPointStarMark
 import com.example.ui.components.NexoraFuturisticAuthDashboardCard
 import com.example.ui.components.NexoraFuturisticHeroBanner
 import com.example.ui.components.NexoraStudioCardsSection
@@ -153,11 +156,10 @@ val NAV_ITEMS = listOf(
     Pair("Flashcards", "flashcards"),
     Pair("Device Control", "device_control"),
     Pair("Automation Studio", "automation_studio"),
-    Pair("Create", "app_web_studio"),
-    Pair("Video", "video_studio"),
-    Pair("Images", "image_studio"),
-    Pair("Music", "music_studio"),
-    Pair("Voice", "voice_conversation"),
+    Pair("App & Web Builder", "app_web_studio"),
+    Pair("Prompt Generator", "prompt_generator"),
+    Pair("Kids Learning Hub", "kids_learning"),
+    Pair("NexLive Voice", "voice_conversation"),
     Pair("Code", "code_studio"),
     Pair("Office Suite", "office_tools"),
     Pair("App Builder", "app_web_studio"),
@@ -188,29 +190,33 @@ private data class WorkspaceTileSpec(
 private val CORE_WORKSPACE_TILES = listOf(
     WorkspaceTileSpec("AI Chat", "Start chatting", "chat", Icons.Outlined.ChatBubbleOutline),
     WorkspaceTileSpec("Flashcards", "Active recall", "flashcards", Icons.Outlined.Style),
-    WorkspaceTileSpec("Image Studio", "Generate visuals", "image_studio", Icons.Outlined.Image),
+    WorkspaceTileSpec("Prompt Generator", "Craft AI prompts", "prompt_generator", Icons.Outlined.AutoAwesome),
     WorkspaceTileSpec("Study Hub", "Courses & notes", "study_mode", Icons.Outlined.School),
     WorkspaceTileSpec("Projects", "Manage files", "project_workspace", Icons.Outlined.Folder),
     WorkspaceTileSpec("NEXORA Tools", "Local utilities", "nexora_tools", Icons.Outlined.Build)
 )
 
 private val NEXORA_PLATFORM_DIVISIONS = listOf(
+    WorkspaceTileSpec("NEXORA Code Academy", "20 langs, Python IDE & Cyber Labs", "code_academy", Icons.Outlined.Code),
     WorkspaceTileSpec("NEXORA Prism", "Market research & alerts", "nexora_prism", Icons.Outlined.ShowChart),
     WorkspaceTileSpec("NEXORA Tools", "Zero-upload local suite", "nexora_tools", Icons.Outlined.Build),
     WorkspaceTileSpec("NEXORA Solutions", "Custom builds & briefs", "nexora_solutions", Icons.Outlined.Engineering),
     WorkspaceTileSpec("NEXORA Labs", "Reports & sandbox", "nexora_labs", Icons.Outlined.Science),
     WorkspaceTileSpec("NEXORA Academy", "Science & math library", "nexora_academy", Icons.Outlined.School),
+    WorkspaceTileSpec("Kids Learning Hub", "Rhymes audio, games & discipline", "kids_learning", Icons.Outlined.MusicNote),
     WorkspaceTileSpec("All Modules", "Browse full menu", "__all_tools__", Icons.Outlined.GridView)
 )
 
 private val DASHBOARD_QUICK_ACTIONS = listOf(
+    Triple("Code Academy", Icons.Outlined.Code, "code_academy"),
+    Triple("Kids Learning", Icons.Outlined.MusicNote, "kids_learning"),
+    Triple("Date Planner", Icons.Outlined.CalendarMonth, "date_planner"),
     Triple("NEXARVIS", Icons.Outlined.Sensors, "nexarvis"),
     Triple("Device Control", Icons.Outlined.Tune, "device_control"),
     Triple("Automation", Icons.Outlined.AltRoute, "automation_studio"),
     Triple("Office Suite", Icons.Outlined.Description, "office_tools"),
-    Triple("Video Studio", Icons.Outlined.Movie, "video_studio"),
-    Triple("Music Studio", Icons.Outlined.MusicNote, "music_studio"),
-    Triple("Web Builder", Icons.Outlined.Language, "app_web_studio"),
+    Triple("Prompt Generator", Icons.Outlined.AutoAwesome, "prompt_generator"),
+    Triple("App & Web Builder", Icons.Outlined.Language, "app_web_studio"),
     Triple("Python Studio", Icons.Outlined.Functions, "python_system"),
     Triple("Code Studio", Icons.Outlined.Code, "code_studio"),
     Triple("Analyze File", Icons.Outlined.Folder, "file_analysis"),
@@ -283,6 +289,14 @@ fun DashboardScreen(
             isProcessingPrompt = false
 
             when {
+                lower.contains("date planner") || lower.startsWith("schedule ") || lower.startsWith("remind me") || lower.contains("schedule reminder") -> {
+                    if (!lower.equals("date planner", ignoreCase = true) && !lower.equals("open date planner", ignoreCase = true)) {
+                        com.example.planner.DatePlannerLocalStore(context.applicationContext).scheduleFromCommand(prompt)
+                    }
+                    onNavigate("date_planner")
+                }
+                lower.contains("kids") || lower.contains("rhyme") || lower.contains("rhymes") || lower.contains("discipline") || lower.contains("good habit") || lower.contains("manners") -> onNavigate("kids_learning")
+                lower.contains("code academy") || lower.contains("learn python") || lower.contains("learn coding") || lower.contains("ethical hacking") || lower.contains("cybersecurity") || lower.contains("coding challenge") -> onNavigate("code_academy")
                 lower.contains("nexarvis") || lower.contains("jarvis") || lower.contains("command centre") || lower.contains("command center") || lower.contains("whatsapp") || lower.contains("plugin") -> onNavigate("nexarvis")
                 lower.contains("prism") || lower.contains("crypto") || lower.contains("wallet") || lower.contains("sentinel") -> onNavigate("nexora_prism")
                 lower.contains("solution") || lower.contains("quote") || lower.contains("scope") || lower.contains("brief") -> onNavigate("nexora_solutions")
@@ -291,10 +305,8 @@ fun DashboardScreen(
                 lower.contains("convert") || lower.contains("emi") || lower.contains("password") || lower.contains("gwei") -> onNavigate("nexora_tools")
                 lower.contains("flashcard") || lower.contains("study deck") -> onNavigate("flashcards")
                 lower.contains("website") || lower.contains("landing page") || lower.contains("web app") -> onNavigate("app_web_studio")
-                lower.contains("video") || lower.contains("cinematic") || lower.contains("animation") -> onNavigate("video_studio")
+                lower.contains("prompt") || lower.contains("video") || lower.contains("image") || lower.contains("music") -> onNavigate("prompt_generator")
                 lower.contains("app") || lower.contains("android") || lower.contains("ios") -> onNavigate("app_web_studio")
-                lower.contains("song") || lower.contains("music") || lower.contains("beats") || lower.contains("lofi") -> onNavigate("music_studio")
-                lower.contains("image") || lower.contains("picture") || lower.contains("photo") || lower.contains("logo") -> onNavigate("image_studio")
                 lower.contains("python") -> onNavigate("python_system")
                 lower.contains("code") || lower.contains("kotlin") || lower.contains("script") || lower.contains("debug") -> onNavigate("code_studio")
                 lower.contains("pdf") || lower.contains("excel") || lower.contains("word") || lower.contains("sheet") || lower.contains("resume") || lower.contains("office") -> onNavigate("office_tools")
@@ -405,17 +417,27 @@ fun DashboardScreen(
                                 title = {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                                     ) {
-                                        NexoraFoldedNMark(size = 22.dp)
-                                        Text(
-                                            text = "NEXORA",
-                                            fontFamily = SpaceGroteskFontFamily,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 17.sp,
-                                            color = SwissTextPrimary,
-                                            letterSpacing = 1.2.sp
-                                        )
+                                        NexoraFourPointStarMark(size = 28.dp)
+                                        Column {
+                                            Text(
+                                                text = "Nexora AI",
+                                                fontFamily = SpaceGroteskFontFamily,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 16.5.sp,
+                                                color = SwissTextPrimary,
+                                                letterSpacing = (-0.2).sp
+                                            )
+                                            Text(
+                                                text = "AI STUDIO",
+                                                fontFamily = JetBrainsMonoFontFamily,
+                                                fontWeight = FontWeight.Medium,
+                                                fontSize = 9.sp,
+                                                color = SwissTextMuted,
+                                                letterSpacing = 0.8.sp
+                                            )
+                                        }
                                     }
                                 },
                                 actions = {
@@ -489,46 +511,26 @@ fun DashboardScreen(
                             ),
                             verticalArrangement = Arrangement.spacedBy(24.dp)
                         ) {
-                            // 1. Greeting + Credits + NEXARVIS Launch (grouped logically)
+                            // 1. Primary Editorial & Auralis Front Visual + Credits + NEXARVIS Launch
                             item(key = "hero_and_status") {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    if (isExpanded) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            NexoraCosmicBrandHeader(
-                                                userName = currentUser?.name,
-                                                modifier = Modifier.weight(1.1f)
-                                            )
-                                            NexoraFuturisticAuthDashboardCard(
-                                                userName = currentUser?.name,
-                                                userEmail = currentUser?.email,
-                                                isUnlimited = currentUser?.isUnlimited == true,
-                                                credits = currentUser?.credits ?: 150,
-                                                onNavigateToAuthLogin = { onNavigate("auth") },
-                                                onNavigateToAuthSignUp = { onNavigate("auth") },
-                                                onNavigateToUpgrade = { onNavigate("upgrade") },
-                                                modifier = Modifier.weight(0.9f)
-                                            )
-                                        }
-                                    } else {
-                                        NexoraCosmicBrandHeader(
-                                            userName = currentUser?.name,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                        NexoraFuturisticAuthDashboardCard(
-                                            userName = currentUser?.name,
-                                            userEmail = currentUser?.email,
-                                            isUnlimited = currentUser?.isUnlimited == true,
-                                            credits = currentUser?.credits ?: 150,
-                                            onNavigateToAuthLogin = { onNavigate("auth") },
-                                            onNavigateToAuthSignUp = { onNavigate("auth") },
-                                            onNavigateToUpgrade = { onNavigate("upgrade") },
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
+                                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    NexoraEditorialHeroFrontVisual(
+                                        userName = currentUser?.name,
+                                        onOpenChat = { onNavigate("chat") },
+                                        onOpenVoice = { onNavigate("voice_conversation") },
+                                        onNavigate = onNavigate
+                                    )
+
+                                    NexoraFuturisticAuthDashboardCard(
+                                        userName = currentUser?.name,
+                                        userEmail = currentUser?.email,
+                                        isUnlimited = currentUser?.isUnlimited == true,
+                                        credits = currentUser?.credits ?: 150,
+                                        onNavigateToAuthLogin = { onNavigate("auth") },
+                                        onNavigateToAuthSignUp = { onNavigate("auth") },
+                                        onNavigateToUpgrade = { onNavigate("upgrade") },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
 
                                     // NEXARVIS Command Centre & Background Service Row (Single surface, actionable status)
                                     Surface(
@@ -905,7 +907,7 @@ fun DashboardScreen(
                                                     }
                                                 )
                                                 SwissComposerChip(
-                                                    label = "Voice",
+                                                    label = "NexLive Voice",
                                                     icon = Icons.Outlined.Mic,
                                                     onClick = { onNavigate("voice_conversation") }
                                                 )

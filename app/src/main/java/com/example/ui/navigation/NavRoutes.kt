@@ -4,9 +4,7 @@ sealed class Screen(val route: String) {
     object Auth : Screen("auth")
     object Dashboard : Screen("dashboard")
     object Chat : Screen("chat")
-    object MusicStudio : Screen("music_studio")
-    object ImageStudio : Screen("image_studio")
-    object VideoStudio : Screen("video_studio")
+    object PromptGenerator : Screen("prompt_generator")
     object VoiceConversation : Screen("voice_conversation")
     object AudioTranscribe : Screen("audio_transcribe")
     object StudyMode : Screen("study_mode")
@@ -36,4 +34,7 @@ sealed class Screen(val route: String) {
     object NexoraLabs : Screen("nexora_labs")
     object NexoraAcademy : Screen("nexora_academy")
     object Nexarvis : Screen("nexarvis")
+    object DatePlanner : Screen("date_planner")
+    object CodeAcademy : Screen("code_academy")
+    object KidsLearning : Screen("kids_learning")
 }

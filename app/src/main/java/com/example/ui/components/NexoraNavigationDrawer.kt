@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AltRoute
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Code
@@ -109,7 +110,9 @@ val NEXORA_DRAWER_SECTIONS = listOf(
             DrawerNavItem("home", "Home Dashboard", "dashboard", Icons.Outlined.Home),
             DrawerNavItem("nexarvis", "NEXARVIS Command Centre", "nexarvis", Icons.Outlined.Sensors),
             DrawerNavItem("chat", "AI Chat & Reasoning", "chat", Icons.Outlined.ChatBubbleOutline),
+            DrawerNavItem("date_planner", "Date Planner", "date_planner", Icons.Outlined.CalendarMonth),
             DrawerNavItem("flashcards", "Flashcard Decks", "flashcards", Icons.Outlined.Style),
+            DrawerNavItem("kids_learning", "Kids Rhymes & Discipline", "kids_learning", Icons.Outlined.MusicNote, badge = "KIDS"),
             DrawerNavItem("study", "Study Hub", "study_mode", Icons.Outlined.Description),
             DrawerNavItem("upgrade", "Plans & Credits", "upgrade", Icons.Outlined.WorkspacePremium),
             DrawerNavItem("payment", "UPI Scan & Pay", "payment", Icons.Outlined.QrCodeScanner),
@@ -118,17 +121,16 @@ val NEXORA_DRAWER_SECTIONS = listOf(
         )
     ),
     DrawerNavSection(
-        title = "Media",
+        title = "Prompts & Voice",
         items = listOf(
-            DrawerNavItem("images", "Image Studio", "image_studio", Icons.Outlined.Image),
-            DrawerNavItem("video", "Video Studio", "video_studio", Icons.Outlined.Movie),
-            DrawerNavItem("music", "Music Studio", "music_studio", Icons.Outlined.MusicNote),
-            DrawerNavItem("voice", "Voice & Transcribe", "voice_conversation", Icons.Outlined.Mic)
+            DrawerNavItem("prompt_generator", "Prompt Generator", "prompt_generator", Icons.Outlined.AutoAwesome, badge = "PRO"),
+            DrawerNavItem("voice", "NexLive Voice", "voice_conversation", Icons.Outlined.Mic, badge = "LIVE")
         )
     ),
     DrawerNavSection(
         title = "Build & code",
         items = listOf(
+            DrawerNavItem("code_academy", "NEXORA Code Academy", "code_academy", Icons.Outlined.School, badge = "NEW"),
             DrawerNavItem("python", "Python Function & System", "python_system", Icons.Outlined.Code),
             DrawerNavItem("code", "Code Studio IDE", "code_studio", Icons.Outlined.Code),
             DrawerNavItem("app_web", "App & Website Builder", "app_web_studio", Icons.Outlined.Language)
@@ -172,7 +174,7 @@ fun NexoraDrawerSheetContent(
         modifier = modifier
             .width(304.dp)
             .fillMaxHeight(),
-        drawerContainerColor = SwissSurface,
+        drawerContainerColor = com.example.ui.theme.NexoraStudioSurfaceLow,
         drawerContentColor = SwissTextPrimary
     ) {
         Column(
@@ -181,11 +183,11 @@ fun NexoraDrawerSheetContent(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            // Header
+            // Studio Sidebar Brand Header (matching nexora_ai_multimodal_workspace.html)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
+                    .padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -193,21 +195,21 @@ fun NexoraDrawerSheetContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    NexoraFoldedNMark(size = 28.dp)
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    NexoraFourPointStarMark(size = 32.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            text = "NEXORA",
+                            text = "Nexora AI",
                             fontFamily = SpaceGroteskFontFamily,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 17.sp,
                             color = SwissTextPrimary,
-                            letterSpacing = 1.sp
+                            letterSpacing = (-0.2).sp
                         )
                         Text(
-                            text = userName?.takeIf { it.isNotBlank() } ?: userEmail ?: "Workspace",
-                            fontFamily = InterFontFamily,
-                            fontSize = 12.sp,
-                            color = SwissTextSecondary,
+                            text = "AI Studio",
+                            fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                            fontSize = 11.sp,
+                            color = SwissTextMuted,
                             maxLines = 1
                         )
                     }
@@ -228,6 +230,38 @@ fun NexoraDrawerSheetContent(
                 }
             }
 
+            // Full-width Rounded-Full Burgundy "+ New thread" CTA Button
+            androidx.compose.material3.Button(
+                onClick = {
+                    onClose()
+                    onNavigate("chat")
+                },
+                shape = RoundedCornerShape(50),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = com.example.ui.theme.NexoraBurgundy,
+                    contentColor = Color.White
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .height(44.dp)
+                    .testTag("drawer_new_thread_cta")
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "New thread",
+                    fontFamily = com.example.ui.theme.GeistFontFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.5.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
             HorizontalDivider(color = SwissBorder, thickness = 1.dp)
 
             Column(
@@ -245,10 +279,11 @@ fun NexoraDrawerSheetContent(
                         )
                     }
                     Text(
-                        text = section.title,
-                        fontFamily = InterFontFamily,
-                        fontSize = 11.5.sp,
+                        text = section.title.uppercase(),
+                        fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.8.sp,
                         color = SwissTextMuted,
                         modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)
                     )
@@ -261,17 +296,17 @@ fun NexoraDrawerSheetContent(
                                 Icon(
                                     imageVector = item.icon,
                                     contentDescription = item.label,
-                                    tint = if (isSelected) SwissPrimaryBlue else SwissTextSecondary,
+                                    tint = if (isSelected) com.example.ui.theme.NexoraBurgundy else SwissTextSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
                             },
                             label = {
                                 Text(
                                     text = item.label,
-                                    fontFamily = InterFontFamily,
+                                    fontFamily = com.example.ui.theme.GeistFontFamily,
                                     fontSize = 13.5.sp,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (isSelected) SwissPrimaryBlue else SwissTextPrimary
+                                    color = if (isSelected) SwissTextPrimary else SwissTextSecondary
                                 )
                             },
                             selected = isSelected,
@@ -280,10 +315,10 @@ fun NexoraDrawerSheetContent(
                                 onNavigate(item.route)
                             },
                             colors = NavigationDrawerItemDefaults.colors(
-                                selectedContainerColor = SwissSurfaceSubtle,
+                                selectedContainerColor = com.example.ui.theme.NexoraStudioSurfaceContainer,
                                 unselectedContainerColor = Color.Transparent
                             ),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(10.dp),
                             modifier = Modifier
                                 .padding(vertical = 1.dp)
                                 .testTag("drawer_item_${item.id}")
@@ -294,29 +329,66 @@ fun NexoraDrawerSheetContent(
 
             HorizontalDivider(color = SwissBorder, thickness = 1.dp)
 
+            // Bottom User Profile Footer (matching Sidebar footer)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SwissBackground)
+                    .background(com.example.ui.theme.NexoraStudioSurfaceLow)
                     .clickable {
                         onClose()
                         onNavigate("profile")
                     }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(7.dp)
+                        .size(32.dp)
                         .clip(CircleShape)
-                        .background(SwissEmerald)
-                )
-                Text(
-                    text = "Local & cloud ready",
-                    fontFamily = InterFontFamily,
-                    fontSize = 12.sp,
-                    color = SwissTextSecondary
+                        .background(com.example.ui.theme.NexoraStudioSurfaceHigh),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = (userName?.trim()?.take(2)?.uppercase() ?: "NX"),
+                        fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = SwissTextPrimary
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = userName?.takeIf { it.isNotBlank() } ?: "Workspace User",
+                        fontFamily = com.example.ui.theme.GeistFontFamily,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = SwissTextPrimary,
+                        maxLines = 1
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(com.example.ui.theme.NexoraEmerald)
+                        )
+                        Text(
+                            text = "Local & cloud ready",
+                            fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                            fontSize = 10.sp,
+                            color = SwissTextMuted
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = "Settings",
+                    tint = SwissTextSecondary,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }

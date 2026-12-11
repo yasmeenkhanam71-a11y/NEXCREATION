@@ -97,7 +97,7 @@ fun RealisticMiniRobotCard(
 
     val robotQuotes = remember {
         listOf(
-            "“Hi! I'm CreatorBot Mini. Try asking me: 'Create an image of a futuristic robot in Mumbai at sunset'!”",
+            "“Hi! I'm Nexora Mini. Try asking me: 'Create an image of a futuristic robot in Mumbai at sunset'!”",
             "“My Nexora Smart AI Image engine is tuned and ready for ultra-detailed 1K visuals.”",
             "“Tap me anytime to switch my creative mode or brainstorm starter concepts!”",
             "“Need an app, Python script, or synthwave beat? Just tap Quick Prompt!”",
@@ -144,7 +144,7 @@ fun RealisticMiniRobotCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "CREATORBOT MINI • AUTONOMOUS AGENT",
+                        text = "NEXORA MINI • AUTONOMOUS AGENT",
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF38BDF8),
@@ -226,7 +226,7 @@ fun RealisticMiniRobotCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "(CreatorBot Companion)",
+                            text = "(Nexora AI Companion)",
                             fontSize = 11.sp,
                             color = Color(0xFFA5B4FC)
                         )
@@ -316,7 +316,7 @@ fun RealisticMiniRobotCard(
                     modifier = Modifier
                         .weight(1f)
                         .clickable {
-                            onQuickPromptSelected("A modern 3D logo for an AI company named CreatorBot")
+                            onQuickPromptSelected("A modern 3D logo for an AI company named Nexora AI")
                         }
                         .testTag("mini_robot_logo_btn")
                 ) {
@@ -333,7 +333,7 @@ fun RealisticMiniRobotCard(
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = "CreatorBot Logo",
+                            text = "Nexora AI Logo",
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -1033,7 +1033,7 @@ fun RealisticRecentCreationsShowcase(
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF38BDF8),
-                    modifier = Modifier.clickable { onNavigate("image_studio") }
+                    modifier = Modifier.clickable { onNavigate("prompt_generator") }
                 )
             }
 
@@ -1041,33 +1041,33 @@ fun RealisticRecentCreationsShowcase(
 
             val sampleCreations = listOf(
                 CreationItem(
-                    title = "Futuristic Robot in Mumbai at Sunset",
-                    tag = "Nexora Image",
-                    badge = "1K PNG",
+                    title = "Cinematic Visual Master Prompt",
+                    tag = "Prompt Pro",
+                    badge = "96/100",
                     time = "Just now",
                     gradient = listOf(Color(0xFF312E81), Color(0xFF1E1B4B), Color(0xFF0F172A)),
-                    route = "image_studio"
+                    route = "prompt_generator"
                 ),
                 CreationItem(
-                    title = "CreatorBot Modern 3D Logo & Brand",
-                    tag = "Vector Logo",
-                    badge = "SVG / 4K",
+                    title = "Full-Stack SaaS Dashboard App",
+                    tag = "App Builder",
+                    badge = "Live Preview",
                     time = "10m ago",
                     gradient = listOf(Color(0xFF831843), Color(0xFF4C0519), Color(0xFF0F172A)),
-                    route = "image_studio"
+                    route = "app_web_studio"
                 ),
                 CreationItem(
-                    title = "Floating Cloud Fantasy Castle",
-                    tag = "Nexora Image",
-                    badge = "Photo 1K",
+                    title = "Deep Reasoning System Prompt",
+                    tag = "Prompt Architect",
+                    badge = "JSON Spec",
                     time = "1h ago",
                     gradient = listOf(Color(0xFF064E3B), Color(0xFF022C22), Color(0xFF0F172A)),
-                    route = "image_studio"
+                    route = "prompt_generator"
                 ),
                 CreationItem(
                     title = "Autonomous Web Application Code",
                     tag = "App Builder",
-                    badge = "React & Kotlin",
+                    badge = "HTML/CSS/JS",
                     time = "3h ago",
                     gradient = listOf(Color(0xFF78350F), Color(0xFF451A03), Color(0xFF0F172A)),
                     route = "app_web_studio"

@@ -637,7 +637,39 @@ object NexarvisCapabilityBridge {
             )
         }
 
-        // 22. APPLICATION CONTROL: Execute App/Device Plugin (Delegates to existing NexarvisCommandEngine)
+        // 22. CORE: Tactical Hardware, Audio, Protocol, Timer, Alarm, Settings & Deep App Plugin Executor
+        registry.register(
+            NexarvisToolSpec(
+                toolId = "core.tactical_command",
+                displayName = "NEXARVIS Tactical Command Engine",
+                description = "Executes hardware controls, audio calibration, protocols, timers, alarms, Android settings, telemetry, workflows, and app plugins.",
+                capability = NexarvisCapabilityDomain.CORE,
+                inputSchema = listOf(
+                    NexarvisToolParameter("command", NexarvisParamType.STRING, required = true)
+                ),
+                outputSchema = "reply, badge"
+            )
+        ) { args ->
+            val command = args["command"].orEmpty()
+            val exec = commandEngine.executeCommand(command, operatorName = args["operatorName"])
+            val data = mutableMapOf(
+                "badge" to exec.badge,
+                "category" to exec.category.name,
+                "spokenReply" to exec.spokenReply
+            )
+            exec.startedTimerSeconds?.let { data["timerSeconds"] = it.toString() }
+            exec.startedTimerLabel?.let { data["timerLabel"] = it }
+            NexarvisToolResult(
+                success = true,
+                toolId = "core.tactical_command",
+                summary = exec.displayReply,
+                data = data,
+                source = "NEXARVIS Tactical Core",
+                navigateToRoute = exec.navigateToRoute
+            )
+        }
+
+        // 23. APPLICATION CONTROL: Execute App/Device Plugin (Delegates to existing NexarvisCommandEngine)
         registry.register(
             NexarvisToolSpec(
                 toolId = "nexora.app_control",
@@ -651,18 +683,18 @@ object NexarvisCapabilityBridge {
             )
         ) { args ->
             val appQuery = args["appQuery"].orEmpty()
-            val exec = commandEngine.executeCommand("open $appQuery", operatorName = null)
+            val exec = commandEngine.executeCommand("open $appQuery", operatorName = args["operatorName"])
             NexarvisToolResult(
                 success = !exec.isAlert,
                 toolId = "nexora.app_control",
                 summary = exec.displayReply,
-                data = mapOf("appQuery" to appQuery, "badge" to exec.badge),
+                data = mapOf("appQuery" to appQuery, "badge" to exec.badge, "spokenReply" to exec.spokenReply),
                 source = "NEXARVIS Plugin Registry",
                 navigateToRoute = exec.navigateToRoute
             )
         }
 
-        // 23. AI CHAT / GENERAL INTELLIGENCE
+        // 24. AI CHAT / GENERAL INTELLIGENCE
         registry.register(
             NexarvisToolSpec(
                 toolId = "nexora.ai_chat",
@@ -676,12 +708,18 @@ object NexarvisCapabilityBridge {
             )
         ) { args ->
             val prompt = args["prompt"].orEmpty()
-            val exec = commandEngine.executeCommand(prompt, operatorName = null)
+            val exec = commandEngine.executeCommand(prompt, operatorName = args["operatorName"])
+            val data = mutableMapOf(
+                "badge" to exec.badge,
+                "spokenReply" to exec.spokenReply
+            )
+            exec.startedTimerSeconds?.let { data["timerSeconds"] = it.toString() }
+            exec.startedTimerLabel?.let { data["timerLabel"] = it }
             NexarvisToolResult(
                 success = !exec.isAlert,
                 toolId = "nexora.ai_chat",
                 summary = exec.displayReply,
-                data = mapOf("badge" to exec.badge),
+                data = data,
                 source = "NEXARVIS Intelligence Core",
                 navigateToRoute = exec.navigateToRoute
             )

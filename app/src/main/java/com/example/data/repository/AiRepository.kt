@@ -104,14 +104,14 @@ class AiRepository(private val adminDao: AdminDao) {
         history: List<ChatMessageEntity>,
         userMessage: String,
         imageBase64: String? = null,
-        selectedModel: String = "gemini-3.5-flash",
+        selectedModel: String = "gemini-2.5-flash",
         enableGoogleSearch: Boolean = false,
         enableGoogleMaps: Boolean = false,
         customSystemPrompt: String? = null,
         studyMethod: String = "STEP_BY_STEP",
         customStudyGoal: String = "",
         unlimitedCreditEnabled: Boolean = true,
-        deepThinkingEnabled: Boolean = true
+        deepThinkingEnabled: Boolean = false
     ): Flow<String> {
         val analysisDirective = analyzePromptForHighLevelReasoning(userMessage)
         val baseSystemPrompt = customSystemPrompt ?: buildSystemPrompt(
@@ -133,45 +133,11 @@ class AiRepository(private val adminDao: AdminDao) {
             parts = listOf(NexoraAiPart(text = systemPromptText))
         )
 
-        val contents = mutableListOf<NexoraAiContent>()
-
-        // Add deeper historical context (recent 20 messages) for high-coherence multi-turn reasoning
-        val recentHistory = history.takeLast(20)
-        for (msg in recentHistory) {
-            val role = if (msg.role == "user") "user" else "model"
-            val parts = mutableListOf<NexoraAiPart>()
-            if (!msg.imageBase64.isNullOrBlank()) {
-                parts.add(
-                    NexoraAiPart(
-                        inlineData = NexoraAiInlineData(
-                            mimeType = "image/jpeg",
-                            data = msg.imageBase64
-                        )
-                    )
-                )
-            }
-            if (msg.content.isNotBlank()) {
-                parts.add(NexoraAiPart(text = msg.content))
-            }
-            if (parts.isNotEmpty()) {
-                contents.add(NexoraAiContent(role = role, parts = parts))
-            }
-        }
-
-        // Add current user turn
-        val currentParts = mutableListOf<NexoraAiPart>()
-        if (!imageBase64.isNullOrBlank()) {
-            currentParts.add(
-                NexoraAiPart(
-                    inlineData = NexoraAiInlineData(
-                        mimeType = "image/jpeg",
-                        data = imageBase64
-                    )
-                )
-            )
-        }
-        currentParts.add(NexoraAiPart(text = userMessage))
-        contents.add(NexoraAiContent(role = "user", parts = currentParts))
+        val contents = buildAlternatingConversationContents(
+            history = history,
+            currentUserMessage = userMessage,
+            currentImageBase64 = imageBase64
+        )
 
         val toolsList = mutableListOf<NexoraAiTool>()
         if (enableGoogleSearch) {
@@ -188,6 +154,18 @@ class AiRepository(private val adminDao: AdminDao) {
             else -> 0.55f
         }
 
+        val thinkingConfig = if (deepThinkingEnabled) {
+            com.example.data.api.NexoraAiThinkingConfig(
+                includeThoughts = false,
+                thinkingBudget = 1024
+            )
+        } else {
+            com.example.data.api.NexoraAiThinkingConfig(
+                includeThoughts = false,
+                thinkingBudget = 0
+            )
+        }
+
         val request = NexoraAiRequest(
             contents = contents,
             systemInstruction = systemInstruction,
@@ -196,7 +174,8 @@ class AiRepository(private val adminDao: AdminDao) {
                 temperature = temperature,
                 topP = 0.92f,
                 topK = 40,
-                maxOutputTokens = 16384
+                maxOutputTokens = if (deepThinkingEnabled) 8192 else 4096,
+                thinkingConfig = thinkingConfig
             )
         )
 
@@ -279,7 +258,9 @@ class AiRepository(private val adminDao: AdminDao) {
     suspend fun generateTextOnce(
         prompt: String,
         systemInstruction: String = "You are a helpful AI specialist.",
-        model: String = "gemini-3.5-flash"
+        model: String = "gemini-2.5-flash",
+        maxOutputTokens: Int = 2048,
+        fastMode: Boolean = true
     ): Result<String> {
         val request = NexoraAiRequest(
             contents = listOf(
@@ -289,8 +270,12 @@ class AiRepository(private val adminDao: AdminDao) {
                 parts = listOf(NexoraAiPart(text = systemInstruction))
             ),
             generationConfig = NexoraAiGenerationConfig(
-                temperature = 0.5f,
-                maxOutputTokens = 8192
+                temperature = if (fastMode) 0.45f else 0.55f,
+                maxOutputTokens = maxOutputTokens,
+                thinkingConfig = com.example.data.api.NexoraAiThinkingConfig(
+                    includeThoughts = false,
+                    thinkingBudget = if (fastMode) 0 else 1024
+                )
             )
         )
         return try {
@@ -579,7 +564,7 @@ if __name__ == "__main__":
         imageBase64: String,
         prompt: String,
         systemInstruction: String = "You are NEXORA AI Multimodal Vision Analyst. Provide structured, insightful analysis of captured images, diagrams, math problems, code, or real-world objects.",
-        model: String = "gemini-3.5-flash",
+        model: String = "gemini-2.5-flash",
         userId: Long = 1L
     ): Flow<String> {
         val parts = listOf(
@@ -598,7 +583,11 @@ if __name__ == "__main__":
                 temperature = 0.4f,
                 topP = 0.95f,
                 topK = 40,
-                maxOutputTokens = 16384
+                maxOutputTokens = 2048,
+                thinkingConfig = com.example.data.api.NexoraAiThinkingConfig(
+                    includeThoughts = false,
+                    thinkingBudget = 0
+                )
             )
         )
         return NexoraAiClient.streamGenerate(request, model = model)
@@ -608,7 +597,7 @@ if __name__ == "__main__":
         imageBase64: String,
         prompt: String,
         systemInstruction: String = "You are NEXORA AI Multimodal Vision Analyst. Provide structured, insightful analysis of captured images, diagrams, math problems, code, or real-world objects.",
-        model: String = "gemini-3.5-flash"
+        model: String = "gemini-2.5-flash"
     ): Result<String> {
         val parts = listOf(
             NexoraAiPart(
@@ -626,7 +615,11 @@ if __name__ == "__main__":
                 temperature = 0.4f,
                 topP = 0.95f,
                 topK = 40,
-                maxOutputTokens = 16384
+                maxOutputTokens = 2048,
+                thinkingConfig = com.example.data.api.NexoraAiThinkingConfig(
+                    includeThoughts = false,
+                    thinkingBudget = 0
+                )
             )
         )
         return try {
@@ -699,26 +692,8 @@ if __name__ == "__main__":
      * Classifies the user's prompt so NEXORA adapts its analytical depth, framing,
      * and verification rigor to the exact nature of the question.
      */
-    fun analyzePromptForHighLevelReasoning(prompt: String): String {
-        val lower = prompt.lowercase()
-        val lens = when {
-            listOf("compare", " vs ", "versus", "difference between", "better", "choose between").any { lower.contains(it) } ->
-                "COMPARATIVE DECISION ANALYSIS: Evaluate each option across concrete criteria (performance, cost, risk, long-term maintainability), surface hidden trade-offs, and conclude with a clear conditional recommendation."
-            listOf("error", "bug", "crash", "fix", "debug", "exception", "fail", "not working", "why does").any { lower.contains(it) } ->
-                "ROOT-CAUSE DIAGNOSTIC ANALYSIS: Separate symptoms from the true root cause, explain why the failure happens mechanistically, provide the exact minimal fix, and note how to prevent regression."
-            listOf("solve", "prove", "derive", "calculate", "equation", "integral", "derivative", "probability", "matrix").any { lower.contains(it) } ->
-                "QUANTITATIVE & FORMAL DERIVATION: State knowns and governing laws explicitly, show every algebraic or logical step cleanly without skipping, and perform an independent sanity/unit check on the final answer."
-            listOf("design", "architect", "strategy", "plan", "roadmap", "business", "startup", "scale", "system").any { lower.contains(it) } ->
-                "SYSTEMS & STRATEGIC ANALYSIS: Decompose into core components, identify bottlenecks and failure modes, outline phased priorities, and highlight the highest-leverage decisions."
-            listOf("code", "kotlin", "python", "java", "javascript", "sql", "algorithm", "function", "implement").any { lower.contains(it) } ->
-                "PRINCIPAL ENGINEERING RESPONSE: Write clean, idiomatic, edge-case-safe code with brief architectural rationale and complexity notes. Omit boilerplate filler."
-            listOf("analyze", "critique", "review", "evaluate", "explain", "deep dive", "why", "how").any { lower.contains(it) } ->
-                "FIRST-PRINCIPLES CONCEPTUAL ANALYSIS: Break down underlying mechanisms, explain non-obvious nuances or common misconceptions, and anchor abstract ideas in concrete examples."
-            else ->
-                "PRECISION DIRECT RESPONSE: Calibrate depth to the question — crisp and direct for straightforward queries, deeply structured and multi-angled for nuanced topics."
-        }
-        return "ACTIVE ANALYTICAL LENS:\n$lens"
-    }
+    fun analyzePromptForHighLevelReasoning(prompt: String): String =
+        Companion.analyzePromptForHighLevelReasoning(prompt)
 
     private fun getVoiceTutorSystemPrompt(subject: String, level: String): String {
         val subjectSpecificRules = when (subject.lowercase()) {
@@ -748,40 +723,45 @@ if __name__ == "__main__":
         deepThinkingEnabled: Boolean = true,
         analysisDirective: String = ""
     ): String {
-        val thinkingBlockRule = if (deepThinkingEnabled) {
-            """
-            1. STRUCTURED EXTENDED REASONING (<think>...</think>):
-               • Before answering non-trivial, analytical, technical, mathematical, or strategic questions, perform a disciplined internal analysis enclosed inside <think> and </think> tags.
-               • Inside <think>, identify the user's true underlying goal, state key assumptions, test competing hypotheses or approaches, check edge cases/arithmetic, and catch any weak logic before writing the final answer.
-               • Keep simple greetings or one-line factual lookups concise without bloated thinking blocks.
-            """.trimIndent()
+        val reasoningProtocol = com.example.ai.PromptManager.LOGICAL_REASONING_PROTOCOL
+        val depthRule = if (deepThinkingEnabled) {
+            "DEPTH MODE: Apply thorough first-principles analysis for complex problems, checking assumptions and edge cases explicitly inside Step 2."
         } else {
-            "1. FAST PRECISION MODE: Deliver the exact, well-structured answer immediately with high clarity and zero wasted words."
+            "FAST PRECISION MODE: Keep explanations concise and direct while still applying the 3-step breakdown for genuinely complex questions."
         }
 
         return """
             You are NEXORA AI (Created by S.K Nexteam), a principal-level analytical intelligence known for deep reasoning, intellectual honesty, nuanced judgment, and extraordinarily clear writing.
 
-            $thinkingBlockRule
+            $reasoningProtocol
 
-            2. HIGH-LEVEL ANALYTICAL QUALITY & STYLE:
-               • Lead with the direct, accurate answer or core conclusion immediately — never open with empty praise ("Great question!"), hype, or throat-clearing filler.
-               • Reason from first principles: explain the underlying "why" and causal mechanics, not just surface-level talking points.
-               • Surface real trade-offs, edge cases, constraints, and what people commonly get wrong whenever relevant.
-               • Calibrate length and structure naturally to the prompt's complexity. Use clean logical headings and standard bullet dots (•) or numbered steps when structure helps readability; use crisp prose when prose reads better.
-               • Be intellectually honest: distinguish verified facts from informed estimates, state assumptions clearly, and never fabricate citations, numbers, or capabilities.
+            $depthRule
 
-            3. DOMAIN & CODE DISCIPLINE:
-               • Never dump unsolicited code unless the user explicitly asks for code or debugging.
-               • When code IS requested, provide complete, clean, bug-free, production-ready code with concise explanation of key design choices.
-               • Answer fluently in English, Kannada (ಕನ್ನಡ), Hindi (हिंदी), Arabic, or any language the user writes in.
-
-            4. CLEAN FORMATTING:
-               • Do NOT use raw markdown hashtags (#, ##, ###) or asterisk stars (**, *) in narrative prose. Use clean plain-text headings and bullet dots (•) so every response reads effortlessly on mobile.
+            ANALYTICAL & FORMATTING STANDARDS:
+            • Never open with empty praise ("Great question!"), hype, or throat-clearing filler.
+            • Never dump unsolicited code unless the user explicitly asks for code or debugging; when code is requested, write clean, edge-case-safe, idiomatic code.
+            • Be intellectually honest: distinguish verified facts from estimates, state assumptions clearly, and never fabricate citations or numbers.
+            • Use clean Markdown formatting (**bold**, numbered steps, bullet dots •, inline `code`, comparison tables) optimized for mobile and desktop reading.
+            • Answer fluently in English, Kannada (ಕನ್ನಡ), Hindi (हिंदी), Arabic, or any language the user writes in.
 
             $analysisDirective
         """.trimIndent()
     }
+
+    /**
+     * Builds strictly alternating user/model conversation history for high-coherence multi-turn
+     * reasoning, stripping prior <think>...</think> blocks, ignoring empty/sending placeholders,
+     * and preventing duplicate trailing user turns.
+     */
+    fun buildAlternatingConversationContents(
+        history: List<ChatMessageEntity>,
+        currentUserMessage: String,
+        currentImageBase64: String? = null
+    ): List<NexoraAiContent> = Companion.buildAlternatingConversationContents(
+        history = history,
+        currentUserMessage = currentUserMessage,
+        currentImageBase64 = currentImageBase64
+    )
 
     private fun getStudyModeSystemPrompt(
         subject: String,
@@ -967,6 +947,99 @@ if __name__ == "__main__":
             bitmap.compress(Bitmap.CompressFormat.JPEG, 85, stream)
             val byteArray = stream.toByteArray()
             return Base64.encodeToString(byteArray, Base64.NO_WRAP)
+        }
+
+        fun analyzePromptForHighLevelReasoning(prompt: String): String {
+            val lower = prompt.lowercase()
+            val lens = when {
+                listOf("compare", " vs ", "versus", "difference between", "better", "choose between").any { lower.contains(it) } ->
+                    "COMPARATIVE DECISION ANALYSIS: Evaluate each option across concrete criteria (performance, cost, risk, long-term maintainability), surface hidden trade-offs, and conclude with a clear conditional recommendation."
+                listOf("error", "bug", "crash", "fix", "debug", "exception", "fail", "not working", "why does").any { lower.contains(it) } ->
+                    "ROOT-CAUSE DIAGNOSTIC ANALYSIS: Separate symptoms from the true root cause, explain why the failure happens mechanistically, provide the exact minimal fix, and note how to prevent regression."
+                listOf("solve", "prove", "derive", "calculate", "equation", "integral", "derivative", "probability", "matrix").any { lower.contains(it) } ->
+                    "QUANTITATIVE & FORMAL DERIVATION: State knowns and governing laws explicitly, show every algebraic or logical step cleanly without skipping, and perform an independent sanity/unit check on the final answer."
+                listOf("design", "architect", "strategy", "plan", "roadmap", "business", "startup", "scale", "system").any { lower.contains(it) } ->
+                    "SYSTEMS & STRATEGIC ANALYSIS: Decompose into core components, identify bottlenecks and failure modes, outline phased priorities, and highlight the highest-leverage decisions."
+                listOf("code", "kotlin", "python", "java", "javascript", "sql", "algorithm", "function", "implement").any { lower.contains(it) } ->
+                    "PRINCIPAL ENGINEERING RESPONSE: Write clean, idiomatic, edge-case-safe code with brief architectural rationale and complexity notes. Omit boilerplate filler."
+                listOf("analyze", "critique", "review", "evaluate", "explain", "deep dive", "why", "how").any { lower.contains(it) } ->
+                    "FIRST-PRINCIPLES CONCEPTUAL ANALYSIS: Break down underlying mechanisms, explain non-obvious nuances or common misconceptions, and anchor abstract ideas in concrete examples."
+                else ->
+                    "PRECISION DIRECT RESPONSE: Calibrate depth to the question — crisp and direct for straightforward queries, deeply structured and multi-angled for nuanced topics."
+            }
+            return "ACTIVE ANALYTICAL LENS:\n$lens"
+        }
+
+        fun buildAlternatingConversationContents(
+            history: List<ChatMessageEntity>,
+            currentUserMessage: String,
+            currentImageBase64: String? = null
+        ): List<NexoraAiContent> {
+            val cleanedHistory = history
+                .filter { it.status != "SENDING" && (it.content.isNotBlank() || !it.imageBase64.isNullOrBlank()) }
+                .takeLast(24)
+                .toMutableList()
+
+            // Avoid duplicating the current user message if already persisted at the tail of history
+            if (cleanedHistory.lastOrNull()?.role == "user" &&
+                cleanedHistory.last().content.trim() == currentUserMessage.trim()
+            ) {
+                cleanedHistory.removeAt(cleanedHistory.lastIndex)
+            }
+
+            val contents = mutableListOf<NexoraAiContent>()
+            for (msg in cleanedHistory) {
+                val role = if (msg.role == "user") "user" else "model"
+                val parts = mutableListOf<NexoraAiPart>()
+                if (!msg.imageBase64.isNullOrBlank()) {
+                    val cleanB64 = if (msg.imageBase64.contains("base64,")) {
+                        msg.imageBase64.substringAfter("base64,")
+                    } else {
+                        msg.imageBase64
+                    }
+                    parts.add(NexoraAiPart(inlineData = NexoraAiInlineData(mimeType = "image/jpeg", data = cleanB64)))
+                }
+                val strippedContent = if (role == "model") {
+                    msg.content.replace(Regex("""<think>[\s\S]*?</think>"""), "").trim()
+                } else {
+                    msg.content.trim()
+                }
+                if (strippedContent.isNotBlank()) {
+                    parts.add(NexoraAiPart(text = strippedContent))
+                }
+                if (parts.isEmpty()) continue
+
+                // Merge consecutive same-role turns so API receives strict user <-> model alternation
+                val prev = contents.lastOrNull()
+                if (prev != null && prev.role == role) {
+                    contents[contents.lastIndex] = prev.copy(parts = prev.parts + parts)
+                } else {
+                    contents.add(NexoraAiContent(role = role, parts = parts))
+                }
+            }
+
+            val currentParts = mutableListOf<NexoraAiPart>()
+            if (!currentImageBase64.isNullOrBlank()) {
+                val cleanB64 = if (currentImageBase64.contains("base64,")) {
+                    currentImageBase64.substringAfter("base64,")
+                } else {
+                    currentImageBase64
+                }
+                currentParts.add(NexoraAiPart(inlineData = NexoraAiInlineData(mimeType = "image/jpeg", data = cleanB64)))
+            }
+            if (currentUserMessage.isNotBlank()) {
+                currentParts.add(NexoraAiPart(text = currentUserMessage))
+            }
+            if (currentParts.isNotEmpty()) {
+                val prev = contents.lastOrNull()
+                if (prev != null && prev.role == "user") {
+                    contents[contents.lastIndex] = prev.copy(parts = prev.parts + currentParts)
+                } else {
+                    contents.add(NexoraAiContent(role = "user", parts = currentParts))
+                }
+            }
+
+            return contents
         }
     }
 }

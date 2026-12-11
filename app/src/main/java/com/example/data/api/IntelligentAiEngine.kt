@@ -14,6 +14,34 @@ import java.util.Locale
 object IntelligentAiEngine {
 
     fun generateAnswer(prompt: String, systemPrompt: String = "", subject: String = "General"): String {
+        val core = generateCoreAnswer(prompt, subject)
+        val wantsDeepThinking = systemPrompt.contains("<think>", ignoreCase = true)
+        if (wantsDeepThinking && !core.contains("<think>")) {
+            val thinkingTrace = buildStructuredThinkingTrace(prompt.trim(), subject)
+            return "<think>\n$thinkingTrace\n</think>\n\n$core"
+        }
+        return core
+    }
+
+    private fun buildStructuredThinkingTrace(prompt: String, subject: String): String {
+        val lower = prompt.lowercase(Locale.ROOT)
+        val domain = when {
+            isExplicitCodingRequest(lower) -> "Software Engineering & Code Synthesis"
+            lower.contains("compare") || lower.contains("vs ") || lower.contains("difference") -> "Comparative Systems Analysis"
+            lower.contains("solve") || lower.contains("calculate") || lower.any { it in listOf('+', '=', '^') } -> "Quantitative & Mathematical Derivation"
+            lower.contains("plan") || lower.contains("roadmap") || lower.contains("strategy") -> "Strategic Planning & Execution Design"
+            subject.isNotBlank() && !subject.equals("General", ignoreCase = true) -> "$subject Domain Reasoning"
+            else -> "First-Principles Analytical Synthesis"
+        }
+        val focusSnippet = prompt.take(90).replace("\n", " ")
+        return """
+            1. Intent Decomposition: Analyzing query ("$focusSnippet") under $domain.
+            2. Constraint Verification: Checking for directness, accuracy, edge cases, and clear formatting (avoiding fluff or unrequested code).
+            3. Structural Synthesis: Organizing into a direct executive takeaway, logical core mechanics, and actionable next steps.
+        """.trimIndent()
+    }
+
+    private fun generateCoreAnswer(prompt: String, subject: String): String {
         val trimmed = prompt.trim()
         val lower = trimmed.lowercase(Locale.ROOT)
 

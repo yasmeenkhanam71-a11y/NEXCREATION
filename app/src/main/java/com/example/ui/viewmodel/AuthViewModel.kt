@@ -95,10 +95,10 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
         }
     }
 
-    fun googleSignIn(name: String = "Google User", email: String = "") {
+    fun googleSignIn(name: String = "Google User", email: String = "", avatarUrl: String = "") {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
-            val res = authRepository.googleSignIn(name, email)
+            val res = authRepository.googleSignIn(name, email, avatarUrl)
             if (res.isSuccess) {
                 _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = null)
             } else {
@@ -132,6 +132,9 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
     fun hasActiveSession(): Boolean = authRepository.hasActiveSession()
 
     fun getRememberedAccountHint(): Pair<String, String> = authRepository.getRememberedAccountHint()
+
+    fun getRecognizedDeviceAccounts(): List<com.example.auth.RecognizedDeviceAccount> =
+        authRepository.getRecognizedDeviceAccounts()
 
     fun resetPassword(email: String, newPass: String) {
         viewModelScope.launch {
@@ -231,8 +234,34 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
         }
     }
 
+    fun isSecretVipConfigured(): Boolean = authRepository.isSecretVipConfigured()
+
+    fun isEnvSecretVipConfigured(): Boolean = authRepository.isEnvSecretVipConfigured()
+
+    fun activateFirstRunSecretVip(
+        email: String,
+        password: String,
+        onResult: (Boolean, String) -> Unit = { _, _ -> }
+    ) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            val res = authRepository.activateFirstRunSecretVip(email, password)
+            if (res.isSuccess) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    successMessage = "Lifetime Secret VIP activated! Unlimited access unlocked."
+                )
+                onResult(true, "Lifetime Secret VIP activated! Unlimited access unlocked.")
+            } else {
+                val err = res.exceptionOrNull()?.message ?: "Could not activate Secret VIP."
+                _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = err)
+                onResult(false, err)
+            }
+        }
+    }
+
     fun activateSecretFreeUpgrade(onResult: (Boolean, String) -> Unit = { _, _ -> }) {
-        onResult(false, "Please activate an upgrade plan using a verified payment reference.")
+        onResult(false, "Sign in with your Secret VIP email & password or verify a payment reference.")
     }
 
     fun getTrialStatus(): com.example.data.repository.UserTrialStatus {

@@ -40,6 +40,9 @@ interface ChatDao {
     @Query("UPDATE chat_conversations SET title = :newTitle, updatedAt = :updatedAt WHERE id = :conversationId AND userId = :userId")
     suspend fun updateTitle(conversationId: Long, userId: Long, newTitle: String, updatedAt: Long = System.currentTimeMillis())
 
+    @Query("UPDATE chat_conversations SET mode = :mode, updatedAt = :updatedAt WHERE id = :conversationId AND userId = :userId")
+    suspend fun updateMode(conversationId: Long, userId: Long, mode: String, updatedAt: Long = System.currentTimeMillis())
+
     @Query("DELETE FROM chat_conversations WHERE id = :conversationId AND userId = :userId")
     suspend fun deleteConversation(conversationId: Long, userId: Long)
 

@@ -189,7 +189,7 @@ fun NexoraLabsScreen(
     val prismAssets by platformViewModel.prismAssets.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Prism Reports", "Live Experiments")
+    val tabs = listOf("Research Papers", "Live Sandbox", "Experiment Studio", "Innovation Tracker")
     var selectedCategory by remember { mutableStateOf("All") }
     var activeReport by remember { mutableStateOf<LabsResearchReport?>(null) }
 
@@ -402,7 +402,8 @@ fun NexoraLabsScreen(
                     )
                 }
 
-                if (selectedTab == 0) {
+                when (selectedTab) {
+                    0 -> {
                     item(key = "labs_cat_chips") {
                         Row(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -480,7 +481,8 @@ fun NexoraLabsScreen(
                             }
                         }
                     }
-                } else {
+                    }
+                    1 -> {
                     // Experiment 1: Drawdown & Recovery Simulator
                     item(key = "exp_drawdown") {
                         val expId = "exp_drawdown_lab"
@@ -659,6 +661,25 @@ fun NexoraLabsScreen(
                                     }
                                 )
                             }
+                        }
+                    }
+                    }
+                    2 -> {
+                        item(key = "labs_experiment_studio") {
+                            LabsExperimentStudioSection(
+                                savedLog = labsStates["exp_studio_log"]?.userNotes ?: "",
+                                onSaveExperimentLog = { log -> platformViewModel.saveLabNote("exp_studio_log", log) },
+                                onAskAiResearchAssistant = onDiscussInChat
+                            )
+                        }
+                    }
+                    else -> {
+                        item(key = "labs_innovation_tracker") {
+                            LabsInnovationTrackerSection(
+                                labsStates = labsStates,
+                                onVoteGraduation = { id -> platformViewModel.voteLabGraduation(id) },
+                                onAskAiResearchAssistant = onDiscussInChat
+                            )
                         }
                     }
                 }

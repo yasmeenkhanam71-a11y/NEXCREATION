@@ -11,6 +11,7 @@ import com.example.data.api.NexoraAiContent
 import com.example.data.api.NexoraAiGenerationConfig
 import com.example.data.api.NexoraAiPart
 import com.example.data.api.NexoraAiRequest
+import com.example.data.api.NexoraAiThinkingConfig
 import com.example.data.api.textOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -129,12 +130,21 @@ data class NexarvisExecutionResult(
 object NexarvisCommandParser {
 
     private val wakePrefixRegex = Regex(
-        pattern = "^(?:hey|ok|okay|yo|hello|hi)?\\s*(?:nexarvis|jarvis|command\\s+cent(?:er|re)|system)[,:;\\-\\s]+",
+        pattern = "^(?:hey|ok|okay|yo|hello|hi)?\\s*(?:nexarvis|jarvis|nexora|nexlive|command\\s+cent(?:er|re)|system)[,:;\\-\\s]+",
+        option = RegexOption.IGNORE_CASE
+    )
+    private val politePrefixRegex = Regex(
+        pattern = "^(?:please|can you|could you|would you|will you|kindly|i want to|i want you to)\\s+",
         option = RegexOption.IGNORE_CASE
     )
 
     fun stripWakePhrase(raw: String): String {
-        return raw.trim().replace(wakePrefixRegex, "").trim()
+        var result = raw.trim()
+        repeat(2) {
+            result = result.replace(wakePrefixRegex, "").trim()
+            result = result.replace(politePrefixRegex, "").trim()
+        }
+        return result
     }
 
     fun parse(rawInput: String): NexarvisIntent {
@@ -174,18 +184,23 @@ object NexarvisCommandParser {
             val disable = lower.contains("off") || lower.contains("stop") || lower.contains("disable") || lower.contains("cancel")
             return NexarvisIntent.SetStrobe(!disable)
         }
-        if (lower.contains("flashlight") || lower.contains("torch") || lower.contains("illumination") || Regex("\\blights?\\b").containsMatchIn(lower)) {
+        if (lower.contains("flashlight") || lower.contains("flash light") || lower.contains("torch") || lower.contains("illumination") ||
+            (Regex("\\blights?\\b").containsMatchIn(lower) && (lower.contains("turn") || lower.contains("switch") || lower.contains("on") || lower.contains("off")))
+        ) {
             return when {
-                lower.contains("off") || lower.contains("disable") || lower.contains("kill") || lower.contains("close") ->
+                lower.contains("off") || lower.contains("disable") || lower.contains("kill") || lower.contains("close") || lower.contains("stop") ->
                     NexarvisIntent.SetFlashlight(false)
-                lower.contains("on") || lower.contains("enable") || lower.contains("activate") || lower.contains("engage") ->
+                lower.contains("on") || lower.contains("enable") || lower.contains("activate") || lower.contains("engage") || lower.contains("start") ->
                     NexarvisIntent.SetFlashlight(true)
                 else -> NexarvisIntent.ToggleFlashlight
             }
         }
 
         // 4. Audio & Volume
-        if (lower.contains("mute") || lower.contains("silence audio") || lower.contains("quiet")) {
+        if (lower.contains("unmute")) {
+            return NexarvisIntent.SetVolumePercent(70)
+        }
+        if (lower.contains("mute") || lower.contains("silence audio") || lower == "quiet" || lower == "silence") {
             return NexarvisIntent.MuteAudio
         }
         if (lower.contains("max volume") || lower.contains("full volume") || lower.contains("volume max") || lower.contains("maximum volume")) {
@@ -197,17 +212,27 @@ object NexarvisCommandParser {
             val pct = volumePercentMatch.groupValues[1].toIntOrNull()?.coerceIn(0, 100) ?: 50
             return NexarvisIntent.SetVolumePercent(pct)
         }
-        if (lower.contains("volume up") || lower.contains("louder") || lower.contains("increase volume") || lower.contains("raise volume")) {
+        if (lower.contains("volume up") || lower.contains("louder") ||
+            lower.contains("increase volume") || lower.contains("increase the volume") ||
+            lower.contains("raise volume") || lower.contains("raise the volume") ||
+            lower.contains("turn up volume") || lower.contains("turn up the volume") ||
+            lower.contains("turn volume up") || lower.contains("turn the volume up")
+        ) {
             return NexarvisIntent.AdjustVolume(+20)
         }
-        if (lower.contains("volume down") || lower.contains("quieter") || lower.contains("decrease volume") || lower.contains("lower volume")) {
+        if (lower.contains("volume down") || lower.contains("quieter") ||
+            lower.contains("decrease volume") || lower.contains("decrease the volume") ||
+            lower.contains("lower volume") || lower.contains("lower the volume") ||
+            lower.contains("turn down volume") || lower.contains("turn down the volume") ||
+            lower.contains("turn volume down") || lower.contains("turn the volume down")
+        ) {
             return NexarvisIntent.AdjustVolume(-20)
         }
 
         // 5. RAM / Cache Optimization & Screen WakeLock
         if (lower.contains("optimize ram") || lower.contains("boost ram") || lower.contains("boost memory") ||
             lower.contains("clean memory") || lower.contains("clear cache") || lower.contains("memory sweep") ||
-            lower.contains("purge cache")
+            lower.contains("purge cache") || lower.contains("free up ram")
         ) {
             return NexarvisIntent.OptimizeMemory
         }
@@ -225,18 +250,23 @@ object NexarvisCommandParser {
         // 7. System Diagnostics / Telemetry / Time
         if (lower.contains("status report") || lower.contains("diagnostic") || lower.contains("system check") ||
             lower.contains("system status") || lower.contains("telemetry") || lower.contains("sitrep") ||
-            lower.contains("how are systems") || lower == "status"
+            lower.contains("how are systems") || lower == "status" || lower.contains("device status")
         ) {
             return NexarvisIntent.SystemDiagnostics
         }
         if (lower.contains("battery") && !lower.contains("setting")) {
             return NexarvisIntent.BatteryStatus
         }
-        if ((lower.contains("memory") || Regex("\\bram\\b").containsMatchIn(lower) || lower.contains("storage")) && !lower.contains("optimize")) {
+        if ((lower.contains("memory") || Regex("\\bram\\b").containsMatchIn(lower) || lower.contains("storage")) &&
+            !lower.contains("optimize") && !lower.contains("explain") && !lower.contains("what is")
+        ) {
             return NexarvisIntent.MemoryStatus
         }
-        if (lower.contains("what time") || lower.contains("current time") || lower.contains("mission clock") ||
-            lower.contains("what date") || lower.contains("today's date") || lower == "time" || lower == "date"
+        if (lower.contains("what time") || lower.contains("what's the time") || lower.contains("whats the time") ||
+            lower.contains("tell me the time") || lower.contains("current time") || lower.contains("time now") ||
+            lower.contains("mission clock") || lower.contains("what date") || lower.contains("what's the date") ||
+            lower.contains("today's date") || lower.contains("todays date") || lower.contains("what day is") ||
+            lower == "time" || lower == "date"
         ) {
             return NexarvisIntent.TimeAndDate
         }
@@ -262,7 +292,7 @@ object NexarvisCommandParser {
         // 9. Android System Settings
         if (lower.contains("wifi") || lower.contains("wi-fi")) return NexarvisIntent.OpenSettings("wifi")
         if (lower.contains("bluetooth")) return NexarvisIntent.OpenSettings("bluetooth")
-        if (lower.contains("display setting") || lower.contains("brightness setting")) return NexarvisIntent.OpenSettings("display")
+        if (lower.contains("display setting") || lower.contains("brightness")) return NexarvisIntent.OpenSettings("display")
         if (lower.contains("sound setting")) return NexarvisIntent.OpenSettings("sound")
         if (lower.contains("battery setting")) return NexarvisIntent.OpenSettings("battery")
         if (lower.contains("notification setting")) return NexarvisIntent.OpenSettings("notifications")
@@ -457,7 +487,7 @@ object NexarvisCommandParser {
 
     private fun parseTimerIntent(text: String): NexarvisIntent.SetTimer? {
         val lower = text.lowercase(Locale.US)
-        if (!lower.contains("timer") && !lower.contains("countdown")) return null
+        if (!lower.contains("timer") && !lower.contains("countdown") && !lower.contains("remind me in")) return null
 
         val match = Regex("(\\d+)\\s*(hour|hours|hr|hrs|minute|minutes|min|mins|second|seconds|sec|secs)").find(lower)
             ?: return null
@@ -494,28 +524,31 @@ object NexarvisCommandParser {
     private fun parseModuleNavigation(lower: String): NexarvisIntent.OpenModule? {
         val hasNavVerb = lower.startsWith("open ") || lower.startsWith("go to ") ||
             lower.startsWith("switch to ") || lower.startsWith("launch ") ||
-            lower.startsWith("show ") || lower.startsWith("enter ")
+            lower.startsWith("show ") || lower.startsWith("enter ") ||
+            lower.startsWith("start ") || lower.startsWith("take me to ")
         if (!hasNavVerb) return null
 
         val moduleMap = listOf(
+            listOf("nexlive", "live voice", "voice conversation", "voice mode") to ("voice_conversation" to "NexLive Voice"),
+            listOf("code academy", "coding academy", "code studio", "ide") to ("code_academy" to "Code Academy"),
             listOf("flashcard", "study deck") to ("flashcards" to "Flashcards Studio"),
             listOf("camera", "vision", "ocr", "scan text") to ("camera_vision" to "Camera & Vision OCR"),
-            listOf("prism", "crypto", "wallet") to ("nexora_prism" to "NEXORA Prism"),
-            listOf("tools", "converter") to ("nexora_tools" to "NEXORA Tools"),
+            listOf("prism", "crypto", "wallet", "market") to ("nexora_prism" to "NEXORA Prism"),
+            listOf("tools", "quick tool", "converter") to ("nexora_tools" to "NEXORA Tools"),
             listOf("solution") to ("nexora_solutions" to "NEXORA Solutions"),
             listOf("labs", "research") to ("nexora_labs" to "NEXORA Labs"),
-            listOf("academy", "textbook") to ("nexora_academy" to "NEXORA Academy"),
+            listOf("academy", "textbook", "science") to ("nexora_academy" to "NEXORA Academy"),
             listOf("device control", "hardware") to ("device_control" to "Device Controller"),
             listOf("automation", "workflow") to ("automation_studio" to "Automation Studio"),
-            listOf("code studio", "ide") to ("code_studio" to "Code Studio"),
             listOf("python") to ("python_system" to "Python System"),
-            listOf("image studio", "image generator") to ("image_studio" to "Image Studio"),
-            listOf("video studio", "video generator") to ("video_studio" to "Video Studio"),
-            listOf("music studio", "music generator") to ("music_studio" to "Music Studio"),
+            listOf("prompt generator", "prompt studio", "create prompt") to ("prompt_generator" to "Prompt Generator"),
+            listOf("app builder", "website builder", "web builder") to ("app_web_studio" to "App & Website Builder"),
+            listOf("studio", "create center") to ("create_center" to "NEXORA Studio"),
             listOf("study hub", "study mode") to ("study_mode" to "Study Hub"),
-            listOf("office", "pdf") to ("office_tools" to "Office Suite"),
+            listOf("voice tutor") to ("voice_tutor" to "Voice Tutor"),
+            listOf("transcribe", "audio") to ("audio_transcribe" to "Audio Transcribe"),
+            listOf("date planner", "planner") to ("date_planner" to "Date Planner"),
             listOf("agent") to ("agent_mode" to "AI Agents"),
-            listOf("project") to ("project_workspace" to "Project Workspace"),
             listOf("file analysis", "files") to ("file_analysis" to "File Analysis"),
             listOf("ai chat", "chat") to ("chat" to "AI Chat"),
             listOf("dashboard", "home") to ("dashboard" to "Home Dashboard"),
@@ -1239,15 +1272,26 @@ class NexarvisCommandEngine(
                 parts = listOf(NexoraAiPart(text = systemInstruction))
             ),
             generationConfig = NexoraAiGenerationConfig(
-                temperature = 0.55f,
-                topP = 0.92f,
-                maxOutputTokens = 1024
+                temperature = 0.45f,
+                topP = 0.9f,
+                maxOutputTokens = 512,
+                thinkingConfig = NexoraAiThinkingConfig(
+                    includeThoughts = false,
+                    thinkingBudget = 0
+                )
             )
         )
 
-        val result = NexoraAiClient.generate(request, model = "gemini-3.5-flash")
+        val result = NexoraAiClient.generate(request, model = "gemini-2.5-flash")
         result.getOrNull()?.textOrNull()?.trim()?.takeIf { it.isNotBlank() }
-            ?: "NEXARVIS intelligence core processed your inquiry, $operatorName, though external uplink returned no payload. Local tactical directives, telemetry, hardware controls, calculations, and module routing remain 100% operational."
+            ?: run {
+                val errHint = result.exceptionOrNull()?.message?.take(90)
+                if (!errHint.isNullOrBlank()) {
+                    "NEXARVIS uplink issue ($errHint), $operatorName. All local hardware, timer, telemetry, calculation, and module commands remain 100% operational."
+                } else {
+                    "NEXARVIS intelligence core processed your inquiry, $operatorName, though external uplink returned no payload. Local tactical directives, telemetry, hardware controls, calculations, and module routing remain 100% operational."
+                }
+            }
     }
 
     private fun launchSystemTimer(seconds: Int, label: String): Boolean {

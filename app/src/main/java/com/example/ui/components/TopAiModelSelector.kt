@@ -1,12 +1,12 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,8 +14,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,12 +24,9 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,10 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,12 +42,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.ui.theme.FuturisticCyanAccent
-import com.example.ui.theme.FuturisticGoldDark
-import com.example.ui.theme.FuturisticGoldLight
 import com.example.ui.theme.FuturisticGoldPrimary
 import com.example.ui.theme.FuturisticPurpleAccent
 
@@ -72,96 +66,105 @@ data class AiModelInfo(
 val TOP_WORLD_AI_MODELS = listOf(
     AiModelInfo(
         id = "nexora-smart",
-        name = "NEXORA Smart",
-        provider = "NEXORA OS Core",
-        badge = "FLAGSHIP GENERALIST",
-        description = "Advanced general intelligence, multi-step problem solving, coding and synthesis.",
-        contextWindow = "1,000,000 Tokens",
+        name = "NEXORA Chat",
+        provider = "NEXORA Core",
+        badge = "GENERALIST",
+        description = "Fast everyday AI Chat, explanations, writing & coding.",
+        contextWindow = "1M Context",
         supportsThinking = true,
         supportsArtifacts = true,
-        isFlagship = true
+        isFlagship = false
     ),
     AiModelInfo(
         id = "nexora-reasoning",
-        name = "NEXORA Reasoning",
-        provider = "NEXORA OS Core",
-        badge = "DEEP CHAIN-OF-THOUGHT",
-        description = "Rigorous scientific deduction, mathematical proofs, logic decomposition and planning.",
-        contextWindow = "2,000,000 Tokens",
+        name = "NEXORA Reason",
+        provider = "NEXORA Pro",
+        badge = "DEEP LOGIC",
+        description = "Structured step-by-step analysis, proofs & planning.",
+        contextWindow = "2M Context",
         supportsThinking = true,
         supportsArtifacts = true,
         isFlagship = true
     ),
     AiModelInfo(
-        id = "nexora-fast",
-        name = "NEXORA Fast",
-        provider = "NEXORA OS Core",
-        badge = "SUB-SECOND REALTIME",
-        description = "Ultra low-latency generation for rapid ideation, coding assistance and instant chat.",
-        contextWindow = "1,000,000 Tokens",
-        supportsThinking = false,
-        supportsArtifacts = true,
-        isFlagship = false
-    ),
-    AiModelInfo(
-        id = "nexora-vision",
-        name = "NEXORA Vision",
-        provider = "NEXORA Multimodal",
-        badge = "MULTIMODAL & OCR",
-        description = "Comprehensive scene analysis, math OCR, document reading, UI layouts & video frames.",
-        contextWindow = "1,000,000 Tokens",
-        supportsThinking = false,
-        supportsArtifacts = true,
-        isFlagship = false
-    ),
-    AiModelInfo(
-        id = "nexora-creative",
-        name = "NEXORA Creative",
-        provider = "NEXORA Studio Engine",
-        badge = "CREATIVE & AUDIO",
-        description = "Evocative storytelling, screenplay drafting, musical lyrics, poetry & marketing copy.",
-        contextWindow = "1,000,000 Tokens",
-        supportsThinking = false,
-        supportsArtifacts = true,
-        isFlagship = false
+        id = "deepseek-r1",
+        name = "DeepSeek R1",
+        provider = "Reasoning Profile",
+        badge = "REASONING",
+        description = "Analytical, mathematical & technical problem solving.",
+        contextWindow = "128K Context",
+        supportsThinking = true,
+        supportsArtifacts = false,
+        isFlagship = true
     ),
     AiModelInfo(
         id = "claude-3-7-sonnet",
-        name = "Claude 3.7 Sonnet (Plugin)",
-        provider = "Anthropic Plugin",
-        badge = "HYBRID THINKING",
-        description = "Hybrid reasoning model via connected plugin adapter with dynamic thinking budget.",
+        name = "Claude 3.7",
+        provider = "Executive Profile",
+        badge = "EXECUTIVE",
+        description = "Nuanced synthesis, writing craft & architecture review.",
         contextWindow = "200K Context",
         supportsThinking = true,
         supportsArtifacts = true,
         isFlagship = true
     ),
     AiModelInfo(
+        id = "gemini-2.5-flash",
+        name = "Gemini 2.5 Flash",
+        provider = "Google Multimodal",
+        badge = "ULTRA FAST",
+        description = "Ultra-low-latency multimodal & web intelligence.",
+        contextWindow = "1M Context",
+        supportsThinking = true,
+        supportsArtifacts = true,
+        isFlagship = true
+    ),
+    AiModelInfo(
+        id = "nexora-code",
+        name = "NEXORA Code",
+        provider = "Principal Dev",
+        badge = "ENGINEERING",
+        description = "Algorithms, root-cause debugging & system design.",
+        contextWindow = "1M Context",
+        supportsThinking = true,
+        supportsArtifacts = true,
+        isFlagship = true
+    ),
+    AiModelInfo(
         id = "gpt-4o",
-        name = "GPT-4o Omnimodal (Plugin)",
-        provider = "OpenAI Plugin",
-        badge = "OMNIMODAL ADAPTER",
-        description = "Connected via OpenAI Plugin Adapter with integrated multimodal capabilities.",
+        name = "GPT-4o",
+        provider = "Omni Profile",
+        badge = "OMNI",
+        description = "Versatile generalist for research, strategy & ideation.",
         contextWindow = "128K Context",
         supportsThinking = false,
         supportsArtifacts = true,
-        isFlagship = false
+        isFlagship = true
     ),
     AiModelInfo(
-        id = "deepseek-r1",
-        name = "DeepSeek R1 (Plugin)",
-        provider = "DeepSeek Plugin",
-        badge = "OPEN REASONING",
-        description = "Connected via DeepSeek Plugin Adapter for open-weights chain-of-thought.",
-        contextWindow = "128K Context",
-        supportsThinking = true,
-        supportsArtifacts = false,
+        id = "nexora-assistant",
+        name = "NEXORA Vision",
+        provider = "Command Centre",
+        badge = "PRODUCTIVITY",
+        description = "Documents, visual analysis & executive daily briefings.",
+        contextWindow = "1M Context",
+        supportsThinking = false,
+        supportsArtifacts = true,
         isFlagship = false
     )
 )
 
+private val SelectorBg = Color(0xFF080D18)
+private val SelectorCardBg = Color(0xFF111B2D)
+private val SelectorCardActiveBg = Color(0xFF15233D)
+private val SelectorPrimaryBlue = Color(0xFF4778FF)
+private val SelectorCyan = Color(0xFF28C5F5)
+private val SelectorViolet = Color(0xFF7565FF)
+private val SelectorTextPrimary = Color(0xFFF5F7FF)
+private val SelectorTextSecondary = Color(0xFF929DB4)
+
 /**
- * Top World AI Model Picker Dialog with Claude & Nexora Smart AI selection
+ * Futuristic 2-column dark glass AI Model Selector Dialog with flagship badges & Arena shortcut.
  */
 @Composable
 fun TopAiModelSelectorDialog(
@@ -170,20 +173,22 @@ fun TopAiModelSelectorDialog(
     onOpenArena: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Card(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+                .fillMaxWidth(0.94f)
                 .testTag("top_ai_model_selector_dialog"),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF0E111C)),
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, FuturisticGoldPrimary.copy(alpha = 0.5f))
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = SelectorBg),
+            border = BorderStroke(1.dp, SelectorPrimaryBlue.copy(alpha = 0.45f))
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(18.dp)
             ) {
                 // Header
                 Row(
@@ -191,85 +196,130 @@ fun TopAiModelSelectorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Select Frontier AI Model",
+                            text = "NEXORA Intelligence Matrix",
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = SelectorTextPrimary
                             )
                         )
                         Text(
-                            text = "Anthropic Claude • NEXORA Neural • OpenAI • DeepSeek",
+                            text = "Select your active reasoning or chat profile",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                color = FuturisticGoldLight,
-                                fontSize = 10.sp
+                                color = SelectorTextSecondary,
+                                fontSize = 11.sp
                             )
                         )
                     }
 
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(SelectorCardBg)
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = "Close model selector",
+                            tint = SelectorTextPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                // Arena Mode Banner
-                Card(
+                // Arena Mode Quick Card
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
                             onDismiss()
                             onOpenArena()
-                        },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2035)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, FuturisticCyanAccent.copy(alpha = 0.4f))
+                        }
+                        .testTag("open_model_arena_button"),
+                    shape = RoundedCornerShape(16.dp),
+                    color = SelectorCardActiveBg,
+                    border = BorderStroke(1.dp, SelectorCyan.copy(alpha = 0.42f))
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CompareArrows, contentDescription = null, tint = FuturisticCyanAccent)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Brush.linearGradient(listOf(SelectorPrimaryBlue, SelectorCyan))
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Default.CompareArrows,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
                                     text = "Model Comparison Arena",
-                                    style = MaterialTheme.typography.labelMedium.copy(
+                                    style = MaterialTheme.typography.labelLarge.copy(
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = SelectorTextPrimary
                                     )
                                 )
                                 Text(
-                                    text = "Compare Claude 3.7 vs NEXORA 2.5 side-by-side",
+                                    text = "Benchmark AI Chat vs AI Reasoning side-by-side",
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        color = Color.LightGray,
+                                        color = SelectorTextSecondary,
                                         fontSize = 10.5.sp
-                                    )
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = FuturisticGoldPrimary, modifier = Modifier.size(18.dp))
+                        Icon(
+                            Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = FuturisticGoldPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                LazyColumn(
+                // 2-Column Glass Model Grid
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(380.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .height(388.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 4.dp)
                 ) {
                     items(TOP_WORLD_AI_MODELS) { model ->
-                        val isSelected = model.id == selectedModelId
+                        val isSelected = model.id.equals(selectedModelId, ignoreCase = true)
+                        val accentColor = when {
+                            model.supportsThinking -> SelectorViolet
+                            else -> SelectorCyan
+                        }
 
-                        Card(
+                        Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
@@ -277,105 +327,131 @@ fun TopAiModelSelectorDialog(
                                     onDismiss()
                                 }
                                 .testTag("model_item_${model.id}"),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected) Color(0xFF222842) else Color(0xFF131724)
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(
-                                if (isSelected) 1.5.dp else 1.dp,
-                                if (isSelected) FuturisticGoldPrimary else Color(0xFF242A3E)
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (isSelected) SelectorCardActiveBg else SelectorCardBg,
+                            border = BorderStroke(
+                                width = if (isSelected) 1.5.dp else 1.dp,
+                                color = if (isSelected) SelectorPrimaryBlue else Color(0xFF1F2B44)
                             )
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                    .padding(12.dp)
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = model.name,
-                                            style = MaterialTheme.typography.titleSmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (isSelected) FuturisticGoldPrimary else Color.White
-                                            )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(30.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(accentColor.copy(alpha = 0.2f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (model.supportsThinking) Icons.Default.Psychology else Icons.Default.Speed,
+                                            contentDescription = null,
+                                            tint = accentColor,
+                                            modifier = Modifier.size(17.dp)
                                         )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Surface(
-                                            shape = RoundedCornerShape(4.dp),
-                                            color = when {
-                                                model.provider.contains("Claude") -> FuturisticPurpleAccent.copy(alpha = 0.3f)
-                                                model.provider.contains("Google") -> FuturisticCyanAccent.copy(alpha = 0.3f)
-                                                else -> Color(0xFF2E3440)
-                                            }
-                                        ) {
-                                            Text(
-                                                text = model.badge,
-                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                                                style = MaterialTheme.typography.labelSmall.copy(
-                                                    fontSize = 8.5.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = when {
-                                                        model.provider.contains("Claude") -> FuturisticPurpleAccent
-                                                        model.provider.contains("Google") -> FuturisticCyanAccent
-                                                        else -> Color.LightGray
-                                                    }
-                                                )
-                                            )
-                                        }
                                     }
 
-                                    Spacer(modifier = Modifier.height(3.dp))
-
-                                    Text(
-                                        text = model.description,
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontSize = 11.5.sp,
-                                            color = Color.LightGray.copy(alpha = 0.85f)
-                                        ),
-                                        maxLines = 2
-                                    )
-
-                                    Spacer(modifier = Modifier.height(4.dp))
-
                                     Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Text(
-                                            text = "• ${model.contextWindow}",
-                                            fontSize = 10.sp,
-                                            color = FuturisticGoldLight
-                                        )
-                                        if (model.supportsThinking) {
-                                            Text(
-                                                text = "• Thinking (CoT)",
-                                                fontSize = 10.sp,
-                                                color = FuturisticCyanAccent
+                                        if (model.isFlagship) {
+                                            Icon(
+                                                imageVector = Icons.Default.WorkspacePremium,
+                                                contentDescription = "Flagship model",
+                                                tint = FuturisticGoldPrimary,
+                                                modifier = Modifier.size(16.dp)
                                             )
                                         }
-                                        if (model.supportsArtifacts) {
-                                            Text(
-                                                text = "• Artifacts 2.0",
-                                                fontSize = 10.sp,
-                                                color = Color(0xFFF9A8D4)
-                                            )
+                                        if (isSelected) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(20.dp)
+                                                    .clip(CircleShape)
+                                                    .background(SelectorPrimaryBlue),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.Check,
+                                                    contentDescription = "Selected",
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(13.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 }
 
-                                if (isSelected) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(24.dp)
-                                            .clip(CircleShape)
-                                            .background(FuturisticGoldPrimary),
-                                        contentAlignment = Alignment.Center
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                Text(
+                                    text = model.name,
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) SelectorCyan else SelectorTextPrimary
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+
+                                Spacer(modifier = Modifier.height(2.dp))
+
+                                Text(
+                                    text = model.provider,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        color = SelectorTextSecondary,
+                                        fontSize = 10.sp
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+
+                                Spacer(modifier = Modifier.height(6.dp))
+
+                                Text(
+                                    text = model.description,
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontSize = 11.sp,
+                                        lineHeight = 15.sp,
+                                        color = SelectorTextSecondary
+                                    ),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = accentColor.copy(alpha = 0.16f)
                                     ) {
-                                        Icon(Icons.Default.Check, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                                        Text(
+                                            text = model.badge,
+                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                                            fontSize = 8.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = accentColor
+                                        )
                                     }
+                                    Text(
+                                        text = model.contextWindow,
+                                        fontSize = 9.sp,
+                                        color = FuturisticCyanAccent.copy(alpha = 0.85f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }

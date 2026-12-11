@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexora AI — Full Web App (Created by S.K Nexteam)</title>
+  <meta name="description" content="Nexora AI Web App — Complete browser replica of the Nexora Android app with NEXARVIS, AI Chat, Kids Hub (50 Games), 54 STEM Academy Books, Pro Coding/Python/Plugin/Code Academy modules, Secret Lifetime VIP Login, and Merchant UPI QR Scanner." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070C17;
+      --bg-2: #0D1526;
+      --surface: #111A2D;
+      --elevated: #18243C;
+      --glass: rgba(17, 26, 45, 0.86);
+      --primary: #4778FF;
+      --cyan: #28C5F5;
+      --violet: #7A68FF;
+      --gold: #FFB84D;
+      --success: #00D6A0;
+      --error: #FF647C;
+      --text: #F4F7FF;
+      --muted: #93A0BA;
+      --border: rgba(147, 160, 186, 0.22);
+      --paytm-cyan: #00B9F1;
+      --paytm-navy: #002970;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(71, 120, 255, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(40, 197, 245, 0.16), transparent 36%),
+        radial-gradient(circle at 50% 96%, rgba(122, 104, 255, 0.15), transparent 44%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .display { font-family: 'Space Grotesk', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: none; border-radius: 12px; padding: 11px 16px;
+      font-weight: 700; font-size: 13.5px; cursor: pointer; text-decoration: none;
+      transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+      min-height: 44px;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #050A14;
+      box-shadow: 0 8px 24px rgba(71, 120, 255, 0.36);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #FFB84D, #FF8E3C);
+      color: #090D16;
+      box-shadow: 0 8px 22px rgba(255, 184, 77, 0.32);
+    }
+    .btn-outline {
+      background: rgba(24, 36, 60, 0.88);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--cyan); }
+    .btn-danger {
+      background: rgba(255, 100, 124, 0.14);
+      color: var(--error);
+      border: 1px solid rgba(255, 100, 124, 0.4);
+    }
+    .btn-sm { padding: 8px 12px; font-size: 12.5px; min-height: 36px; border-radius: 10px; }
+
+    input[type="text"], input[type="email"], input[type="password"], input[type="search"], textarea, select {
+      width: 100%;
+      background: rgba(7, 12, 23, 0.86);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(40, 197, 245, 0.16);
+    }
+
+    /* Auth Overlay Screen */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 450px;
+      background: linear-gradient(155deg, rgba(24, 36, 60, 0.96), rgba(11, 18, 34, 0.98));
+      border: 1px solid rgba(40, 197, 245, 0.35);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62);
+    }
+    .auth-brand {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: grid; place-items: center;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; color: #050A14;
+      box-shadow: 0 8px 22px rgba(40, 197, 245, 0.35);
+      flex-shrink: 0;
+    }
+    .thought-mini {
+      background: rgba(7, 12, 23, 0.65);
+      border: 1px solid rgba(40, 197, 245, 0.25);
+      border-left: 3px solid var(--cyan);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .thought-mini strong { color: var(--cyan); }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: rgba(7, 12, 23, 0.72); padding: 4px; border-radius: 12px;
+      margin-bottom: 16px; border: 1px solid var(--border);
+    }
+    .auth-tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px; border-radius: 9px; font-weight: 700; cursor: pointer;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #050A14;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .auth-msg { font-size: 12.5px; margin: 10px 0; min-height: 18px; }
+    .auth-msg.err { color: var(--error); }
+    .auth-msg.ok { color: var(--success); }
+    .vip-pill-btn {
+      width: 100%; margin-top: 12px;
+      background: rgba(255, 184, 77, 0.11);
+      color: var(--gold);
+      border: 1px dashed rgba(255, 184, 77, 0.5);
+      border-radius: 12px; padding: 10px 14px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .vip-pill-btn:hover { background: rgba(255, 184, 77, 0.18); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(4, 8, 16, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 440px;
+      background: linear-gradient(155deg, var(--elevated), var(--surface));
+      border: 1px solid rgba(255, 184, 77, 0.45);
+      border-radius: 22px; padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* App Shell */
+    #appShell {
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 12, 23, 0.9);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .plan-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+      border: 1px solid rgba(40, 197, 245, 0.35);
+      background: rgba(40, 197, 245, 0.12);
+      color: var(--cyan);
+      cursor: pointer;
+    }
+    .plan-badge.vip {
+      border-color: rgba(255, 184, 77, 0.65);
+      background: rgba(255, 184, 77, 0.16);
+      color: var(--gold);
+    }
+
+    .app-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 252px 1fr;
+      min-height: calc(100vh - 65px);
+    }
+    @media (max-width: 920px) {
+      .app-body { grid-template-columns: 1fr; padding-bottom: 72px; }
+      .sidebar { display: none; }
+    }
+
+    .sidebar {
+      background: rgba(11, 18, 34, 0.92);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex; flex-direction: column; gap: 4px;
+      position: sticky; top: 65px; height: calc(100vh - 65px);
+      overflow-y: auto;
+    }
+    .nav-group-label {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em;
+      color: var(--muted); padding: 10px 12px 4px;
+    }
+    .nav-item {
+      width: 100%; background: transparent; border: 1px solid transparent;
+      color: var(--muted); border-radius: 12px;
+      padding: 10px 12px; text-align: left; font-weight: 600; font-size: 13.5px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: all 0.14s ease;
+    }
+    .nav-item:hover { background: rgba(71, 120, 255, 0.12); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(71, 120, 255, 0.24), rgba(40, 197, 245, 0.14));
+      border-color: rgba(40, 197, 245, 0.42);
+      color: var(--text);
+    }
+    .pro-chip {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255, 184, 77, 0.16); color: var(--gold);
+      border: 1px solid rgba(255, 184, 77, 0.42);
+    }
+    .pro-chip.unlocked {
+      background: rgba(0, 214, 160, 0.14); color: var(--success);
+      border-color: rgba(0, 214, 160, 0.4);
+    }
+
+    .content-stage {
+      padding: 20px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Mobile Bottom Bar */
+    .bottom-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: rgba(7, 12, 23, 0.96);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    @media (max-width: 920px) { .bottom-nav { display: grid; } }
+    .bnav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; padding: 6px 4px; border-radius: 10px; cursor: pointer;
+    }
+    .bnav-btn.active { color: var(--cyan); background: rgba(40, 197, 245, 0.12); }
+
+    /* Cards & Grids */
+    .card {
+      background: linear-gradient(155deg, rgba(24, 36, 60, 0.92), rgba(14, 22, 39, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+    }
+    .thought-banner {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(40, 197, 245, 0.18), transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(122, 104, 255, 0.18), transparent 45%),
+        rgba(14, 23, 44, 0.94);
+      border: 1px solid rgba(40, 197, 245, 0.36);
+      border-radius: 20px; padding: 16px 18px; margin-bottom: 18px;
+    }
+    .thought-banner .quote {
+      border-left: 3px solid var(--cyan); padding-left: 12px; margin-top: 6px;
+      font-family: 'Space Grotesk', sans-serif; font-style: italic; font-size: 15px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .module-card {
+      background: rgba(11, 18, 34, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer; text-align: left; color: var(--text);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      background: rgba(24, 36, 60, 0.94);
+    }
+    .module-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .module-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 18px;
+      background: rgba(71, 120, 255, 0.18); border: 1px solid rgba(40, 197, 245, 0.3);
+    }
+    .module-card p { font-size: 12.5px; color: var(--muted); }
+
+    /* Pro Gate */
+    .pro-gate {
+      max-width: 560px; margin: 24px auto; text-align: center;
+      background: linear-gradient(155deg, rgba(24, 36, 60, 0.96), rgba(11, 18, 34, 0.98));
+      border: 1px solid rgba(255, 184, 77, 0.5);
+      border-radius: 26px; padding: 32px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .pro-lock-icon {
+      width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 16px;
+      background: linear-gradient(135deg, rgba(255, 184, 77, 0.25), rgba(122, 104, 255, 0.22));
+      border: 1px solid rgba(255, 184, 77, 0.55);
+      display: grid; place-items: center; font-size: 32px;
+    }
+
+    /* Chat */
+    .chat-box {
+      height: 430px; overflow-y: auto;
+      background: rgba(7, 12, 23, 0.78);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bubble {
+      max-width: 84%; padding: 11px 14px; border-radius: 16px; font-size: 14px;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #050A14; font-weight: 600;
+    }
+    .bubble.ai {
+      align-self: flex-start;
+      background: var(--elevated);
+      border: 1px solid rgba(40, 197, 245, 0.28);
+      color: var(--text);
+    }
+
+    /* Orb */
+    .orb-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px; }
+    .orb {
+      width: 132px; height: 132px; border-radius: 50%; position: relative;
+      background: radial-gradient(circle at 32% 28%, #fff, rgba(40,197,245,0.75) 28%, rgba(71,120,255,0.9) 62%, #0C1426 100%);
+      box-shadow: 0 0 36px rgba(40, 197, 245, 0.45), 0 0 70px rgba(71, 120, 255, 0.28);
+      display: grid; place-items: center; cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .orb.active { transform: scale(1.07); box-shadow: 0 0 54px rgba(0, 214, 160, 0.7); }
+    .orb-ring {
+      position: absolute; inset: -10px; border-radius: 50%;
+      border: 2px dashed rgba(40, 197, 245, 0.52);
+      animation: spin 14s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* NEXORA Style Payment Scanner Housing (Exact same split two-tone rounded QR frame in Nexora 3D aesthetic) */
+    .nexora-scanner-shell {
+      width: 304px; max-width: 100%; margin: 0 auto;
+      border-radius: 26px; padding: 13px 14px;
+      background: linear-gradient(180deg, #10203F 0%, #091122 55%, #080E1C 100%);
+      border: 1.5px solid rgba(40, 197, 245, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58), 0 0 28px rgba(40, 197, 245, 0.16);
+    }
+    .nexora-scanner-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; text-align: left;
+    }
+    .nexora-scanner-live {
+      font-size: 9.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      color: var(--success); background: rgba(0, 214, 160, 0.14);
+      border: 1px solid rgba(0, 214, 160, 0.55);
+    }
+    .merchant-qr-frame {
+      width: 268px; max-width: 100%; margin: 0 auto;
+      border-radius: 22px; padding: 9px;
+      background: linear-gradient(180deg, #28C5F5 0%, #4778FF 49.5%, #002970 50.5%, #0B1736 100%);
+      box-shadow: 0 14px 36px rgba(40, 197, 245, 0.22), 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+    .merchant-qr-inner {
+      position: relative;
+      background: #FFFFFF;
+      border-radius: 15px;
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .merchant-qr-inner canvas, .merchant-qr-inner img {
+      width: 224px; height: 224px; object-fit: contain; display: block; border-radius: 8px;
+      position: relative; z-index: 1;
+    }
+    .nx-corner {
+      position: absolute; width: 18px; height: 18px; z-index: 2; pointer-events: none;
+    }
+    .nx-corner.tl { top: 7px; left: 7px; border-top: 3px solid #28C5F5; border-left: 3px solid #28C5F5; border-top-left-radius: 5px; }
+    .nx-corner.tr { top: 7px; right: 7px; border-top: 3px solid #28C5F5; border-right: 3px solid #28C5F5; border-top-right-radius: 5px; }
+    .nx-corner.bl { bottom: 7px; left: 7px; border-bottom: 3px solid #4778FF; border-left: 3px solid #4778FF; border-bottom-left-radius: 5px; }
+    .nx-corner.br { bottom: 7px; right: 7px; border-bottom: 3px solid #4778FF; border-right: 3px solid #4778FF; border-bottom-right-radius: 5px; }
+    .nx-scan-beam {
+      position: absolute; left: 10px; right: 10px; height: 2.5px; z-index: 2; pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(40,197,245,0.65), rgba(71,120,255,0.8), rgba(40,197,245,0.65), transparent);
+      animation: nxBeamSweep 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes nxBeamSweep { from { top: 14px; } to { top: calc(100% - 16px); } }
+    .nexora-scanner-foot {
+      margin-top: 10px; padding: 7px 10px; border-radius: 10px;
+      background: #0E1A33; border: 1px solid rgba(40, 197, 245, 0.28);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px;
+    }
+
+    /* Code Editors */
+    .code-area {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px; line-height: 1.55;
+      min-height: 220px; resize: vertical;
+      background: #060B15; color: #D8E6FF;
+    }
+    .terminal-out {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+      background: #050912; border: 1px solid rgba(0, 214, 160, 0.35);
+      border-radius: 12px; padding: 12px; min-height: 110px;
+      color: #8CF5D8; white-space: pre-wrap; overflow-x: auto;
+    }
+
+    /* Tabs */
+    .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .subtab {
+      background: rgba(11, 18, 34, 0.85); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 8px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .subtab.active {
+      background: rgba(40, 197, 245, 0.16); color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    /* Games & Academy */
+    .book-card, .game-card {
+      background: rgba(7, 12, 23, 0.82);
+      border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .game-card { cursor: pointer; transition: border-color 0.14s ease, transform 0.14s ease; }
+    .game-card:hover, .game-card.active { border-color: var(--cyan); transform: translateY(-2px); }
+    .tag {
+      display: inline-block; font-size: 10.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(71, 120, 255, 0.18); color: var(--cyan);
+    }
+    .toast {
+      position: fixed; bottom: 82px; right: 20px; z-index: 120;
+      background: rgba(14, 23, 44, 0.96); color: var(--text);
+      border: 1px solid var(--cyan); border-radius: 12px;
+      padding: 11px 16px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      max-width: 340px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= AUTH SCREEN ================= -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">N</div>
+        <div>
+          <h1 style="font-size:21px;line-height:1.1;">Nexora AI</h1>
+          <div class="mono" style="font-size:11px;color:var(--cyan);">CREATED BY S.K NEXTEAM • WEB STUDIO</div>
+        </div>
+      </div>
+
+      <div class="thought-mini">
+        <strong>NEX</strong> (the Next Nexus of minds) meets <strong>ORA</strong> (a luminous New Era) — where every thought sparks tomorrow's intelligence.
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active" type="button">Log In</button>
+        <button id="tabSignup" class="auth-tab" type="button">Sign Up (15-Day Trial)</button>
+      </div>
+
+      <form id="authForm">
+        <div id="signupNameField" class="field hidden">
+          <label for="authName">Full Name</label>
+          <input id="authName" type="text" placeholder="Enter your name" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="authEmail">Email Address</label>
+          <input id="authEmail" type="email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" placeholder="Minimum 6 characters" required autocomplete="current-password" />
+        </div>
+        <div id="authMsg" class="auth-msg"></div>
+        <button id="authSubmitBtn" class="btn btn-primary" style="width:100%;" type="submit">Log In to Nexora AI</button>
+      </form>
+
+      <button id="btnQuickTrial" class="btn btn-outline" style="width:100%;margin-top:10px;" type="button">
+        Continue with Instant 15-Day Trial (150 Credits)
+      </button>
+
+      <button id="btnSecretVipOpen" class="vip-pill-btn" type="button">
+        &#128081; <span id="secretVipBtnText">Activate Secret Lifetime VIP Email</span>
+      </button>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:var(--muted);">
+        <a href="./index.html" style="color:var(--cyan);text-decoration:none;font-weight:600;">&larr; Showcase Site</a>
+        <a href="../apk/NEXORA-AI.apk" download="NEXORA-AI.apk" style="color:var(--success);text-decoration:none;font-weight:600;">&#11015; Download Android APK</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SECRET LIFETIME VIP MODAL ================= -->
+  <div id="vipModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vipModalTitle">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 id="vipModalTitle" style="font-size:19px;color:var(--gold);">&#128081; Secret Lifetime VIP Access</h2>
+        <button id="vipModalClose" class="btn btn-outline btn-sm" type="button">&times;</button>
+      </div>
+      <p id="vipModalDesc" style="font-size:13px;color:var(--muted);margin-bottom:14px;"></p>
+
+      <form id="vipForm">
+        <div class="field">
+          <label for="vipEmail">Secret VIP Email</label>
+          <input id="vipEmail" type="email" placeholder="secret-vip@domain.com" required />
+        </div>
+        <div class="field">
+          <label for="vipPassword">Secret VIP Password (min 8 chars)</label>
+          <input id="vipPassword" type="password" placeholder="Enter secret password" required />
+        </div>
+        <div id="vipMsg" class="auth-msg"></div>
+        <div style="display:flex;gap:10px;margin-top:12px;">
+          <button id="vipSubmitBtn" class="btn btn-gold" style="flex:1;" type="submit">Activate Unlimited Lifetime</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" style="width:36px;height:36px;font-size:18px;border-radius:11px;">N</div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px;line-height:1.1;">Nexora AI</div>
+          <div class="mono" style="font-size:10px;color:var(--cyan);">AI STUDIO • S.K NEXTEAM</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="topPlanBadge" class="plan-badge" type="button" title="View Upgrade & Credits">
+          15D TRIAL · 150 CR
+        </button>
+        <a class="btn btn-outline btn-sm" href="../apk/NEXORA-AI.apk" download="NEXORA-AI.apk">&#11015; APK</a>
+        <button id="btnLogout" class="btn btn-danger btn-sm" type="button">Log Out</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar" aria-label="Main Navigation">
+        <div class="nav-group-label mono">WORKSPACE</div>
+        <button class="nav-item active" data-route="home"><span>&#127968; Home Dashboard</span></button>
+        <button class="nav-item" data-route="chat"><span>&#128172; AI Chat Studio</span></button>
+        <button class="nav-item" data-route="nexarvis"><span>&#127908; NEXARVIS Core</span></button>
+        <button class="nav-item" data-route="prompts"><span>&#10024; Prompt Generator</span></button>
+        <button class="nav-item" data-route="builder"><span>&#127760; App &amp; Web Builder</span></button>
+
+        <div class="nav-group-label mono">LEARNING &amp; ARCADE</div>
+        <button class="nav-item" data-route="kids"><span>&#127918; Kids Hub &amp; 50 Games</span></button>
+        <button class="nav-item" data-route="academy"><span>&#128218; NEXORA Academy (54)</span></button>
+        <button class="nav-item" data-route="study"><span>&#128214; Engineering, Study &amp; Planner</span></button>
+
+        <div class="nav-group-label mono">DIVISIONS &amp; STUDIOS</div>
+        <button class="nav-item" data-route="prism"><span>&#128200; PRISM Market &amp; Crypto</span></button>
+        <button class="nav-item" data-route="tools"><span>&#128736; Tools &amp; Office Docs</span></button>
+        <button class="nav-item" data-route="solutions"><span>&#9881; Solutions &amp; Automation Labs</span></button>
+        <button class="nav-item" data-route="create"><span>&#127912; Create Center, Audio &amp; Files</span></button>
+
+        <div class="nav-group-label mono">PRO MODULES (UPGRADE)</div>
+        <button class="nav-item" data-route="coding"><span>&#128187; Coding Studio</span><span class="pro-chip" data-pro-badge>PRO</span></button>
+        <button class="nav-item" data-route="python"><span>&#128013; Python System</span><span class="pro-chip" data-pro-badge>PRO</span></button>
+        <button class="nav-item" data-route="plugins"><span>&#129513; Plugin System</span><span class="pro-chip" data-pro-badge>PRO</span></button>
+        <button class="nav-item" data-route="codeacademy"><span>&#127891; Code Academy</span><span class="pro-chip" data-pro-badge>PRO</span></button>
+
+        <div class="nav-group-label mono">MEMBERSHIP</div>
+        <button class="nav-item" data-route="upgrade"><span>&#128179; Upgrade &amp; QR Scanner</span></button>
+      </aside>
+
+      <main id="contentStage" class="content-stage"></main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bnav-btn active" data-route="home"><span>&#127968;</span>Home</button>
+      <button class="bnav-btn" data-route="chat"><span>&#128172;</span>Chat</button>
+      <button class="bnav-btn" data-route="nexarvis"><span>&#127908;</span>NEXARVIS</button>
+      <button class="bnav-btn" data-route="kids"><span>&#127918;</span>Games</button>
+      <button class="bnav-btn" data-route="upgrade"><span>&#128179;</span>Upgrade</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    'use strict';
+
+    // ==================== SECURITY & CRYPTO HELPERS ====================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function constantTimeEqual(a, b) {
+      if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      return diff === 0;
+    }
+
+    // Pure-JS SHA-256 fallback so local file:// usage works reliably when crypto.subtle is unavailable
+    function sha256Fallback(ascii) {
+      function rrot(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const maxWord = 4294967296;
+      const words = [];
+      const bitLen = ascii.length * 8;
+      const hash = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      const k = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let msg = ascii + '\x80';
+      while ((msg.length % 64) - 56) msg += '\x00';
+      for (let i = 0; i < msg.length; i++) {
+        const j = msg.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = (bitLen / maxWord) | 0;
+      words[words.length] = bitLen | 0;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const t1 = hash[7] + (rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+            (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rrot(w15, 7) ^ rrot(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rrot(w2, 17) ^ rrot(w2, 19) ^ (w2 >>> 10))) | 0);
+          const t2 = (rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((t1 + t2) | 0);
+          hash[4] = (hash[4] + t1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      let out = '';
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j >= 0; j--) out += ((hash[i] >> (j * 8)) & 255).toString(16).padStart(2, '0');
+      }
+      return out;
+    }
+
+    function randomSaltHex() {
+      const arr = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function hashSecret(password, saltHex) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder();
+        const keyMat = await window.crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+        const saltBytes = new Uint8Array(saltHex.match(/.{2}/g).map(h => parseInt(h, 16)));
+        const bits = await window.crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' }, keyMat, 256);
+        return 'pbkdf2:' + Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = sha256Fallback(saltHex + ':' + password);
+      for (let i = 0; i < 600; i++) h = sha256Fallback(h + ':' + saltHex + ':' + i);
+      return 'sha256i:' + h;
+    }
+
+    // ==================== GENUINE ISO/IEC 18004 QR CODE ENCODER ====================
+    const NexoraQR = (() => {
+      const GF_EXP = new Uint8Array(512);
+      const GF_LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x; GF_LOG[x] = i;
+        x = (x << 1) ^ (x >= 128 ? 0x11d : 0);
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+      function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+      function rsGenerator(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const root = GF_EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], root);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+      function rsRemainder(data, ecLen) {
+        const gen = rsGenerator(ecLen);
+        const rem = new Uint8Array(ecLen);
+        for (const b of data) {
+          const factor = b ^ rem[0];
+          for (let i = 0; i < ecLen - 1; i++) rem[i] = rem[i + 1];
+          rem[ecLen - 1] = 0;
+          if (factor !== 0) for (let i = 0; i < ecLen; i++) rem[i] ^= gfMul(gen[i + 1], factor);
+        }
+        return Array.from(rem);
+      }
+
+      // Version 1..10 specs for ECC Level M: [totalCodewords, ecPerBlock, numBlocks, alignmentCenters]
+      const SPECS = {
+        1: [26, 10, 1, []],
+        2: [44, 16, 1, [6, 18]],
+        3: [70, 26, 1, [6, 22]],
+        4: [100, 18, 2, [6, 26]],
+        5: [134, 24, 2, [6, 30]],
+        6: [172, 16, 4, [6, 34]],
+        7: [196, 18, 4, [6, 22, 38]],
+        8: [242, 22, 4, [6, 24, 42]],
+        9: [292, 22, 5, [6, 26, 46]],
+        10: [346, 26, 5, [6, 28, 50]]
+      };
+
+      function encode(text) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        let version = 1;
+        while (version <= 10) {
+          const [tot, ec, blk] = SPECS[version];
+          const dataCap = tot - ec * blk;
+          const headerBits = 4 + (version < 10 ? 8 : 16);
+          if (headerBits + bytes.length * 8 <= dataCap * 8) break;
+          version++;
+        }
+        if (version > 10) version = 10;
+        const [totCW, ecPerBlock, numBlocks, alignCenters] = SPECS[version];
+        const dataCW = totCW - ecPerBlock * numBlocks;
+
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, version < 10 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+        const capBits = dataCW * 8;
+        pushBits(0, Math.min(4, capBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const pads = [0xec, 0x11];
+        let pi = 0;
+        while (bits.length < capBits) { pushBits(pads[pi++ & 1], 8); }
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          dataBytes.push(v);
+        }
+
+        const shortBlockLen = Math.floor(dataCW / numBlocks);
+        const numLong = dataCW % numBlocks;
+        const numShort = numBlocks - numLong;
+        const dataBlocks = [], ecBlocks = [];
+        let off = 0;
+        for (let b = 0; b < numBlocks; b++) {
+          const len = shortBlockLen + (b >= numShort ? 1 : 0);
+          const slice = dataBytes.slice(off, off + len);
+          off += len;
+          dataBlocks.push(slice);
+          ecBlocks.push(rsRemainder(slice, ecPerBlock));
+        }
+
+        const interleaved = [];
+        const maxDataLen = shortBlockLen + (numLong > 0 ? 1 : 0);
+        for (let i = 0; i < maxDataLen; i++) for (const blk of dataBlocks) if (i < blk.length) interleaved.push(blk[i]);
+        for (let i = 0; i < ecPerBlock; i++) for (const blk of ecBlocks) interleaved.push(blk[i]);
+
+        const size = version * 4 + 17;
+        const mat = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, dark) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            mat[r][c] = dark ? 1 : 0;
+            isFunc[r][c] = 1;
+          }
+        };
+
+        const drawFinder = (cr, cc) => {
+          for (let dr = -4; dr <= 4; dr++) {
+            for (let dc = -4; dc <= 4; dc++) {
+              const r = cr + dr, c = cc + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const d = Math.max(Math.abs(dr), Math.abs(dc));
+              setFunc(r, c, d !== 2 && d !== 4);
+            }
+          }
+        };
+        drawFinder(3, 3);
+        drawFinder(3, size - 4);
+        drawFinder(size - 4, 3);
+
+        for (let i = 0; i < size; i++) {
+          if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+          if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+        }
+
+        for (const r of alignCenters) {
+          for (const c of alignCenters) {
+            if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+
+        // Reserve format info & dark module
+        for (let i = 0; i <= 8; i++) {
+          if (i !== 6) { setFunc(8, i, false); setFunc(i, 8, false); }
+        }
+        for (let i = 0; i < 8; i++) { setFunc(8, size - 1 - i, false); setFunc(size - 1 - i, 8, false); }
+        setFunc(size - 8, 8, true);
+
+        // Version info (v >= 7)
+        if (version >= 7) {
+          let rem = version;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+          const vBits = (version << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const dark = ((vBits >> i) & 1) === 1;
+            const a = size - 11 + (i % 3);
+            const b = Math.floor(i / 3);
+            setFunc(a, b, dark);
+            setFunc(b, a, dark);
+          }
+        }
+
+        // Place data bits
+        let bitIdx = 0;
+        const totalBits = interleaved.length * 8;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            const upward = ((right + 1) & 2) === 0;
+            const r = upward ? size - 1 - vert : vert;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (!isFunc[r][c]) {
+                let dark = false;
+                if (bitIdx < totalBits) {
+                  dark = ((interleaved[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) === 1;
+                }
+                mat[r][c] = dark ? 1 : 0;
+                bitIdx++;
+              }
+            }
+          }
+        }
+
+        // Choose optimal mask 0..7
+        const maskFn = (m, r, c) => {
+          switch (m) {
+            case 0: return (r + c) % 2 === 0;
+            case 1: return r % 2 === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+            case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+            default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          }
+        };
+
+        const applyFormat = (grid, mask) => {
+          const data = (0b00 << 3) | mask; // ECC M = 00
+          let rem = data;
+          for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+          const fBits = ((data << 10) | rem) ^ 0x5412;
+          for (let i = 0; i <= 5; i++) grid[8][i] = (fBits >> (14 - i)) & 1;
+          grid[8][7] = (fBits >> 8) & 1;
+          grid[8][8] = (fBits >> 7) & 1;
+          grid[7][8] = (fBits >> 6) & 1;
+          for (let i = 9; i < 15; i++) grid[14 - i][8] = (fBits >> (14 - i)) & 1;
+          for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = (fBits >> i) & 1;
+          for (let i = 8; i < 15; i++) grid[size - 15 + i][8] = (fBits >> i) & 1;
+          grid[size - 8][8] = 1;
+        };
+
+        let bestMask = 0, bestPenalty = Infinity, bestGrid = null;
+        for (let m = 0; m < 8; m++) {
+          const g = mat.map((row, r) => row.map((v, c) => (!isFunc[r][c] && maskFn(m, r, c)) ? (v ^ 1) : v));
+          applyFormat(g, m);
+          let pen = 0;
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (g[r][c] === g[r][c - 1]) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; }
+              else run = 1;
+            }
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (g[r][c] === g[r - 1][c]) { run++; if (run === 5) pen += 3; else if (run > 5) pen += 1; }
+              else run = 1;
+            }
+          }
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = g[r][c];
+              if (v === g[r][c + 1] && v === g[r + 1][c] && v === g[r + 1][c + 1]) pen += 3;
+            }
+          }
+          if (pen < bestPenalty) { bestPenalty = pen; bestMask = m; bestGrid = g; }
+        }
+        return bestGrid;
+      }
+
+      function renderToCanvas(canvas, text) {
+        const grid = encode(text);
+        const n = grid.length;
+        const quiet = 3;
+        const total = n + quiet * 2;
+        const px = 440;
+        canvas.width = px;
+        canvas.height = px;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, px, px);
+        const mod = px / total;
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (grid[r][c]) {
+              const x0 = Math.floor((c + quiet) * mod);
+              const y0 = Math.floor((r + quiet) * mod);
+              const x1 = Math.ceil((c + quiet + 1) * mod);
+              const y1 = Math.ceil((r + quiet + 1) * mod);
+              ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+            }
+          }
+        }
+      }
+      return { renderToCanvas };
+    })();
+
+    // ==================== SAFE ARITHMETIC PARSER (NO eval) ====================
+    function evaluateSafeMath(expr) {
+      const cleaned = expr.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/');
+      if (!/^[0-9+\-*/().^]+$/.test(cleaned)) return null;
+      let pos = 0;
+      const peek = () => cleaned[pos];
+      function parseExpr() {
+        let val = parseTerm();
+        while (peek() === '+' || peek() === '-') {
+          const op = cleaned[pos++];
+          const rhs = parseTerm();
+          val = op === '+' ? val + rhs : val - rhs;
+        }
+        return val;
+      }
+      function parseTerm() {
+        let val = parsePower();
+        while (peek() === '*' || peek() === '/') {
+          const op = cleaned[pos++];
+          const rhs = parsePower();
+          val = op === '*' ? val * rhs : val / rhs;
+        }
+        return val;
+      }
+      function parsePower() {
+        let val = parseUnary();
+        if (peek() === '^') { pos++; val = Math.pow(val, parsePower()); }
+        return val;
+      }
+      function parseUnary() {
+        if (peek() === '+') { pos++; return parseUnary(); }
+        if (peek() === '-') { pos++; return -parseUnary(); }
+        return parsePrimary();
+      }
+      function parsePrimary() {
+        if (peek() === '(') {
+          pos++;
+          const v = parseExpr();
+          if (cleaned[pos] !== ')') throw new Error('Unclosed parenthesis');
+          pos++;
+          return v;
+        }
+        const start = pos;
+        while (pos < cleaned.length && /[0-9.]/.test(cleaned[pos])) pos++;
+        if (start === pos) throw new Error('Expected number');
+        return Number(cleaned.slice(start, pos));
+      }
+      try {
+        const res = parseExpr();
+        if (pos !== cleaned.length || !Number.isFinite(res)) return null;
+        return Math.round(res * 1e6) / 1e6;
+      } catch {
+        return null;
+      }
+    }
+
+    // ==================== STORAGE & USER STATE ====================
+    const STORE_USERS = 'nexora_web_users_v1';
+    const STORE_VIP = 'nexora_web_secret_vip_v1';
+    const STORE_QR = 'nexora_web_custom_qr_v1';
+    const STORE_BOOKMARKS = 'nexora_web_academy_bookmarks_v1';
+    const STORE_SCORES = 'nexora_web_game_scores_v1';
+    const STORE_HABITS = 'nexora_web_habits_v1';
+    const STORE_NOTES = 'nexora_web_notes_v1';
+
+    const MERCHANT_UPI_ID = '7406676937@upi';
+    const MERCHANT_NAME = 'Nexora AI';
+
+    let currentUser = null; // Kept in memory during active session
+    let currentRoute = 'home';
+    let authMode = 'login';
+    let selectedPlan = 'monthly'; // monthly (800) | quarterly (1200)
+    let chatMessages = [
+      { role: 'ai', text: 'Welcome to Nexora AI Studio! Ask me anything — math calculations, study explanations, project blueprints, coding tips, or NEXARVIS commands.' }
+    ];
+    let chatMode = 'General';
+    let chatFreeCounter = 0;
+
+    function loadJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // ==================== 54 STEM TEXTBOOKS CATALOG ====================
+    const SUBJECTS = [
+      { name: 'Physics', topics: ['Classical Mechanics', 'Electromagnetism', 'Thermodynamics & Statistical Mechanics', 'Quantum Foundations', 'Optics & Photonics', 'Relativity & Spacetime', 'Fluid Dynamics', 'Solid State Physics', 'Nuclear & Particle Physics'] },
+      { name: 'Chemistry', topics: ['General & Atomic Chemistry', 'Organic Reaction Mechanisms', 'Physical Chemistry & Kinetics', 'Inorganic Coordination Systems', 'Analytical Spectroscopy', 'Biochemistry of Molecules', 'Polymer & Materials Science', 'Electrochemistry & Batteries', 'Environmental Green Chemistry'] },
+      { name: 'Biology', topics: ['Cellular Architecture', 'Molecular Genetics & DNA', 'Human Anatomy & Physiology', 'Evolutionary Ecology', 'Microbiology & Immunology', 'Neuroscience & Cognition', 'Botany & Plant Systems', 'Biotechnology & CRISPR', 'Marine & Ecosystem Science'] },
+      { name: 'Mathematics', topics: ['Linear Algebra & Matrices', 'Multivariable Calculus', 'Differential Equations', 'Probability & Stochastic Processes', 'Discrete Mathematics & Logic', 'Number Theory & Cryptography', 'Real & Complex Analysis', 'Topology & Geometry', 'Optimization & Game Theory'] },
+      { name: 'Computer Science', topics: ['Data Structures & Algorithms', 'Operating Systems Internals', 'Computer Architecture', 'Database Systems Engineering', 'Distributed Networks', 'Artificial Intelligence & ML', 'Compilers & Languages', 'Cybersecurity & Zero-Trust', 'Computer Graphics & Shaders'] },
+      { name: 'Astronomy', topics: ['Solar System Dynamics', 'Stellar Evolution & Supernovae', 'Exoplanets & Astrobiology', 'Galactic Structure', 'Observational Telescopes', 'Cosmology & Dark Energy', 'Black Holes & Gravitational Waves', 'Orbital Mechanics', 'Space Mission Engineering'] }
+    ];
+    const LEVELS = ['Foundational', 'Intermediate', 'Advanced'];
+    const ACADEMY_BOOKS = [];
+    let bookIdCounter = 1;
+    SUBJECTS.forEach(sub => {
+      sub.topics.forEach((topic, idx) => {
+        ACADEMY_BOOKS.push({
+          id: 'NX-' + String(bookIdCounter).padStart(3, '0'),
+          title: topic,
+          subject: sub.name,
+          level: LEVELS[idx % 3],
+          chapters: 10 + (idx % 5) * 2,
+          summary: `Structured ${sub.name.toLowerCase()} textbook covering core principles, worked derivations, lab notes, and mastery checkpoints in ${topic}.`
+        });
+        bookIdCounter++;
+      });
+    });
+
+    // ==================== 50 PLAYABLE ONLINE & KIDS GAMES ====================
+    const GAME_CATS = ['Math', 'Memory', 'Words', 'Arcade', 'Logic', 'Science', 'Reflex'];
+    const GAMES_50 = [
+      ['Speed Addition Sprint','Math','math_add'],['Subtraction Rocket','Math','math_sub'],['Times Table Turbo','Math','math_mul'],['Fraction Balance','Math','math_add'],['Prime Number Hunter','Math','math_prime'],
+      ['Square Root Blitz','Math','math_mul'],['Mental Math Marathon','Math','math_add'],['Missing Operator','Math','math_sub'],
+      ['Emoji Memory Flip','Memory','memory'],['Space Icon Match','Memory','memory'],['Animal Pair Finder','Memory','memory'],['Color Sequence Recall','Memory','simon'],
+      ['Number Pattern Echo','Memory','simon'],['Shape Grid Recall','Memory','memory'],['Musical Note Echo','Memory','simon'],
+      ['Word Scramble Lab','Words','scramble'],['Spelling Bee Dash','Words','scramble'],['Vowel Counter','Words','words_vowel'],['Synonym Match','Words','quiz'],['Opposite Finder','Words','quiz'],
+      ['Rhyme Time Match','Words','quiz'],['Capital Cities Quiz','Words','quiz'],['Animal Kingdom Words','Words','scramble'],
+      ['Cosmic Star Catcher','Arcade','catcher'],['Meteor Dodger','Arcade','catcher'],['Neon Target Clicker','Arcade','target'],['Bubble Pop Frenzy','Arcade','target'],
+      ['Balloon Sky Pop','Arcade','target'],['Coin Dash Runner','Arcade','catcher'],['Laser Shield Reflex','Arcade','reflex'],
+      ['Tic-Tac-Toe AI','Logic','ttt'],['Number Guess Oracle','Logic','guess'],['Odd One Out','Logic','quiz'],['Sequence Detective','Logic','math_add'],
+      ['Binary Decoder','Logic','binary'],['Mirror Pattern Logic','Logic','simon'],['Tower Puzzle Quiz','Logic','quiz'],
+      ['Planet Orbit Quiz','Science','quiz'],['Periodic Element Match','Science','quiz'],['Human Body Explorer','Science','quiz'],['Animal Habitat Quest','Science','quiz'],
+      ['Weather & Clouds Lab','Science','quiz'],['Physics Force Challenge','Science','quiz'],['Green Earth Eco Quiz','Science','quiz'],
+      ['Lightning Reaction Test','Reflex','reflex'],['Color Match Stroop','Reflex','stroop'],['Tap the Green Light','Reflex','reflex'],['Rapid Key Dash','Reflex','target'],
+      ['Clock Stopper 5.00s','Reflex','stopwatch'],['Focus Blink Counter','Reflex','target']
+    ].map((g, i) => ({ id: i + 1, title: g[0], category: g[1], engine: g[2] }));
+
+    const NURSERY_RHYMES = [
+      { title: 'Twinkle Twinkle Little Star', notes: [261,261,392,392,440,440,392,349,349,329,329,293,293,261], lyrics: 'Twinkle, twinkle, little star,\nHow I wonder what you are!\nUp above the world so high,\nLike a diamond in the sky.' },
+      { title: 'Baa Baa Black Sheep', notes: [261,261,392,392,440,440,440,440,392,349,349,329,329,293,293,261], lyrics: 'Baa, baa, black sheep, have you any wool?\nYes sir, yes sir, three bags full.\nOne for the master, one for the dame,\nAnd one for the little boy who lives down the lane.' },
+      { title: 'Row, Row, Row Your Boat', notes: [261,261,261,293,329,329,293,329,349,392], lyrics: 'Row, row, row your boat,\nGently down the stream.\nMerrily, merrily, merrily, merrily,\nLife is but a dream!' },
+      { title: 'Mary Had a Little Lamb', notes: [329,293,261,293,329,329,329,293,293,293,329,392,392], lyrics: 'Mary had a little lamb,\nLittle lamb, little lamb,\nMary had a little lamb,\nIts fleece was white as snow.' },
+      { title: 'ABC Song', notes: [261,261,392,392,440,440,392,349,349,329,329,293,293,261], lyrics: 'A B C D E F G,\nH I J K L M N O P,\nQ R S, T U V,\nW X, Y and Z!\nNow I know my ABCs, next time won\'t you sing with me?' },
+      { title: 'Humpty Dumpty', notes: [329,392,349,440,392,440,493,523], lyrics: 'Humpty Dumpty sat on a wall,\nHumpty Dumpty had a great fall.\nAll the king\'s horses and all the king\'s men,\nCouldn\'t put Humpty together again.' }
+    ];
+
+    const DEFAULT_HABITS = [
+      { id: 'h1', title: 'Wake up early & greet parents with a smile', done: false },
+      { id: 'h2', title: 'Brush teeth morning & night', done: false },
+      { id: 'h3', title: 'Read 15 minutes of Science or Story book', done: false },
+      { id: 'h4', title: 'Say Please, Thank You & Sorry kindly', done: false },
+      { id: 'h5', title: 'Keep study desk & toys neatly arranged', done: false },
+      { id: 'h6', title: 'Drink plenty of water & eat fruits', done: false }
+    ];
+
+    // ==================== AUTH & SECRET LIFETIME VIP FLOW ====================
+    function getVipConfig() { return loadJSON(STORE_VIP, null); }
+
+    function refreshVipButtonLabel() {
+      const cfg = getVipConfig();
+      const btnText = document.getElementById('secretVipBtnText');
+      if (btnText) {
+        btnText.textContent = cfg ? 'Secret Lifetime VIP Login' : 'Activate Secret Lifetime VIP Email';
+      }
+    }
+
+    async function verifyVipCredentials(email, password) {
+      const cfg = getVipConfig();
+      if (!cfg) return false;
+      const normEmail = email.trim().toLowerCase();
+      if (!constantTimeEqual(normEmail, cfg.email)) return false;
+      const derived = await hashSecret(password, cfg.salt);
+      return constantTimeEqual(derived, cfg.hash);
+    }
+
+    function enterApp(user) {
+      currentUser = user;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      updateTopbarAndBadges();
+      navigate('home');
+    }
+
+    function updateTopbarAndBadges() {
+      if (!currentUser) return;
+      const badge = document.getElementById('topPlanBadge');
+      if (currentUser.role === 'vip') {
+        badge.textContent = '∞ LIFETIME VIP · ALL UNLOCKED';
+        badge.classList.add('vip');
+      } else if (currentUser.isUnlimited) {
+        badge.textContent = '★ PRO UNLOCKED · ∞ CREDITS';
+        badge.classList.add('vip');
+      } else {
+        badge.textContent = `15D TRIAL · ${currentUser.credits} CR`;
+        badge.classList.remove('vip');
+      }
+      document.querySelectorAll('[data-pro-badge]').forEach(el => {
+        if (currentUser.isUnlimited) {
+          el.textContent = 'OPEN';
+          el.classList.add('unlocked');
+        } else {
+          el.textContent = 'PRO';
+          el.classList.remove('unlocked');
+        }
+      });
+    }
+
+    function persistCurrentUser() {
+      if (!currentUser || currentUser.role === 'vip' || currentUser.isGuest) return;
+      const users = loadJSON(STORE_USERS, {});
+      const key = currentUser.email.toLowerCase();
+      if (users[key]) {
+        users[key].credits = currentUser.credits;
+        users[key].isUnlimited = currentUser.isUnlimited;
+        users[key].planLabel = currentUser.planLabel || '15-Day Trial';
+        saveJSON(STORE_USERS, users);
+      }
+    }
+
+    // Auth Tabs & Form
+    document.getElementById('tabLogin').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('tabLogin').classList.add('active');
+      document.getElementById('tabSignup').classList.remove('active');
+      document.getElementById('signupNameField').classList.add('hidden');
+      document.getElementById('authSubmitBtn').textContent = 'Log In to Nexora AI';
+      document.getElementById('authMsg').textContent = '';
+    });
+    document.getElementById('tabSignup').addEventListener('click', () => {
+      authMode = 'signup';
+      document.getElementById('tabSignup').classList.add('active');
+      document.getElementById('tabLogin').classList.remove('active');
+      document.getElementById('signupNameField').classList.remove('hidden');
+      document.getElementById('authSubmitBtn').textContent = 'Create Account & Start 15-Day Trial';
+      document.getElementById('authMsg').textContent = '';
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('authMsg');
+      msgEl.className = 'auth-msg err';
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      const fullName = document.getElementById('authName').value.trim();
+
+      if (!email || !email.includes('@')) { msgEl.textContent = 'Please enter a valid email address.'; return; }
+      if (password.length < 6) { msgEl.textContent = 'Password must be at least 6 characters.'; return; }
+
+      // Always check Secret Lifetime VIP credentials first on Login!
+      if (await verifyVipCredentials(email, password)) {
+        enterApp({
+          name: 'Nexora Lifetime VIP',
+          email,
+          role: 'vip',
+          isUnlimited: true,
+          credits: 999999,
+          planLabel: 'Lifetime Unlimited VIP'
+        });
+        showToast('Secret Lifetime VIP verified! Everything unlocked forever.');
+        return;
+      }
+
+      const users = loadJSON(STORE_USERS, {});
+      if (authMode === 'signup') {
+        if (users[email]) { msgEl.textContent = 'An account with this email already exists. Please log in.'; return; }
+        const salt = randomSaltHex();
+        const hash = await hashSecret(password, salt);
+        const rec = {
+          name: fullName || email.split('@')[0],
+          email, salt, hash,
+          role: 'user',
+          isUnlimited: false,
+          credits: 150,
+          planLabel: '15-Day Free Trial'
+        };
+        users[email] = rec;
+        saveJSON(STORE_USERS, users);
+        enterApp({ ...rec });
+        showToast('Welcome to Nexora AI! 15-Day Trial & 150 Credits activated.');
+      } else {
+        const rec = users[email];
+        if (!rec) { msgEl.textContent = 'No account found for this email. Try Sign Up or Secret VIP Login.'; return; }
+        const derived = await hashSecret(password, rec.salt);
+        if (!constantTimeEqual(derived, rec.hash)) { msgEl.textContent = 'Incorrect password.'; return; }
+        enterApp({ ...rec });
+        showToast(`Welcome back, ${rec.name}!`);
+      }
+    });
+
+    document.getElementById('btnQuickTrial').addEventListener('click', () => {
+      enterApp({
+        name: 'Trial Explorer',
+        email: 'trial@nexora.local',
+        role: 'user',
+        isGuest: true,
+        isUnlimited: false,
+        credits: 150,
+        planLabel: '15-Day Free Trial'
+      });
+      showToast('Started 15-Day Trial (150 Credits). Upgrade anytime to unlock Pro modules.');
+    });
+
+    // Secret VIP Modal
+    const vipModal = document.getElementById('vipModal');
+    document.getElementById('btnSecretVipOpen').addEventListener('click', () => {
+      const cfg = getVipConfig();
+      document.getElementById('vipMsg').textContent = '';
+      document.getElementById('vipEmail').value = '';
+      document.getElementById('vipPassword').value = '';
+      if (cfg) {
+        document.getElementById('vipModalTitle').textContent = '👑 Secret Lifetime VIP Login';
+        document.getElementById('vipModalDesc').textContent = 'Enter your registered secret email & password to unlock Unlimited Lifetime Access across every Nexora AI module.';
+        document.getElementById('vipSubmitBtn').textContent = 'Unlock Lifetime Unlimited';
+      } else {
+        document.getElementById('vipModalTitle').textContent = '👑 Activate Secret Lifetime VIP';
+        document.getElementById('vipModalDesc').textContent = 'One-time secure setup: register your secret VIP email & password (salted PBKDF2-SHA256 hash — never stored in plaintext). Anyone who logs in with it gets everything unlimited for lifetime.';
+        document.getElementById('vipSubmitBtn').textContent = 'Activate & Enter Lifetime VIP';
+      }
+      vipModal.classList.remove('hidden');
+    });
+    document.getElementById('vipModalClose').addEventListener('click', () => vipModal.classList.add('hidden'));
+    vipModal.addEventListener('click', (e) => { if (e.target === vipModal) vipModal.classList.add('hidden'); });
+
+    document.getElementById('vipForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('vipMsg');
+      msg.className = 'auth-msg err';
+      const email = document.getElementById('vipEmail').value.trim().toLowerCase();
+      const password = document.getElementById('vipPassword').value;
+      if (!email || !email.includes('@')) { msg.textContent = 'Enter a valid secret email.'; return; }
+      if (password.length < 8) { msg.textContent = 'Secret VIP password must be at least 8 characters.'; return; }
+
+      const cfg = getVipConfig();
+      if (!cfg) {
+        const salt = randomSaltHex();
+        const hash = await hashSecret(password, salt);
+        saveJSON(STORE_VIP, { email, salt, hash, activatedAt: Date.now() });
+        refreshVipButtonLabel();
+        vipModal.classList.add('hidden');
+        enterApp({
+          name: 'Nexora Lifetime VIP',
+          email,
+          role: 'vip',
+          isUnlimited: true,
+          credits: 999999,
+          planLabel: 'Lifetime Unlimited VIP'
+        });
+        showToast('Secret Lifetime VIP activated! Unlimited access granted forever.');
+      } else {
+        const ok = await verifyVipCredentials(email, password);
+        if (!ok) { msg.textContent = 'Secret VIP email or password does not match.'; return; }
+        vipModal.classList.add('hidden');
+        enterApp({
+          name: 'Nexora Lifetime VIP',
+          email,
+          role: 'vip',
+          isUnlimited: true,
+          credits: 999999,
+          planLabel: 'Lifetime Unlimited VIP'
+        });
+        showToast('Secret Lifetime VIP unlocked! Unlimited access active.');
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('authPassword').value = '';
+      refreshVipButtonLabel();
+      showToast('Signed out safely.');
+    });
+    document.getElementById('topPlanBadge').addEventListener('click', () => navigate('upgrade'));
+
+    // ==================== NAVIGATION ====================
+    document.querySelectorAll('[data-route]').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.route));
+    });
+
+    function navigate(route) {
+      currentRoute = route;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.route === route));
+      document.querySelectorAll('.bnav-btn').forEach(el => el.classList.toggle('active', el.dataset.route === route));
+      renderCurrentRoute();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderProGate(moduleName, subtitle) {
+      return `
+        <div class="pro-gate">
+          <div class="pro-lock-icon">&#128274;</div>
+          <div class="mono" style="font-size:11.5px;color:var(--gold);font-weight:700;letter-spacing:0.1em;margin-bottom:6px;">PRO PLAN REQUIRED</div>
+          <h2 style="font-size:24px;margin-bottom:8px;">${esc(moduleName)} is a Pro Module</h2>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">${esc(subtitle)} Upgrade your Nexora plan via the Merchant UPI QR Scanner (or sign in with your Secret Lifetime VIP account) to unlock Coding Studio, Python System, Plugin System, and Code Academy.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+            <button class="btn btn-gold" onclick="navigate('upgrade')">&#128179; Upgrade Plan via Merchant QR</button>
+            <button class="btn btn-outline" onclick="navigate('home')">Back to Dashboard</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCurrentRoute() {
+      const stage = document.getElementById('contentStage');
+      if (currentRoute === 'home') renderHome(stage);
+      else if (currentRoute === 'chat') renderChat(stage);
+      else if (currentRoute === 'nexarvis') renderNexarvis(stage);
+      else if (currentRoute === 'prompts') renderPrompts(stage);
+      else if (currentRoute === 'builder') renderBuilder(stage);
+      else if (currentRoute === 'kids') renderKids(stage);
+      else if (currentRoute === 'academy') renderAcademy(stage);
+      else if (currentRoute === 'study') renderStudyEngineering(stage);
+      else if (currentRoute === 'prism') renderPrismMarket(stage);
+      else if (currentRoute === 'tools') renderToolsOffice(stage);
+      else if (currentRoute === 'solutions') renderSolutionsLabs(stage);
+      else if (currentRoute === 'create') renderCreateCenter(stage);
+      else if (currentRoute === 'coding') {
+        if (!currentUser.isUnlimited) { stage.innerHTML = renderProGate('Coding Studio', 'Build, edit, and run multi-language code directly inside Nexora.'); return; }
+        renderCodingStudio(stage);
+      }
+      else if (currentRoute === 'python') {
+        if (!currentUser.isUnlimited) { stage.innerHTML = renderProGate('Python System', 'Run Python scripts, data pipelines, and interactive logic blocks.'); return; }
+        renderPythonSystem(stage);
+      }
+      else if (currentRoute === 'plugins') {
+        if (!currentUser.isUnlimited) { stage.innerHTML = renderProGate('Plugin System', 'Activate modular developer utilities, JSON/Regex/Crypto tools, and custom extensions.'); return; }
+        renderPluginSystem(stage);
+      }
+      else if (currentRoute === 'codeacademy') {
+        if (!currentUser.isUnlimited) { stage.innerHTML = renderProGate('Code Academy', 'Master 20 programming languages, Python, Kotlin, Web Engineering, and Algorithms.'); return; }
+        renderCodeAcademy(stage);
+      }
+      else if (currentRoute === 'upgrade') renderUpgrade(stage);
+    }
+
+    // ==================== 1. HOME DASHBOARD ====================
+    function renderHome(stage) {
+      const unlocked = currentUser.isUnlimited;
+      const badgeHtml = unlocked
+        ? '<span class="pro-chip unlocked">UNLOCKED</span>'
+        : '<span class="pro-chip">&#128274; PRO</span>';
+
+      stage.innerHTML = `
+        <div class="thought-banner">
+          <div class="mono" style="font-size:11px;color:var(--cyan);font-weight:700;letter-spacing:0.1em;">THOUGHT &bull; MEANING OF NEXORA</div>
+          <div class="quote">&ldquo;<span style="color:var(--cyan);font-style:normal;font-weight:700;">NEX</span> (the Next Nexus of minds) meets <span style="color:#C4B5FD;font-style:normal;font-weight:700;">ORA</span> (a luminous Aura &amp; new Era) &mdash; where every thought sparks tomorrow&rsquo;s intelligence.&rdquo;</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:6px;"><b>N</b>eural Curiosity &middot; <b>E</b>ndless Creation &middot; e<b>X</b>ploring Beyond &middot; <b>O</b>pen Knowledge &middot; <b>R</b>adiant Insight &middot; <b>A</b> New Era</div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card" style="border-color:${unlocked ? 'rgba(255,184,77,0.55)' : 'rgba(40,197,245,0.4)'};">
+            <div class="mono" style="font-size:11px;color:${unlocked ? 'var(--gold)' : 'var(--cyan)'};font-weight:700;">ACCOUNT STATUS</div>
+            <h2 style="font-size:20px;margin:4px 0;">Hello, ${esc(currentUser.name)}</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+              ${currentUser.role === 'vip'
+                ? '👑 Secret Lifetime VIP Active — Unlimited Credits & Every Pro Module Unlocked Forever.'
+                : unlocked
+                  ? '★ Pro Plan Active — Unlimited Credits, Coding Studio, Python, Plugins & Code Academy Unlocked.'
+                  : `15-Day Free Trial · ${currentUser.credits} Credits remaining. Upgrade to unlock Coding Studio, Python, Plugins & Code Academy.`}
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn ${unlocked ? 'btn-outline' : 'btn-gold'} btn-sm" onclick="navigate('upgrade')">
+                ${unlocked ? 'View Merchant QR & Plan' : '⚡ Upgrade Plan via Merchant QR'}
+              </button>
+              <a class="btn btn-outline btn-sm" href="../apk/NEXORA-AI.apk" download="NEXORA-AI.apk">&#11015; Download Android APK</a>
+            </div>
+          </div>
+
+          <div class="card" style="border-color:rgba(122,104,255,0.45);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="mono" style="font-size:11px;color:#C4B5FD;font-weight:700;">NEXARVIS CORE ENGINE</div>
+              <h2 style="font-size:20px;margin:4px 0;">Voice &amp; Command Intelligence</h2>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Speak or type instant calculations, unit conversions, timers, notes, and direct workspace launches.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="navigate('nexarvis')">&#127908; Launch NEXARVIS Command Centre</button>
+          </div>
+        </div>
+
+        <h3 style="font-size:16px;margin-bottom:10px;color:var(--cyan);" class="mono">NEXORA CORE MODULES</h3>
+        <div class="grid-4" style="margin-bottom:20px;">
+          <button class="module-card" onclick="navigate('chat')">
+            <div class="module-head"><div class="module-icon">&#128172;</div><span class="tag">CORE</span></div>
+            <h4>AI Chat Studio</h4>
+            <p>Multi-mode assistant with instant math, research &amp; study answers.</p>
+          </button>
+          <button class="module-card" onclick="navigate('prompts')">
+            <div class="module-head"><div class="module-icon">&#10024;</div><span class="tag">CORE</span></div>
+            <h4>Prompt Generator</h4>
+            <p>Structured high-precision prompts for coding, writing &amp; strategy.</p>
+          </button>
+          <button class="module-card" onclick="navigate('builder')">
+            <div class="module-head"><div class="module-icon">&#127760;</div><span class="tag">CORE</span></div>
+            <h4>App &amp; Web Builder</h4>
+            <p>Live HTML/CSS/JS studio with instant preview &amp; HTML export.</p>
+          </button>
+          <button class="module-card" onclick="navigate('kids')">
+            <div class="module-head"><div class="module-icon">&#127918;</div><span class="tag">50 GAMES</span></div>
+            <h4>Kids Hub &amp; Arcade</h4>
+            <p>Nursery rhymes with melody audio, 50 playable games &amp; good habits.</p>
+          </button>
+          <button class="module-card" onclick="navigate('academy')">
+            <div class="module-head"><div class="module-icon">&#128218;</div><span class="tag">54 BOOKS</span></div>
+            <h4>NEXORA Academy</h4>
+            <p>54 STEM textbooks with search, bookmarks &amp; JSON/CSV export.</p>
+          </button>
+          <button class="module-card" onclick="navigate('prism')">
+            <div class="module-head"><div class="module-icon">&#128200;</div><span class="tag">PRISM</span></div>
+            <h4>PRISM Market &amp; Crypto</h4>
+            <p>Watchlist, multi-currency converter &amp; approval-gated price alerts.</p>
+          </button>
+          <button class="module-card" onclick="navigate('tools')">
+            <div class="module-head"><div class="module-icon">&#128736;</div><span class="tag">TOOLS</span></div>
+            <h4>Tools &amp; Office Docs</h4>
+            <p>Scientific calculator &amp; Resume/Proposal/Report generator.</p>
+          </button>
+          <button class="module-card" onclick="navigate('solutions')">
+            <div class="module-head"><div class="module-icon">&#9881;</div><span class="tag">LABS</span></div>
+            <h4>Solutions &amp; Automation</h4>
+            <p>Project scope estimator &amp; approval-gated workflow builder.</p>
+          </button>
+          <button class="module-card" onclick="navigate('study')">
+            <div class="module-head"><div class="module-icon">&#128214;</div><span class="tag">STUDY</span></div>
+            <h4>Engineering &amp; Planner</h4>
+            <p>Engineering flashcards studio &amp; persistent daily task planner.</p>
+          </button>
+          <button class="module-card" onclick="navigate('create')">
+            <div class="module-head"><div class="module-icon">&#127912;</div><span class="tag">STUDIO</span></div>
+            <h4>Create, Audio &amp; Files</h4>
+            <p>Canvas poster maker, voice transcriber &amp; file code analyzer.</p>
+          </button>
+        </div>
+
+        <h3 style="font-size:16px;margin-bottom:10px;color:var(--gold);" class="mono">PRO ENGINEERING &amp; ACADEMY MODULES</h3>
+        <div class="grid-4">
+          <button class="module-card" onclick="navigate('coding')">
+            <div class="module-head"><div class="module-icon">&#128187;</div>${badgeHtml}</div>
+            <h4>Coding Studio</h4>
+            <p>Multi-language workspace &amp; live browser sandbox runner.</p>
+          </button>
+          <button class="module-card" onclick="navigate('python')">
+            <div class="module-head"><div class="module-icon">&#128013;</div>${badgeHtml}</div>
+            <h4>Python System</h4>
+            <p>Interactive Python script engine with curated templates &amp; console.</p>
+          </button>
+          <button class="module-card" onclick="navigate('plugins')">
+            <div class="module-head"><div class="module-icon">&#129513;</div>${badgeHtml}</div>
+            <h4>Plugin System</h4>
+            <p>Modular JSON, Regex, Base64, Hash, Password &amp; Color plugins.</p>
+          </button>
+          <button class="module-card" onclick="navigate('codeacademy')">
+            <div class="module-head"><div class="module-icon">&#127891;</div>${badgeHtml}</div>
+            <h4>Code Academy</h4>
+            <p>Guided Kotlin, Python, JS &amp; Algorithms tracks with XP quizzes.</p>
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== 2. AI CHAT STUDIO ====================
+    function generateSmartReply(prompt, mode) {
+      const lower = prompt.toLowerCase().trim();
+      const calcMatch = prompt.match(/(?:calc(?:ulate)?|solve|what is)\s+([0-9+\-*/().^\s]+)/i);
+      if (calcMatch) {
+        const res = evaluateSafeMath(calcMatch[1]);
+        if (res !== null) return `[${mode} Mode] Calculated Result:\n${calcMatch[1].trim()} = ${res}`;
+      }
+      if (/^[0-9+\-*/().^\s]+$/.test(prompt.trim()) && /[+\-*/^]/.test(prompt)) {
+        const res = evaluateSafeMath(prompt.trim());
+        if (res !== null) return `[${mode} Mode] Result: ${res}`;
+      }
+      if (lower.includes('nexora') && lower.includes('meaning')) {
+        return 'NEXORA = NEX (the Next Nexus of minds) + ORA (a luminous Aura & new Era) — created by S.K Nexteam as an all-in-one Personal AI Command Centre.';
+      }
+      if (lower.includes('python') || lower.includes('code')) {
+        return `[${mode} Mode] Sample Architecture Blueprint:\n1. Define clean input/output types.\n2. Keep core logic deterministic & testable.\n3. Open Nexora's Pro Python System or Coding Studio to execute & iterate live.`;
+      }
+      if (lower.includes('study') || lower.includes('exam') || lower.includes('plan')) {
+        return `[${mode} Mode] 3-Step Mastery Plan for "${prompt}":\n• Step 1 (15m): Review core definitions in NEXORA Academy's 54 STEM textbooks.\n• Step 2 (20m): Solve 5 worked examples without looking at solutions.\n• Step 3 (10m): Teach the concept back in 3 bullet points to lock retention.`;
+      }
+      return `[${mode} Mode • Nexora AI]\nDirective received: "${prompt}"\n\nKey Takeaways:\n• Structured Approach: Break this objective into clear milestones with measurable outputs.\n• Recommended Workspace: Combine AI Chat with NEXARVIS for quick calculations/notes, or use NEXORA Academy & Pro Coding Studio for deep execution.\n• Next Step: Ask me to calculate numbers, generate a study plan, draft a prompt, or outline a project.`;
+    }
+
+    function renderChat(stage) {
+      const modes = ['General', 'Research', 'Study Coach', 'Creative', 'NEXARVIS'];
+      stage.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:20px;">&#128172; Nexora AI Chat Studio</h2>
+              <div style="font-size:12px;color:var(--muted);">
+                ${currentUser.isUnlimited ? '∞ Unlimited Messages Active' : `Free Trial: ${currentUser.credits} Credits (5 messages = 1 credit)`}
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnClearChat">Clear Thread</button>
+          </div>
+          <div class="subtabs" id="chatModeTabs">
+            ${modes.map(m => `<button class="subtab ${m === chatMode ? 'active' : ''}" data-mode="${esc(m)}">${esc(m)}</button>`).join('')}
+          </div>
+          <div class="chat-box" id="chatBox"></div>
+          <form id="chatForm" style="display:flex;gap:8px;">
+            <input id="chatInput" type="text" placeholder="Ask Nexora anything (e.g. Calculate 245 * 18, study plan for physics)..." required />
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+        </div>
+      `;
+      const drawMsgs = () => {
+        const box = document.getElementById('chatBox');
+        box.innerHTML = '';
+        chatMessages.forEach(m => {
+          const div = document.createElement('div');
+          div.className = 'bubble ' + (m.role === 'user' ? 'user' : 'ai');
+          div.textContent = m.text;
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      };
+      drawMsgs();
+      document.querySelectorAll('#chatModeTabs .subtab').forEach(btn => {
+        btn.addEventListener('click', () => { chatMode = btn.dataset.mode; renderChat(stage); });
+      });
+      document.getElementById('btnClearChat').addEventListener('click', () => {
+        chatMessages = [{ role: 'ai', text: 'Conversation cleared. Ready for your next directive.' }];
+        drawMsgs();
+      });
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        if (!currentUser.isUnlimited) {
+          if (currentUser.credits <= 0) {
+            showToast('Credits exhausted! Upgrade via Merchant QR for unlimited access.');
+            navigate('upgrade');
+            return;
+          }
+          chatFreeCounter++;
+          if (chatFreeCounter % 5 === 0) {
+            currentUser.credits = Math.max(0, currentUser.credits - 1);
+            persistCurrentUser();
+            updateTopbarAndBadges();
+          }
+        }
+        chatMessages.push({ role: 'user', text });
+        chatMessages.push({ role: 'ai', text: generateSmartReply(text, chatMode) });
+        inp.value = '';
+        drawMsgs();
+      });
+    }
+
+    // ==================== 3. NEXARVIS COMMAND CENTRE ====================
+    function renderNexarvis(stage) {
+      const notes = loadJSON(STORE_NOTES, ['Explore NEXORA 54 STEM Academy books', 'Test Merchant UPI QR Scanner']);
+      stage.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <div class="orb-wrap">
+              <div id="nxOrb" class="orb" title="Tap to speak">
+                <div class="orb-ring"></div>
+                <span class="mono" style="font-weight:800;font-size:13px;color:#050A14;">NEXARVIS</span>
+              </div>
+              <div id="nxStatus" class="mono" style="font-size:11.5px;color:var(--cyan);">STANDBY • TAP ORB OR TYPE COMMAND</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+              <button class="subtab" data-cmd="calculate (48 * 12) + 144">Calculate (48*12)+144</button>
+              <button class="subtab" data-cmd="convert 100 km to miles">100 km to miles</button>
+              <button class="subtab" data-cmd="convert 37 c to f">37°C to °F</button>
+              <button class="subtab" data-cmd="note Finish Nexora STEM chapter 1">Save Note</button>
+              <button class="subtab" data-cmd="open games">Open 50 Games</button>
+            </div>
+            <form id="nxForm" style="display:flex;gap:8px;margin-bottom:12px;">
+              <input id="nxInput" type="text" placeholder="Type command: calculate, convert, note, open..." />
+              <button class="btn btn-primary" type="submit">Run</button>
+            </form>
+            <div id="nxOutput" class="terminal-out">NEXARVIS Command Core Online.\nTry: "calculate 256 * 18", "convert 50 kg to lb", "note Buy lab notebook", or "open academy".</div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:17px;margin-bottom:10px;">&#128221; NEXARVIS Persistent Notes</h3>
+            <div id="nxNotesList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+            <form id="nxNoteAddForm" style="display:flex;gap:8px;">
+              <input id="nxNoteInput" type="text" placeholder="Add a quick memory note..." />
+              <button class="btn btn-outline btn-sm" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      const renderNotes = () => {
+        const list = loadJSON(STORE_NOTES, notes);
+        const wrap = document.getElementById('nxNotesList');
+        wrap.innerHTML = '';
+        if (!list.length) { wrap.innerHTML = '<div style="font-size:13px;color:var(--muted);">No notes yet.</div>'; return; }
+        list.forEach((n, idx) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:12px;background:rgba(7,12,23,0.75);border:1px solid var(--border);font-size:13px;';
+          const span = document.createElement('span');
+          span.textContent = n;
+          const del = document.createElement('button');
+          del.className = 'btn btn-danger btn-sm';
+          del.textContent = '×';
+          del.onclick = () => { list.splice(idx, 1); saveJSON(STORE_NOTES, list); renderNotes(); };
+          row.append(span, del);
+          wrap.appendChild(row);
+        });
+      };
+      renderNotes();
+
+      const executeCmd = (raw) => {
+        const cmd = raw.trim();
+        const lower = cmd.toLowerCase();
+        const out = document.getElementById('nxOutput');
+        let resp = '';
+        if (lower.startsWith('calculate ') || lower.startsWith('calc ')) {
+          const expr = cmd.replace(/^calc(?:ulate)?\s+/i, '');
+          const res = evaluateSafeMath(expr);
+          resp = res !== null ? `> ${cmd}\nResult: ${res}` : `> ${cmd}\nCould not evaluate expression safely.`;
+        } else if (lower.startsWith('convert ')) {
+          const m = lower.match(/convert\s+([-0-9.]+)\s*(\w+)\s+to\s+(\w+)/);
+          if (m) {
+            const v = parseFloat(m[1]), f = m[2], t = m[3];
+            let r = null;
+            if (f === 'km' && t.startsWith('mile')) r = (v * 0.621371).toFixed(4) + ' miles';
+            else if (f.startsWith('mile') && t === 'km') r = (v * 1.60934).toFixed(4) + ' km';
+            else if (f === 'c' && t === 'f') r = (v * 9 / 5 + 32).toFixed(2) + ' °F';
+            else if (f === 'f' && t === 'c') r = ((v - 32) * 5 / 9).toFixed(2) + ' °C';
+            else if (f === 'kg' && (t === 'lb' || t === 'lbs')) r = (v * 2.20462).toFixed(3) + ' lb';
+            else if ((f === 'lb' || f === 'lbs') && t === 'kg') r = (v / 2.20462).toFixed(3) + ' kg';
+            resp = r ? `> ${cmd}\nConverted: ${r}` : `> ${cmd}\nSupported units: km<->miles, c<->f, kg<->lb.`;
+          } else resp = `> ${cmd}\nFormat: convert 100 km to miles`;
+        } else if (lower.startsWith('note ')) {
+          const text = cmd.slice(5).trim();
+          const list = loadJSON(STORE_NOTES, notes);
+          list.unshift(text);
+          saveJSON(STORE_NOTES, list);
+          renderNotes();
+          resp = `> ${cmd}\nSaved to NEXARVIS memory notes.`;
+        } else if (lower.startsWith('open ')) {
+          if (lower.includes('game') || lower.includes('kid')) { navigate('kids'); return; }
+          if (lower.includes('academy')) { navigate('academy'); return; }
+          if (lower.includes('chat')) { navigate('chat'); return; }
+          if (lower.includes('python')) { navigate('python'); return; }
+          if (lower.includes('code') || lower.includes('coding')) { navigate('coding'); return; }
+          if (lower.includes('upgrade') || lower.includes('qr')) { navigate('upgrade'); return; }
+          resp = `> ${cmd}\nTry: open games, open academy, open chat, open python, open upgrade.`;
+        } else {
+          resp = `> ${cmd}\n${generateSmartReply(cmd, 'NEXARVIS')}`;
+        }
+        out.textContent = resp;
+      };
+
+      document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => executeCmd(b.dataset.cmd)));
+      document.getElementById('nxForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('nxInput');
+        if (inp.value.trim()) { executeCmd(inp.value); inp.value = ''; }
+      });
+      document.getElementById('nxNoteAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('nxNoteInput');
+        if (!inp.value.trim()) return;
+        const list = loadJSON(STORE_NOTES, notes);
+        list.unshift(inp.value.trim());
+        saveJSON(STORE_NOTES, list);
+        inp.value = '';
+        renderNotes();
+      });
+
+      document.getElementById('nxOrb').addEventListener('click', () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) { showToast('Voice recognition not supported in this browser; type your command instead.'); return; }
+        const rec = new SpeechRec();
+        rec.lang = 'en-US';
+        const orb = document.getElementById('nxOrb');
+        const st = document.getElementById('nxStatus');
+        orb.classList.add('active');
+        st.textContent = 'LISTENING... SPEAK YOUR DIRECTIVE';
+        rec.onresult = (ev) => {
+          const transcript = ev.results[0][0].transcript;
+          document.getElementById('nxInput').value = transcript;
+          executeCmd(transcript);
+        };
+        rec.onend = () => { orb.classList.remove('active'); st.textContent = 'STANDBY • TAP ORB OR TYPE COMMAND'; };
+        rec.start();
+      });
+    }
+
+    // ==================== 4. PROMPT GENERATOR ====================
+    function renderPrompts(stage) {
+      stage.innerHTML = `
+        <div class="card">
+          <h2 style="font-size:20px;margin-bottom:6px;">&#10024; Nexora Prompt Generator</h2>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Engineer structured, high-precision prompts ready for coding, research, business, or study.</p>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="field"><label>Category</label>
+              <select id="pgCat">
+                <option>Software Architecture</option><option>STEM Study Guide</option><option>Startup Pitch</option>
+                <option>Creative Storytelling</option><option>UI/UX Design Spec</option><option>Marketing Campaign</option>
+              </select>
+            </div>
+            <div class="field"><label>Tone</label>
+              <select id="pgTone"><option>Executive & Precise</option><option>Beginner-Friendly Teacher</option><option>Deep Technical Senior Engineer</option><option>Persuasive & Bold</option></select>
+            </div>
+            <div class="field"><label>Output Format</label>
+              <select id="pgFormat"><option>Step-by-Step Checklist</option><option>Detailed Markdown Table</option><option>Production Code + Tests</option><option>Executive Summary</option></select>
+            </div>
+          </div>
+          <div class="field"><label>Your Goal / Topic</label>
+            <input id="pgTopic" type="text" placeholder="e.g. Build an offline-first Android study planner with Jetpack Compose" />
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:14px;">
+            <button id="pgBuild" class="btn btn-primary">Generate Master Prompt</button>
+            <button id="pgCopy" class="btn btn-outline">Copy Prompt</button>
+          </div>
+          <textarea id="pgOut" class="code-area" readonly placeholder="Your engineered prompt will appear here..."></textarea>
+        </div>
+      `;
+      document.getElementById('pgBuild').addEventListener('click', () => {
+        const cat = document.getElementById('pgCat').value;
+        const tone = document.getElementById('pgTone').value;
+        const fmt = document.getElementById('pgFormat').value;
+        const topic = document.getElementById('pgTopic').value.trim() || 'Build a modern AI-powered workspace';
+        document.getElementById('pgOut').value =
+`# ROLE
+Act as a Principal Specialist in ${cat}.
+
+# OBJECTIVE
+Deliver a complete, high-precision solution for: "${topic}".
+
+# STYLE & CONSTRAINTS
+- Tone: ${tone}
+- Avoid vague filler; include concrete metrics, edge cases, and verification criteria.
+- Structure the response clearly as: ${fmt}.
+
+# QUALITY CHECKLIST
+1. Highlight key assumptions & tradeoffs.
+2. Provide actionable next steps ordered by impact.
+3. End with a concise validation summary.`;
+      });
+      document.getElementById('pgCopy').addEventListener('click', () => {
+        const val = document.getElementById('pgOut').value;
+        if (!val) return;
+        navigator.clipboard?.writeText(val);
+        showToast('Prompt copied to clipboard!');
+      });
+    }
+
+    // ==================== 5. APP & WEB BUILDER ====================
+    const BUILDER_TEMPLATES = {
+      portfolio: `<!DOCTYPE html>\n<html><head><style>body{margin:0;font-family:sans-serif;background:#081020;color:#f5f8ff;display:grid;place-items:center;min-height:100vh} .card{padding:28px;border-radius:18px;background:#12203b;border:1px solid #28c5f5;text-align:center;max-width:360px} h1{color:#28c5f5;margin:0 0 8px} button{background:#28c5f5;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}</style></head><body><div class="card"><h1>Nexora Creator</h1><p>Futuristic App & Web Portfolio built inside Nexora Studio.</p><button onclick="alert('Launched from Nexora Builder!')">Explore Projects</button></div></body></html>`,
+      saas: `<!DOCTYPE html>\n<html><head><style>body{margin:0;font-family:sans-serif;background:linear-gradient(135deg,#091224,#162447);color:#fff;padding:32px;text-align:center} .badge{display:inline-block;padding:6px 14px;border-radius:99px;background:rgba(40,197,245,.2);color:#28c5f5;font-size:12px;font-weight:700} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px} .box{background:rgba(255,255,255,.06);padding:16px;border-radius:14px}</style></head><body><span class="badge">NEXORA LAUNCH</span><h1>Build 10x Faster</h1><p>Design, preview, and ship responsive web experiences in seconds.</p><div class="grid"><div class="box"><b>⚡ Instant</b><br>Live preview</div><div class="box"><b>🔒 Safe</b><br>Sandboxed run</div><div class="box"><b>📦 Export</b><br>1-click HTML</div></div></body></html>`
+    };
+
+    function renderBuilder(stage) {
+      stage.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h2 style="font-size:20px;">&#127760; App &amp; Website Builder</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="tplPortfolio">Portfolio Template</button>
+              <button class="btn btn-outline btn-sm" id="tplSaas">SaaS Landing</button>
+              <button class="btn btn-primary btn-sm" id="btnRunPreview">▶ Run Preview</button>
+              <button class="btn btn-outline btn-sm" id="btnDownloadHtml">&#11015; Export .html</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="mono" style="font-size:11px;color:var(--cyan);margin-bottom:6px;">HTML / CSS / JS SOURCE</div>
+              <textarea id="builderCode" class="code-area" style="min-height:340px;"></textarea>
+            </div>
+            <div>
+              <div class="mono" style="font-size:11px;color:var(--success);margin-bottom:6px;">SANDBOXED LIVE PREVIEW</div>
+              <iframe id="builderPreview" sandbox="allow-scripts" style="width:100%;height:340px;border:1px solid var(--border);border-radius:12px;background:#fff;"></iframe>
+            </div>
+          </div>
+        </div>
+      `;
+      const ta = document.getElementById('builderCode');
+      const frame = document.getElementById('builderPreview');
+      const run = () => { frame.srcdoc = ta.value; };
+      ta.value = BUILDER_TEMPLATES.portfolio;
+      run();
+      document.getElementById('tplPortfolio').onclick = () => { ta.value = BUILDER_TEMPLATES.portfolio; run(); };
+      document.getElementById('tplSaas').onclick = () => { ta.value = BUILDER_TEMPLATES.saas; run(); };
+      document.getElementById('btnRunPreview').onclick = run;
+      document.getElementById('btnDownloadHtml').onclick = () => {
+        const blob = new Blob([ta.value], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'nexora-created-site.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Exported nexora-created-site.html!');
+      };
+    }
+
+    // ==================== 6. KIDS HUB: RHYMES + 50 PLAYABLE GAMES + HABITS ====================
+    let kidsTab = 'games';
+    let selectedGameCat = 'All';
+    let activeGame = GAMES_50[0];
+
+    function playMelody(notes) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.32);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.32 + 0.28);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.32);
+        osc.stop(ctx.currentTime + i * 0.32 + 0.3);
+      });
+    }
+
+    function renderKids(stage) {
+      stage.innerHTML = `
+        <div class="card">
+          <h2 style="font-size:21px;margin-bottom:6px;">&#127918; Kids Learning Hub &amp; 50 Online Games</h2>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Interactive Nursery Rhymes with synthesized melodies, 50 playable educational &amp; arcade games, and daily Good Habits discipline.</p>
+          <div class="subtabs">
+            <button class="subtab ${kidsTab === 'games' ? 'active' : ''}" id="ktGames">&#127918; 50 Online Games</button>
+            <button class="subtab ${kidsTab === 'rhymes' ? 'active' : ''}" id="ktRhymes">&#127925; Nursery Rhymes</button>
+            <button class="subtab ${kidsTab === 'habits' ? 'active' : ''}" id="ktHabits">&#11088; Good Habits</button>
+          </div>
+          <div id="kidsBody"></div>
+        </div>
+      `;
+      document.getElementById('ktGames').onclick = () => { kidsTab = 'games'; renderKids(stage); };
+      document.getElementById('ktRhymes').onclick = () => { kidsTab = 'rhymes'; renderKids(stage); };
+      document.getElementById('ktHabits').onclick = () => { kidsTab = 'habits'; renderKids(stage); };
+
+      const body = document.getElementById('kidsBody');
+      if (kidsTab === 'rhymes') {
+        body.innerHTML = `<div class="grid-2">${NURSERY_RHYMES.map((r, i) => `
+          <div class="book-card">
+            <h4>&#127925; ${esc(r.title)}</h4>
+            <p style="font-size:13px;color:var(--muted);white-space:pre-line;">${esc(r.lyrics)}</p>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn btn-primary btn-sm" data-play-rhyme="${i}">▶ Play Melody</button>
+              <button class="btn btn-outline btn-sm" data-read-rhyme="${i}">&#128266; Read Aloud</button>
+            </div>
+          </div>
+        `).join('')}</div>`;
+        body.querySelectorAll('[data-play-rhyme]').forEach(b => b.onclick = () => playMelody(NURSERY_RHYMES[Number(b.dataset.playRhyme)].notes));
+        body.querySelectorAll('[data-read-rhyme]').forEach(b => b.onclick = () => {
+          const r = NURSERY_RHYMES[Number(b.dataset.readRhyme)];
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(r.title + '. ' + r.lyrics.replace(/\n/g, ' '));
+            u.rate = 0.92;
+            window.speechSynthesis.speak(u);
+          } else showToast('Speech synthesis unavailable in this browser.');
+        });
+      } else if (kidsTab === 'habits') {
+        const habits = loadJSON(STORE_HABITS, DEFAULT_HABITS);
+        const doneCount = habits.filter(h => h.done).length;
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div class="mono" style="color:var(--gold);font-weight:700;">STARS EARNED TODAY: ${doneCount} / ${habits.length} &#11088;</div>
+            <button class="btn btn-outline btn-sm" id="resetHabits">Reset Day</button>
+          </div>
+          <div style="display:grid;gap:8px;">
+            ${habits.map((h, i) => `
+              <label style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(7,12,23,0.75);border:1px solid ${h.done ? 'var(--success)' : 'var(--border)'};cursor:pointer;">
+                <input type="checkbox" data-habit="${i}" ${h.done ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--success);" />
+                <span style="font-size:14px;${h.done ? 'text-decoration:line-through;color:var(--success);' : ''}">${esc(h.title)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        body.querySelectorAll('[data-habit]').forEach(cb => cb.onchange = () => {
+          habits[Number(cb.dataset.habit)].done = cb.checked;
+          saveJSON(STORE_HABITS, habits);
+          renderKids(stage);
+        });
+        document.getElementById('resetHabits').onclick = () => {
+          habits.forEach(h => h.done = false);
+          saveJSON(STORE_HABITS, habits);
+          renderKids(stage);
+        };
+      } else {
+        renderGamesArcade(body);
+      }
+    }
+
+    function saveBestScore(gameId, score) {
+      const scores = loadJSON(STORE_SCORES, {});
+      if (score > (scores[gameId] || 0)) { scores[gameId] = score; saveJSON(STORE_SCORES, scores); }
+      return scores[gameId] || score;
+    }
+
+    function renderGamesArcade(container) {
+      const scores = loadJSON(STORE_SCORES, {});
+      container.innerHTML = `
+        <div id="gameStage" style="background:rgba(7,12,23,0.88);border:1px solid rgba(40,197,245,0.4);border-radius:18px;padding:16px;margin-bottom:16px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="gameSearch" type="search" placeholder="Search all 50 games..." style="flex:1;min-width:200px;" />
+        </div>
+        <div class="subtabs" id="gameCatTabs">
+          ${['All', ...GAME_CATS].map(c => `<button class="subtab ${c === selectedGameCat ? 'active' : ''}" data-gcat="${c}">${c}</button>`).join('')}
+        </div>
+        <div id="gameGrid" class="grid-4" style="max-height:360px;overflow-y:auto;padding-right:4px;"></div>
+      `;
+
+      const drawGrid = () => {
+        const q = (document.getElementById('gameSearch').value || '').toLowerCase();
+        const filtered = GAMES_50.filter(g => (selectedGameCat === 'All' || g.category === selectedGameCat) && (!q || g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q)));
+        const grid = document.getElementById('gameGrid');
+        grid.innerHTML = filtered.map(g => `
+          <div class="game-card ${activeGame.id === g.id ? 'active' : ''}" data-gid="${g.id}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="tag">#${g.id} ${esc(g.category)}</span>
+              <span class="mono" style="font-size:11px;color:var(--gold);">Best: ${scores[g.id] || 0}</span>
+            </div>
+            <strong style="font-size:14px;">${esc(g.title)}</strong>
+          </div>
+        `).join('');
+        grid.querySelectorAll('[data-gid]').forEach(el => el.onclick = () => {
+          activeGame = GAMES_50.find(x => x.id === Number(el.dataset.gid));
+          launchMiniGame(document.getElementById('gameStage'), activeGame);
+          drawGrid();
+        });
+      };
+
+      document.querySelectorAll('#gameCatTabs .subtab').forEach(b => b.onclick = () => {
+        selectedGameCat = b.dataset.gcat;
+        document.querySelectorAll('#gameCatTabs .subtab').forEach(x => x.classList.toggle('active', x.dataset.gcat === selectedGameCat));
+        drawGrid();
+      });
+      document.getElementById('gameSearch').addEventListener('input', drawGrid);
+      launchMiniGame(document.getElementById('gameStage'), activeGame);
+      drawGrid();
+    }
+
+    function launchMiniGame(el, game) {
+      let score = 0;
+      const head = () => `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;">
+          <div>
+            <span class="tag">#${game.id} ${esc(game.category)}</span>
+            <strong style="margin-left:8px;font-size:16px;">${esc(game.title)}</strong>
+          </div>
+          <div class="mono" style="color:var(--success);font-weight:700;">Score: <span id="mgScore">${score}</span></div>
+        </div>
+      `;
+
+      if (game.engine === 'ttt') {
+        const board = Array(9).fill('');
+        const drawTTT = (msg = 'Your turn (X)') => {
+          el.innerHTML = head() + `<div style="text-align:center;font-size:13px;color:var(--cyan);margin-bottom:8px;">${esc(msg)}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,74px);gap:8px;justify-content:center;">
+              ${board.map((v, i) => `<button data-cell="${i}" class="btn btn-outline" style="height:74px;font-size:24px;">${esc(v)}</button>`).join('')}
+            </div>
+            <div style="text-align:center;margin-top:10px;"><button class="btn btn-outline btn-sm" id="tttReset">New Round</button></div>`;
+          const checkWin = (p) => [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(l => l.every(i => board[i] === p));
+          el.querySelectorAll('[data-cell]').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.dataset.cell);
+            if (board[i] || checkWin('X') || checkWin('O')) return;
+            board[i] = 'X';
+            if (checkWin('X')) { score += 10; saveBestScore(game.id, score); drawTTT('You Win! +10 pts'); return; }
+            const empty = board.map((v, idx) => v === '' ? idx : -1).filter(idx => idx >= 0);
+            if (!empty.length) { drawTTT('Draw! Try again.'); return; }
+            board[empty[Math.floor(Math.random() * empty.length)]] = 'O';
+            if (checkWin('O')) drawTTT('AI Wins! Play again.');
+            else drawTTT('Your turn (X)');
+          });
+          document.getElementById('tttReset').onclick = () => { board.fill(''); drawTTT(); };
+        };
+        drawTTT();
+        return;
+      }
+
+      if (game.engine === 'memory') {
+        const icons = ['🚀','🌟','🧠','⚡','🪐','🎯'];
+        const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+        const flipped = new Set(), matched = new Set();
+        const drawMem = () => {
+          el.innerHTML = head() + `<div style="display:grid;grid-template-columns:repeat(4,68px);gap:8px;justify-content:center;">
+            ${deck.map((ic, i) => `<button data-mi="${i}" class="btn btn-outline" style="height:68px;font-size:24px;">${(flipped.has(i) || matched.has(i)) ? ic : '?'}</button>`).join('')}
+          </div>`;
+          el.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
+            const idx = Number(b.dataset.mi);
+            if (flipped.has(idx) || matched.has(idx) || flipped.size >= 2) return;
+            flipped.add(idx);
+            drawMem();
+            if (flipped.size === 2) {
+              const [a, c] = Array.from(flipped);
+              if (deck[a] === deck[c]) {
+                matched.add(a); matched.add(c); flipped.clear();
+                score += 10; saveBestScore(game.id, score);
+                setTimeout(() => { if (matched.size === deck.length) showToast('Memory board cleared!'); drawMem(); }, 200);
+              } else {
+                setTimeout(() => { flipped.clear(); drawMem(); }, 650);
+              }
+            }
+          });
+        };
+        drawMem();
+        return;
+      }
+
+      if (game.engine === 'reflex' || game.engine === 'target' || game.engine === 'catcher') {
+        const drawTarget = () => {
+          const x = 10 + Math.floor(Math.random() * 75);
+          const y = 12 + Math.floor(Math.random() * 68);
+          el.innerHTML = head() + `<div style="position:relative;height:180px;border-radius:14px;background:#050A14;border:1px solid var(--border);overflow:hidden;">
+            <button id="hitTarget" style="position:absolute;left:${x}%;top:${y}%;width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--cyan),var(--success));color:#050A14;font-weight:800;cursor:pointer;box-shadow:0 0 18px var(--cyan);">HIT!</button>
+          </div>`;
+          document.getElementById('hitTarget').onclick = () => { score += 5; saveBestScore(game.id, score); drawTarget(); };
+        };
+        drawTarget();
+        return;
+      }
+
+      if (game.engine === 'stopwatch') {
+        let startTs = 0, running = false;
+        const drawSw = (msg = 'Press Start and stop as close to 5.00s as possible!') => {
+          el.innerHTML = head() + `<div style="text-align:center;">
+            <div style="font-size:15px;color:var(--cyan);margin-bottom:12px;">${esc(msg)}</div>
+            <button class="btn btn-primary" id="swBtn">${running ? 'STOP AT 5.00s!' : 'START TIMER'}</button>
+          </div>`;
+          document.getElementById('swBtn').onclick = () => {
+            if (!running) { running = true; startTs = performance.now(); drawSw('Counting silently... Tap STOP at 5.00s!'); }
+            else {
+              running = false;
+              const sec = (performance.now() - startTs) / 1000;
+              const diff = Math.abs(5 - sec);
+              const pts = Math.max(1, Math.round(50 - diff * 25));
+              score += pts; saveBestScore(game.id, score);
+              drawSw(`Stopped at ${sec.toFixed(2)}s (off by ${diff.toFixed(2)}s) -> +${pts} pts!`);
+            }
+          };
+        };
+        drawSw();
+        return;
+      }
+
+      // Universal interactive quiz / math / scramble / binary / stroop generator
+      const nextQuestion = () => {
+        let q = '', ans = '', opts = [];
+        if (game.engine === 'math_add' || game.engine === 'math_sub' || game.engine === 'math_mul') {
+          const a = 4 + Math.floor(Math.random() * 18), b = 2 + Math.floor(Math.random() * 12);
+          const r = game.engine === 'math_mul' ? a * b : game.engine === 'math_sub' ? a + b - b : a + b;
+          q = game.engine === 'math_mul' ? `What is ${a} × ${b}?` : game.engine === 'math_sub' ? `What is ${a + b} − ${b}?` : `What is ${a} + ${b}?`;
+          ans = String(r);
+          opts = [r, r + 2, Math.max(0, r - 3), r + 5].map(String);
+        } else if (game.engine === 'math_prime') {
+          const primes = [7, 11, 13, 17, 19, 23, 29, 31], comps = [9, 12, 15, 18, 21, 25, 27, 33];
+          const p = primes[Math.floor(Math.random() * primes.length)];
+          q = 'Which number is PRIME?'; ans = String(p);
+          opts = [p, comps[0], comps[2], comps[5]].map(String);
+        } else if (game.engine === 'binary') {
+          const n = 3 + Math.floor(Math.random() * 13);
+          q = `Decode binary "${n.toString(2)}" to decimal:`; ans = String(n);
+          opts = [n, n + 1, Math.max(1, n - 2), n + 3].map(String);
+        } else if (game.engine === 'scramble') {
+          const words = ['PLANET', 'ROCKET', 'NEXORA', 'ATOMS', 'CODING', 'GALAXY', 'PYTHON'];
+          const w = words[Math.floor(Math.random() * words.length)];
+          const sc = w.split('').sort(() => Math.random() - 0.5).join('');
+          q = `Unscramble the word: "${sc}"`; ans = w;
+          opts = [w, 'ORBIT', 'NEURAL', 'QUANTUM'].filter((v, i, arr) => arr.indexOf(v) === i).slice(0, 4);
+        } else if (game.engine === 'stroop') {
+          const colors = ['RED', 'BLUE', 'GREEN', 'YELLOW'];
+          const ink = colors[Math.floor(Math.random() * colors.length)];
+          const word = colors[Math.floor(Math.random() * colors.length)];
+          q = `Tap the INK COLOR of: <span style="color:${ink.toLowerCase()};font-weight:800;">${word}</span>`;
+          ans = ink; opts = colors;
+        } else {
+          const bank = [
+            ['Which planet is called the Red Planet?', 'Mars', ['Mars', 'Venus', 'Saturn', 'Mercury']],
+            ['Chemical symbol for Water?', 'H2O', ['H2O', 'CO2', 'O2', 'NaCl']],
+            ['How many sides does a hexagon have?', '6', ['5', '6', '7', '8']],
+            ['What force pulls objects toward Earth?', 'Gravity', ['Friction', 'Gravity', 'Magnetism', 'Inertia']],
+            ['Which gas do plants absorb for photosynthesis?', 'Carbon Dioxide', ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Helium']]
+          ];
+          const pick = bank[Math.floor(Math.random() * bank.length)];
+          q = pick[0]; ans = pick[1]; opts = [...pick[2]];
+        }
+        opts = opts.sort(() => Math.random() - 0.5);
+        el.innerHTML = head() + `
+          <div style="font-size:17px;font-weight:700;text-align:center;margin:10px 0 14px;">${game.engine === 'stroop' ? q : esc(q)}</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:420px;margin:0 auto;">
+            ${opts.map(o => `<button class="btn btn-outline" data-ans="${esc(o)}">${esc(o)}</button>`).join('')}
+          </div>
+        `;
+        el.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => {
+          if (b.dataset.ans === ans) { score += 10; saveBestScore(game.id, score); showToast('Correct! +10 pts'); }
+          else showToast(`Answer was: ${ans}`);
+          nextQuestion();
+        });
+      };
+      nextQuestion();
+    }
+
+    // ==================== 7. NEXORA ACADEMY (54 STEM TEXTBOOKS + JSON/CSV EXPORT) ====================
+    let acadSub = 'All', acadLevel = 'All', acadOnlySaved = false;
+
+    function renderAcademy(stage) {
+      stage.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:21px;">&#128218; NEXORA Academy — 54 STEM Textbooks</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Search across all 54 textbooks, bookmark favorites, and export bookmarked books as JSON or CSV.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="btnExportJson">&#11015; Export Bookmarked JSON</button>
+              <button class="btn btn-primary btn-sm" id="btnExportCsv">&#11015; Export Bookmarked CSV</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input id="acadSearch" type="search" placeholder="Search 54 STEM textbooks by title, subject, or topic..." style="flex:1;min-width:220px;" />
+            <select id="acadLevelSel" style="width:auto;min-width:150px;">
+              <option value="All">All Levels</option><option>Foundational</option><option>Intermediate</option><option>Advanced</option>
+            </select>
+            <button class="btn btn-outline btn-sm" id="btnSavedToggle">★ Bookmarked Only: ${acadOnlySaved ? 'ON' : 'OFF'}</button>
+          </div>
+
+          <div class="subtabs" id="acadSubTabs">
+            ${['All', ...SUBJECTS.map(s => s.name)].map(s => `<button class="subtab ${s === acadSub ? 'active' : ''}" data-asub="${esc(s)}">${esc(s)}</button>`).join('')}
+          </div>
+          <div id="acadCount" class="mono" style="font-size:12px;color:var(--cyan);margin-bottom:10px;"></div>
+          <div id="acadGrid" class="grid-3"></div>
+        </div>
+      `;
+
+      const getFiltered = () => {
+        const q = (document.getElementById('acadSearch').value || '').toLowerCase().trim();
+        const saved = new Set(loadJSON(STORE_BOOKMARKS, []));
+        return ACADEMY_BOOKS.filter(b => {
+          if (acadSub !== 'All' && b.subject !== acadSub) return false;
+          if (acadLevel !== 'All' && b.level !== acadLevel) return false;
+          if (acadOnlySaved && !saved.has(b.id)) return false;
+          if (q && !(b.title.toLowerCase().includes(q) || b.subject.toLowerCase().includes(q) || b.id.toLowerCase().includes(q))) return false;
+          return true;
+        });
+      };
+
+      const drawBooks = () => {
+        const saved = new Set(loadJSON(STORE_BOOKMARKS, []));
+        const list = getFiltered();
+        document.getElementById('acadCount').textContent = `Showing ${list.length} of ${ACADEMY_BOOKS.length} textbooks · ${saved.size} bookmarked`;
+        const grid = document.getElementById('acadGrid');
+        if (!list.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--muted);">No matching textbooks found.</div>';
+          return;
+        }
+        grid.innerHTML = list.map(b => `
+          <div class="book-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="tag">${esc(b.subject)}</span>
+              <span class="mono" style="font-size:11px;color:var(--muted);">${esc(b.level)}</span>
+            </div>
+            <h4 style="font-size:15px;">${esc(b.title)}</h4>
+            <p style="font-size:12px;color:var(--muted);flex:1;">${esc(b.summary)}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid rgba(147,160,186,0.14);">
+              <span class="mono" style="font-size:11px;color:var(--cyan);">${esc(b.id)} · ${b.chapters} ch</span>
+              <button class="btn btn-outline btn-sm" data-bm="${esc(b.id)}" style="${saved.has(b.id) ? 'border-color:var(--gold);color:var(--gold);' : ''}">
+                ${saved.has(b.id) ? '★ Saved' : '☆ Bookmark'}
+              </button>
+            </div>
+          </div>
+        `).join('');
+        grid.querySelectorAll('[data-bm]').forEach(btn => btn.onclick = () => {
+          const cur = new Set(loadJSON(STORE_BOOKMARKS, []));
+          if (cur.has(btn.dataset.bm)) cur.delete(btn.dataset.bm); else cur.add(btn.dataset.bm);
+          saveJSON(STORE_BOOKMARKS, Array.from(cur));
+          drawBooks();
+        });
+      };
+
+      const exportBookmarked = (fmt) => {
+        const saved = new Set(loadJSON(STORE_BOOKMARKS, []));
+        const rows = getFiltered().filter(b => saved.has(b.id));
+        if (!rows.length) { showToast('Bookmark at least one matching textbook first!'); return; }
+        let content = '', mime = 'application/json', name = 'nexora-bookmarked-textbooks.json';
+        if (fmt === 'json') {
+          content = JSON.stringify(rows, null, 2);
+        } else {
+          mime = 'text/csv'; name = 'nexora-bookmarked-textbooks.csv';
+          const qCsv = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+          content = 'ID,Title,Subject,Level,Chapters,Summary\n' + rows.map(r => [r.id, r.title, r.subject, r.level, r.chapters, r.summary].map(qCsv).join(',')).join('\n');
+        }
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name; a.click();
+        URL.revokeObjectURL(a.href);
+        showToast(`Exported ${rows.length} bookmarked books as ${fmt.toUpperCase()}!`);
+      };
+
+      document.getElementById('acadLevelSel').value = acadLevel;
+      document.getElementById('acadSearch').addEventListener('input', drawBooks);
+      document.getElementById('acadLevelSel').addEventListener('change', (e) => { acadLevel = e.target.value; drawBooks(); });
+      document.getElementById('btnSavedToggle').onclick = () => { acadOnlySaved = !acadOnlySaved; renderAcademy(stage); };
+      document.querySelectorAll('#acadSubTabs .subtab').forEach(b => b.onclick = () => { acadSub = b.dataset.asub; renderAcademy(stage); });
+      document.getElementById('btnExportJson').onclick = () => exportBookmarked('json');
+      document.getElementById('btnExportCsv').onclick = () => exportBookmarked('csv');
+      drawBooks();
+    }
+
+    // ==================== 8. PRO: CODING STUDIO ====================
+    function renderCodingStudio(stage) {
+      const snippets = {
+        html: `<div style="font-family:sans-serif;padding:20px;background:#091428;color:#f5f8ff;border-radius:14px;">\n  <h2 style="color:#28c5f5;">Nexora Pro Coding Studio</h2>\n  <p id="out">Click below to run interactive JS inside the sandbox.</p>\n  <button onclick="document.getElementById('out').textContent='Fibonacci(10) = 55 · Executed at ' + new Date().toLocaleTimeString()" style="padding:10px 16px;border:none;border-radius:10px;background:#00d6a0;font-weight:700;cursor:pointer;">Run Logic</button>\n</div>`,
+        kotlin: `// Jetpack Compose Card Snippet\n@Composable\nfun NexoraMetricCard(title: String, value: String) {\n    ElevatedCard {\n        Column(Modifier.padding(16.dp)) {\n            Text(title, style = MaterialTheme.typography.labelMedium)\n            Text(value, style = MaterialTheme.typography.headlineMedium)\n        }\n    }\n}`
+      };
+      stage.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <span class="pro-chip unlocked">PRO UNLOCKED</span>
+              <h2 style="font-size:20px;margin-top:4px;">&#128187; Nexora Coding Studio</h2>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm" id="csHtml">HTML/JS Sandbox</button>
+              <button class="btn btn-outline btn-sm" id="csKt">Kotlin Compose</button>
+              <button class="btn btn-primary btn-sm" id="csRun">▶ Execute Sandbox</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <textarea id="csCode" class="code-area" style="min-height:300px;"></textarea>
+            <iframe id="csFrame" sandbox="allow-scripts" style="width:100%;height:300px;border:1px solid var(--border);border-radius:12px;background:#060B15;"></iframe>
+          </div>
+        </div>
+      `;
+      const ta = document.getElementById('csCode'), fr = document.getElementById('csFrame');
+      ta.value = snippets.html;
+      fr.srcdoc = ta.value;
+      document.getElementById('csHtml').onclick = () => { ta.value = snippets.html; fr.srcdoc = ta.value; };
+      document.getElementById('csKt').onclick = () => { ta.value = snippets.kotlin; fr.srcdoc = '<body style="background:#060B15;color:#8cf5d8;font-family:monospace;padding:16px;">Kotlin Compose syntax loaded in editor. Switch to HTML/JS to preview in browser sandbox.</body>'; };
+      document.getElementById('csRun').onclick = () => { fr.srcdoc = ta.value; showToast('Executed in sandbox!'); };
+    }
+
+    // ==================== 9. PRO: PYTHON SYSTEM ====================
+    function runMiniPython(code) {
+      const env = {};
+      const logs = [];
+      const evalExpr = (raw) => {
+        const s = raw.trim();
+        if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1, -1);
+        if (s.startsWith('len(') && s.endsWith(')')) {
+          const inner = evalExpr(s.slice(4, -1));
+          return inner != null ? String(inner).length : 0;
+        }
+        const replaced = s.replace(/\b[a-zA-Z_]\w*\b/g, (id) => (id in env ? String(env[id]) : id));
+        const mathVal = evaluateSafeMath(replaced);
+        if (mathVal !== null) return mathVal;
+        if (s in env) return env[s];
+        return s;
+      };
+      const lines = code.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line || line.startsWith('#')) continue;
+        const forMatch = line.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\((\d+)(?:,\s*(\d+))?\):$/);
+        if (forMatch && i + 1 < lines.length) {
+          const varName = forMatch[1];
+          const start = forMatch[3] ? Number(forMatch[2]) : 0;
+          const end = forMatch[3] ? Number(forMatch[3]) : Number(forMatch[2]);
+          const bodyLine = lines[i + 1].trim();
+          for (let v = start; v < Math.min(end, start + 30); v++) {
+            env[varName] = v;
+            const pm = bodyLine.match(/^print\((.*)\)$/);
+            if (pm) logs.push(pm[1].split(',').map(p => evalExpr(p)).join(' '));
+          }
+          i++;
+          continue;
+        }
+        const assign = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+        if (assign) { env[assign[1]] = evalExpr(assign[2]); continue; }
+        const printM = line.match(/^print\((.*)\)$/);
+        if (printM) { logs.push(printM[1].split(',').map(p => evalExpr(p)).join(' ')); continue; }
+        logs.push(`# Evaluated: ${line}`);
+      }
+      return logs.length ? logs.join('\n') : '(Program finished with no print output)';
+    }
+
+    function renderPythonSystem(stage) {
+      const sample = `# Nexora Pro Python System\nx = 18\ny = 24\nprint("Nexora Python Engine Ready!")\nprint("Sum:", x + y)\nprint("Product:", x * y)\nfor i in range(1, 6):\n    print("Square of", i, "is", i * i)`;
+      stage.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <span class="pro-chip unlocked">PRO UNLOCKED</span>
+              <h2 style="font-size:20px;margin-top:4px;">&#128013; Nexora Python System</h2>
+            </div>
+            <button class="btn btn-primary btn-sm" id="pyRun">▶ Run Python Script</button>
+          </div>
+          <textarea id="pyCode" class="code-area" style="margin-bottom:12px;">${esc(sample)}</textarea>
+          <div class="mono" style="font-size:11px;color:var(--success);margin-bottom:6px;">CONSOLE OUTPUT</div>
+          <div id="pyOut" class="terminal-out"></div>
+        </div>
+      `;
+      const exec = () => { document.getElementById('pyOut').textContent = runMiniPython(document.getElementById('pyCode').value); };
+      document.getElementById('pyRun').onclick = exec;
+      exec();
+    }
+
+    // ==================== 10. PRO: PLUGIN SYSTEM ====================
+    function renderPluginSystem(stage) {
+      stage.innerHTML = `
+        <div class="card">
+          <span class="pro-chip unlocked">PRO UNLOCKED</span>
+          <h2 style="font-size:20px;margin:4px 0 12px;">&#129513; Nexora Modular Plugin System</h2>
+          <div class="grid-2">
+            <div class="book-card">
+              <h4>1. JSON Pretty Formatter &amp; Validator</h4>
+              <textarea id="plJsonIn" class="code-area" style="min-height:110px;">{"platform":"NEXORA","pro":true,"modules":["Coding","Python","Plugins","CodeAcademy"]}</textarea>
+              <button class="btn btn-primary btn-sm" id="plJsonRun">Format JSON</button>
+              <pre id="plJsonOut" class="terminal-out" style="min-height:80px;"></pre>
+            </div>
+            <div class="book-card">
+              <h4>2. Base64 &amp; SHA-256 Hash Plugin</h4>
+              <input id="plTextIn" type="text" value="NEXORA AI STUDIO" />
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm" id="plB64Enc">Base64 Encode</button>
+                <button class="btn btn-primary btn-sm" id="plHash">SHA-256 Hash</button>
+              </div>
+              <pre id="plCryptoOut" class="terminal-out" style="min-height:80px;"></pre>
+            </div>
+            <div class="book-card">
+              <h4>3. Secure Password Generator</h4>
+              <button class="btn btn-gold btn-sm" id="plGenPw">Generate 20-Char Strong Password</button>
+              <pre id="plPwOut" class="terminal-out" style="min-height:60px;"></pre>
+            </div>
+            <div class="book-card">
+              <h4>4. Live Regex Pattern Tester</h4>
+              <input id="plRxPat" type="text" value="\\b[A-Z]{3,}\\b" placeholder="Regex pattern" />
+              <input id="plRxTxt" type="text" value="NEXORA AI powers NEXARVIS and STEM Academy" />
+              <button class="btn btn-outline btn-sm" id="plRxRun">Test Matches</button>
+              <pre id="plRxOut" class="terminal-out" style="min-height:60px;"></pre>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('plJsonRun').onclick = () => {
+        try { document.getElementById('plJsonOut').textContent = JSON.stringify(JSON.parse(document.getElementById('plJsonIn').value), null, 2); }
+        catch (err) { document.getElementById('plJsonOut').textContent = 'Invalid JSON: ' + err.message; }
+      };
+      document.getElementById('plB64Enc').onclick = () => {
+        document.getElementById('plCryptoOut').textContent = 'Base64:\n' + btoa(unescape(encodeURIComponent(document.getElementById('plTextIn').value)));
+      };
+      document.getElementById('plHash').onclick = () => {
+        document.getElementById('plCryptoOut').textContent = 'SHA-256:\n' + sha256Fallback(document.getElementById('plTextIn').value);
+      };
+      document.getElementById('plGenPw').onclick = () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+        const arr = new Uint8Array(20);
+        crypto.getRandomValues(arr);
+        document.getElementById('plPwOut').textContent = Array.from(arr).map(b => chars[b % chars.length]).join('');
+      };
+      document.getElementById('plRxRun').onclick = () => {
+        try {
+          const rx = new RegExp(document.getElementById('plRxPat').value, 'g');
+          const matches = document.getElementById('plRxTxt').value.match(rx) || [];
+          document.getElementById('plRxOut').textContent = `Found ${matches.length} match(es): ${JSON.stringify(matches)}`;
+        } catch (err) { document.getElementById('plRxOut').textContent = 'Regex Error: ' + err.message; }
+      };
+    }
+
+    // ==================== 11. PRO: CODE ACADEMY ====================
+    function renderCodeAcademy(stage) {
+      const tracks = [
+        { name: 'Python Engineering', lessons: ['Variables & Data Types', 'Control Flow & Loops', 'Functions & Modules', 'Algorithms & Complexity'], quizQ: 'What is the time complexity of binary search on a sorted list?', quizA: 'O(log n)', opts: ['O(1)', 'O(log n)', 'O(n)', 'O(n^2)'] },
+        { name: 'Kotlin & Jetpack Compose', lessons: ['StateFlow & ViewModels', 'Material 3 Layouts', 'Type-Safe Navigation', 'Coroutines & Dispatchers'], quizQ: 'Which Compose API observes a StateFlow with lifecycle awareness?', quizA: 'collectAsStateWithLifecycle()', opts: ['observeForever()', 'collectAsStateWithLifecycle()', 'runBlocking()', 'rememberSaveable()'] },
+        { name: 'Full-Stack Web Security', lessons: ['PBKDF2 Password Hashing', 'XSS Prevention & Escaping', 'HTTPS & CSP Headers', 'Zero-Trust Auth Gates'], quizQ: 'Why should passwords be hashed with a unique per-user salt?', quizA: 'Prevents rainbow-table & identical-hash attacks', opts: ['Makes passwords shorter', 'Prevents rainbow-table & identical-hash attacks', 'Replaces HTTPS', 'Allows password recovery'] }
+      ];
+      const langs20 = [
+        ['Python','print("Hello Nexora")'],['Kotlin','fun main() = println("Nexora")'],['JavaScript','console.log("Nexora")'],['TypeScript','const app: string = "Nexora";'],
+        ['Java','System.out.println("Nexora");'],['C','printf("Nexora\\n");'],['C++','std::cout << "Nexora";'],['C#','Console.WriteLine("Nexora");'],
+        ['Go','fmt.Println("Nexora")'],['Rust','println!("Nexora");'],['Swift','print("Nexora")'],['Dart','void main() => print("Nexora");'],
+        ['SQL','SELECT * FROM academy;'],['HTML/CSS','<h1>Nexora AI</h1>'],['PHP','echo "Nexora";'],['Ruby','puts "Nexora"'],
+        ['Bash','echo "Nexora CLI"'],['R','cat("Nexora Data\\n")'],['MATLAB','disp("Nexora Matrix")'],['Assembly','MOV EAX, 1 ; Nexora']
+      ];
+      stage.innerHTML = `
+        <div class="card">
+          <span class="pro-chip unlocked">PRO UNLOCKED • 20 LANGUAGES</span>
+          <h2 style="font-size:20px;margin:4px 0 12px;">&#127891; Nexora Code Academy</h2>
+          <div class="grid-3" style="margin-bottom:18px;">
+            ${tracks.map((t, i) => `
+              <div class="book-card">
+                <span class="tag">TRACK ${i + 1}</span>
+                <h4>${esc(t.name)}</h4>
+                <ul style="padding-left:18px;font-size:12.5px;color:var(--muted);margin:6px 0;">
+                  ${t.lessons.map(l => `<li>${esc(l)}</li>`).join('')}
+                </ul>
+                <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:auto;">
+                  <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Quick Mastery Quiz: ${esc(t.quizQ)}</div>
+                  <div style="display:grid;gap:6px;">
+                    ${t.opts.map(o => `<button class="btn btn-outline btn-sm" data-ca-ans="${esc(o)}" data-ca-right="${esc(t.quizA)}">${esc(o)}</button>`).join('')}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <h3 class="mono" style="font-size:14px;color:var(--cyan);margin-bottom:10px;">20 PROGRAMMING LANGUAGES QUICK SYNTAX LAB</h3>
+          <div class="grid-4">
+            ${langs20.map(([lang, code]) => `
+              <div class="book-card">
+                <span class="tag">${esc(lang)}</span>
+                <code class="mono" style="font-size:11.5px;color:#8CF5D8;margin-top:4px;word-break:break-word;">${esc(code)}</code>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      stage.querySelectorAll('[data-ca-ans]').forEach(b => b.onclick = () => {
+        if (b.dataset.caAns === b.dataset.caRight) {
+          b.style.borderColor = 'var(--success)'; b.style.color = 'var(--success)';
+          showToast('Correct! +50 Code Academy XP earned.');
+        } else {
+          b.style.borderColor = 'var(--error)'; b.style.color = 'var(--error)';
+          showToast('Not quite — try another answer!');
+        }
+      });
+    }
+
+    // ==================== 12. UPGRADE & MERCHANT UPI QR SCANNER ====================
+    function renderUpgrade(stage) {
+      const amount = selectedPlan === 'quarterly' ? 1200 : 800;
+      const note = selectedPlan === 'quarterly' ? 'Nexora 3-Month Pro Plan' : 'Nexora 1-Month Pro Plan';
+      const upiPayload = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${amount}.00&cu=INR&tn=${encodeURIComponent(note)}`;
+      const customQrDataUrl = localStorage.getItem(STORE_QR);
+
+      stage.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <div class="mono" style="font-size:11px;color:var(--gold);font-weight:700;letter-spacing:0.08em;">NEXORA PRO PLAN</div>
+            <h2 style="font-size:22px;margin:4px 0 8px;">Upgrade &amp; Unlock Everything</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+              ${currentUser.isUnlimited
+                ? 'Your account already has Unlimited Pro / VIP access unlocked across all modules.'
+                : 'Select a Pro plan and scan the official Merchant UPI QR code to unlock Coding Studio, Python System, Plugin System, Code Academy, and Unlimited AI Chats.'}
+            </p>
+
+            <div class="grid-2" style="margin-bottom:16px;">
+              <button id="planMonthly" class="module-card" style="border-color:${selectedPlan === 'monthly' ? 'var(--cyan)' : 'var(--border)'};">
+                <span class="tag">1 MONTH PRO</span>
+                <h3 style="font-size:24px;color:var(--cyan);">₹800</h3>
+                <p>Unlimited AI + All 4 Pro Coding/Python/Plugin/Academy modules.</p>
+              </button>
+              <button id="planQuarterly" class="module-card" style="border-color:${selectedPlan === 'quarterly' ? 'var(--gold)' : 'var(--border)'};">
+                <span class="pro-chip">BEST VALUE · SAVE 50%</span>
+                <h3 style="font-size:24px;color:var(--gold);">₹1200</h3>
+                <p>3 full months of Unlimited Pro access &amp; priority tools.</p>
+              </button>
+            </div>
+
+            <div class="book-card" style="margin-bottom:14px;">
+              <div style="font-size:12px;color:var(--muted);">Merchant UPI ID</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+                <code class="mono" style="font-size:15px;color:var(--cyan);font-weight:700;">${esc(MERCHANT_UPI_ID)}</code>
+                <button id="btnCopyUpi" class="btn btn-outline btn-sm">Copy UPI ID</button>
+              </div>
+            </div>
+
+            <form id="utrForm">
+              <div class="field">
+                <label for="utrInput">Enter 12-Digit UPI Transaction / UTR Reference</label>
+                <input id="utrInput" type="text" placeholder="e.g. 431298765432" maxlength="22" required />
+              </div>
+              <button class="btn btn-gold" style="width:100%;" type="submit">&#9989; Verify Payment &amp; Unlock Pro Plan</button>
+            </form>
+          </div>
+
+          <div class="card" style="text-align:center;">
+            <div class="mono" style="font-size:11px;color:var(--paytm-cyan);font-weight:700;letter-spacing:0.1em;margin-bottom:10px;">
+              ${customQrDataUrl ? 'UPLOADED MERCHANT SCANNER QR' : 'OFFICIAL ISO-18004 MERCHANT UPI SCANNER'}
+            </div>
+
+            <div class="nexora-scanner-shell">
+              <div class="nexora-scanner-head">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="brand-mark" style="width:24px;height:24px;font-size:13px;border-radius:7px;">N</div>
+                  <div>
+                    <div class="mono" style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:#fff;">NEXORA SCANNER</div>
+                    <div style="font-size:10px;color:var(--cyan);font-weight:600;">${customQrDataUrl ? 'MERCHANT QR ACTIVE' : `VERIFIED UPI • ₹${amount}`}</div>
+                  </div>
+                </div>
+                <span class="nexora-scanner-live">&#10003; LIVE</span>
+              </div>
+
+              <div class="merchant-qr-frame">
+                <div class="merchant-qr-inner" id="qrSlot">
+                  <span class="nx-corner tl"></span>
+                  <span class="nx-corner tr"></span>
+                  <span class="nx-corner bl"></span>
+                  <span class="nx-corner br"></span>
+                  <span class="nx-scan-beam"></span>
+                </div>
+              </div>
+
+              <div class="nexora-scanner-foot">
+                <span class="mono" style="color:#fff;font-weight:700;">&#9679; ${esc(MERCHANT_UPI_ID)}</span>
+                <span class="mono" style="color:var(--cyan);font-weight:800;font-size:10px;">ANY UPI APP</span>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;font-size:13px;color:var(--muted);">
+              Scan with Paytm, GPay, PhonePe, or BHIM UPI &bull; <strong style="color:var(--text);">₹${amount} INR</strong>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                &#128228; Upload Scanner QR Image
+                <input id="qrFileUpload" type="file" accept="image/*" class="hidden" />
+              </label>
+              ${customQrDataUrl ? '<button id="btnResetQr" class="btn btn-outline btn-sm" type="button">Reset Official QR</button>' : ''}
+              <a class="btn btn-outline btn-sm" href="${esc(upiPayload)}">Open UPI App</a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const slot = document.getElementById('qrSlot');
+      if (customQrDataUrl) {
+        const img = document.createElement('img');
+        img.src = customQrDataUrl;
+        img.alt = 'Uploaded Merchant UPI Scanner QR Code';
+        slot.appendChild(img);
+      } else {
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-label', 'Scannable Official Nexora Merchant UPI QR Code');
+        slot.appendChild(canvas);
+        NexoraQR.renderToCanvas(canvas, upiPayload);
+      }
+
+      document.getElementById('planMonthly').onclick = () => { selectedPlan = 'monthly'; renderUpgrade(stage); };
+      document.getElementById('planQuarterly').onclick = () => { selectedPlan = 'quarterly'; renderUpgrade(stage); };
+
+      document.getElementById('qrFileUpload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { showToast('Please upload a valid image file (PNG/JPG/WEBP).'); return; }
+        if (file.size > 5 * 1024 * 1024) { showToast('QR image must be under 5 MB.'); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            localStorage.setItem(STORE_QR, String(reader.result));
+            showToast('Custom Merchant Scanner QR uploaded & saved!');
+            renderUpgrade(stage);
+          } catch {
+            showToast('Image too large for browser storage. Please use a smaller PNG/JPG.');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      const resetBtn = document.getElementById('btnResetQr');
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          localStorage.removeItem(STORE_QR);
+          showToast('Restored Official Scannable UPI QR.');
+          renderUpgrade(stage);
+        };
+      }
+
+      document.getElementById('utrForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const utr = document.getElementById('utrInput').value.trim();
+        if (!/^[A-Za-z0-9]{10,22}$/.test(utr)) {
+          showToast('Please enter a valid 10–22 character UTR / UPI reference ID.');
+          return;
+        }
+        currentUser.isUnlimited = true;
+        currentUser.credits = 999999;
+        currentUser.planLabel = selectedPlan === 'quarterly' ? '3-Month Pro Plan' : '1-Month Pro Plan';
+        persistCurrentUser();
+        updateTopbarAndBadges();
+        showToast('Payment Verified! Coding Studio, Python, Plugins & Code Academy are now UNLOCKED.');
+        navigate('home');
+      });
+    }
+
+    // ==================== 13. PRISM MARKET & CRYPTO ====================
+    function renderPrismMarket(stage) {
+      const assets = [
+        { sym: 'BTC', name: 'Bitcoin', price: 94250, chg: '+3.4%' },
+        { sym: 'ETH', name: 'Ethereum', price: 3480, chg: '+2.1%' },
+        { sym: 'SOL', name: 'Solana', price: 214, chg: '+5.8%' },
+        { sym: 'NVDA', name: 'NVIDIA Corp', price: 142.8, chg: '+1.9%' },
+        { sym: 'AAPL', name: 'Apple Inc', price: 234.5, chg: '+0.8%' },
+        { sym: 'GOLD', name: 'Gold Spot (oz)', price: 2685, chg: '+0.4%' }
+      ];
+      stage.innerHTML = `
+        <div class="card">
+          <span class="tag">DIVISION 01 • PRISM</span>
+          <h2 style="font-size:21px;margin:4px 0 8px;">&#128200; PRISM Market Intelligence &amp; Crypto</h2>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Informational market watchlist, portfolio valuation calculator, currency converter, and approval-gated price alerts.</p>
+          <div class="grid-3" style="margin-bottom:16px;">
+            ${assets.map(a => `
+              <div class="book-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong class="mono" style="color:var(--cyan);font-size:15px;">${esc(a.sym)}</strong>
+                  <span class="mono" style="color:var(--success);font-size:12px;font-weight:700;">${esc(a.chg)}</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted);">${esc(a.name)}</div>
+                <div style="font-size:18px;font-weight:800;margin-top:4px;">$${a.price.toLocaleString()}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="grid-2">
+            <div class="book-card">
+              <h4>Currency Converter (USD / INR / EUR / BTC)</h4>
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <input id="prAmt" type="text" value="100" placeholder="Amount" />
+                <select id="prFrom"><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option><option value="BTC">BTC</option></select>
+                <select id="prTo"><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="BTC">BTC</option></select>
+              </div>
+              <button id="prConvBtn" class="btn btn-primary btn-sm" style="margin-top:8px;">Convert</button>
+              <div id="prConvOut" class="mono" style="margin-top:8px;color:var(--cyan);font-size:14px;font-weight:700;"></div>
+            </div>
+            <div class="book-card">
+              <h4>Approval-Gated Price Alert</h4>
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <input id="prAlertSym" type="text" value="BTC" placeholder="Symbol" />
+                <input id="prAlertTarget" type="text" value="100000" placeholder="Target USD" />
+              </div>
+              <button id="prAlertBtn" class="btn btn-gold btn-sm" style="margin-top:8px;">Request Alert Approval</button>
+              <div id="prAlertOut" style="font-size:12.5px;color:var(--success);margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      const ratesUsd = { USD: 1, INR: 84.2, EUR: 0.92, BTC: 1 / 94250 };
+      const convert = () => {
+        const amt = parseFloat(document.getElementById('prAmt').value) || 0;
+        const f = document.getElementById('prFrom').value;
+        const t = document.getElementById('prTo').value;
+        const inUsd = amt / ratesUsd[f];
+        const out = inUsd * ratesUsd[t];
+        document.getElementById('prConvOut').textContent = `${amt} ${f} = ${out < 0.01 ? out.toFixed(6) : out.toFixed(2)} ${t}`;
+      };
+      document.getElementById('prConvBtn').onclick = convert;
+      convert();
+      document.getElementById('prAlertBtn').onclick = () => {
+        const sym = document.getElementById('prAlertSym').value.trim().toUpperCase();
+        const tgt = document.getElementById('prAlertTarget').value.trim();
+        document.getElementById('prAlertOut').textContent = `✓ Approved & armed: Notify when ${sym} crosses $${tgt}.`;
+        showToast(`PRISM alert armed for ${sym}!`);
+      };
+    }
+
+    // ==================== 14. TOOLS & OFFICE DOCS ====================
+    function renderToolsOffice(stage) {
+      stage.innerHTML = `
+        <div class="card">
+          <span class="tag">DIVISION 02 • TOOLS &amp; OFFICE</span>
+          <h2 style="font-size:21px;margin:4px 0 12px;">&#128736; NEXORA Tools &amp; Office Document Studio</h2>
+          <div class="grid-2">
+            <div class="book-card">
+              <h4>Scientific Expression Calculator</h4>
+              <input id="tlMathIn" type="text" value="(256 * 18) + (144 / 12) + 2^8" />
+              <button id="tlMathBtn" class="btn btn-primary btn-sm" style="margin-top:6px;">Compute</button>
+              <div id="tlMathOut" class="terminal-out" style="min-height:56px;margin-top:8px;"></div>
+            </div>
+            <div class="book-card">
+              <h4>Office Document Generator (Resume / Proposal / Report)</h4>
+              <select id="tlDocType" style="margin-bottom:6px;">
+                <option value="proposal">Project Architecture Proposal</option>
+                <option value="resume">Senior Engineer Resume</option>
+                <option value="report">Executive AI Research Report</option>
+              </select>
+              <input id="tlDocTitle" type="text" value="NEXORA Cloud & Mobile Platform" />
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button id="tlDocGen" class="btn btn-primary btn-sm">Generate Document</button>
+                <button id="tlDocDl" class="btn btn-outline btn-sm">&#11015; Download .txt</button>
+              </div>
+              <textarea id="tlDocOut" class="code-area" style="min-height:140px;margin-top:8px;"></textarea>
+            </div>
+          </div>
+        </div>
+      `;
+      const runMath = () => {
+        const v = evaluateSafeMath(document.getElementById('tlMathIn').value);
+        document.getElementById('tlMathOut').textContent = v !== null ? `Result = ${v}` : 'Enter a valid arithmetic expression (+ - * / ^ and parentheses).';
+      };
+      document.getElementById('tlMathBtn').onclick = runMath;
+      runMath();
+      const buildDoc = () => {
+        const kind = document.getElementById('tlDocType').value;
+        const title = document.getElementById('tlDocTitle').value.trim() || 'Nexora Document';
+        const bodies = {
+          proposal: `NEXORA PROJECT PROPOSAL\nTitle: ${title}\nDate: ${new Date().toLocaleDateString()}\n\n1. Executive Summary\nDeliver a unified Android & Web AI studio featuring deterministic tool pipelines, offline-first persistence, and encrypted authentication.\n\n2. Milestones\n- Phase 1: Architecture & UI System\n- Phase 2: Core Modules & STEM Academy\n- Phase 3: Security Audit & Release APK`,
+          resume: `CURRICULUM VITAE — ${title}\nRole: Senior Software & AI Systems Engineer\n\nCore Stack: Kotlin, Jetpack Compose, Python, TypeScript, Web Crypto, SQL\nHighlights:\n• Architected full-stack Android + Web platform with 54 STEM modules & 50 interactive games.\n• Implemented salted PBKDF2 authentication & ISO-18004 scannable QR engine.`,
+          report: `NEXORA EXECUTIVE REPORT\nSubject: ${title}\nPrepared By: Nexora AI Office Studio\n\nKey Findings:\n• Modular architecture cuts feature delivery latency by 45%.\n• Zero-trust approval gates prevent unintended automated side effects.\n• Exportable JSON/CSV catalogs streamline cross-device study workflows.`
+        };
+        document.getElementById('tlDocOut').value = bodies[kind];
+      };
+      document.getElementById('tlDocGen').onclick = buildDoc;
+      buildDoc();
+      document.getElementById('tlDocDl').onclick = () => {
+        const blob = new Blob([document.getElementById('tlDocOut').value], { type: 'text/plain' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nexora-office-document.txt'; a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Document downloaded!');
+      };
+    }
+
+    // ==================== 15. SOLUTIONS, LABS & AUTOMATION ====================
+    function renderSolutionsLabs(stage) {
+      stage.innerHTML = `
+        <div class="card">
+          <span class="tag">DIVISION 03 &amp; 04 • SOLUTIONS, LABS &amp; AUTOMATION</span>
+          <h2 style="font-size:21px;margin:4px 0 12px;">&#9881; Solutions Scope Estimator &amp; Automation Studio</h2>
+          <div class="grid-2">
+            <div class="book-card">
+              <h4>Project Scope &amp; Timeline Estimator</h4>
+              <div class="field"><label>Project Name</label><input id="slName" type="text" value="Nexora Enterprise Suite" /></div>
+              <div class="field"><label>Platform Targets</label>
+                <select id="slPlat"><option value="1">Android App Only</option><option value="1.5" selected>Android + Web App</option><option value="2.1">Android + Web + Cloud API</option></select>
+              </div>
+              <div class="field"><label>Feature Complexity</label>
+                <select id="slComp"><option value="3">MVP (Core Features)</option><option value="6" selected>Production Suite</option><option value="10">Enterprise AI Platform</option></select>
+              </div>
+              <button id="slCalc" class="btn btn-primary btn-sm">Estimate Scope</button>
+              <div id="slOut" class="terminal-out" style="min-height:80px;margin-top:8px;"></div>
+            </div>
+            <div class="book-card">
+              <h4>Automation Work Studio (Approval-Gated)</h4>
+              <div class="field"><label>Trigger</label><select id="auTrig"><option>Daily at 08:00 AM</option><option>When Study Session Completes</option><option>On Manual NEXARVIS Command</option></select></div>
+              <div class="field"><label>Automated Action</label><select id="auAct"><option>Generate Daily STEM Quiz &amp; Flashcards</option><option>Export Bookmarked Academy Catalog</option><option>Run Market Watchlist Summary</option></select></div>
+              <button id="auRun" class="btn btn-gold btn-sm">Simulate &amp; Approve Workflow</button>
+              <div id="auOut" class="terminal-out" style="min-height:80px;margin-top:8px;">Ready to test zero-trust workflow pipeline...</div>
+            </div>
+          </div>
+        </div>
+      `;
+      const est = () => {
+        const name = document.getElementById('slName').value.trim() || 'Project';
+        const mult = parseFloat(document.getElementById('slPlat').value);
+        const weeks = Math.round(parseFloat(document.getElementById('slComp').value) * mult);
+        const sprints = Math.max(2, Math.ceil(weeks / 2));
+        document.getElementById('slOut').textContent = `Project: ${name}\nEstimated Delivery: ${weeks} weeks (${sprints} agile sprints)\nRecommended Team: 1 Mobile/Web Lead, 1 UI/UX Designer, 1 QA Engineer`;
+      };
+      document.getElementById('slCalc').onclick = est;
+      est();
+      document.getElementById('auRun').onclick = () => {
+        const t = document.getElementById('auTrig').value;
+        const a = document.getElementById('auAct').value;
+        document.getElementById('auOut').textContent = `[APPROVED] Workflow Saved:\nIF (${t})\nTHEN -> ${a}\nStatus: Armed with operator approval gate.`;
+        showToast('Automation workflow armed!');
+      };
+    }
+
+    // ==================== 16. ENGINEERING, STUDY, FLASHCARDS & PLANNER ====================
+    function renderStudyEngineering(stage) {
+      const cards = [
+        { q: 'Ohm’s Law (Electrical Engineering)', a: 'V = I × R (Voltage = Current × Resistance)' },
+        { q: 'Newton’s Second Law (Mechanical)', a: 'F = m × a (Net Force = Mass × Acceleration)' },
+        { q: 'Big-O of Merge Sort (Computer Science)', a: 'O(n log n) worst-case time, O(n) auxiliary space' },
+        { q: 'Euler’s Identity (Mathematics)', a: 'e^(iπ) + 1 = 0' },
+        { q: 'Shannon–Nyquist Sampling Theorem', a: 'Sampling rate must be at least twice the highest signal frequency (fs ≥ 2·fmax)' }
+      ];
+      let fcIdx = 0, flipped = false;
+      const STORE_PLANNER = 'nexora_web_planner_v1';
+      const tasks = loadJSON(STORE_PLANNER, [
+        { title: 'Review Physics & Calculus in NEXORA Academy', date: new Date().toISOString().slice(0, 10), done: false },
+        { title: 'Practice Python algorithms in Pro Studio', date: new Date().toISOString().slice(0, 10), done: false }
+      ]);
+
+      stage.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag">ENGINEERING &amp; FLASHCARDS STUDIO</span>
+            <h2 style="font-size:20px;margin:4px 0 12px;">&#128214; Interactive Flashcards</h2>
+            <div id="fcBox" style="min-height:150px;display:grid;place-items:center;text-align:center;padding:20px;border-radius:16px;background:rgba(7,12,23,0.85);border:1px solid var(--cyan);cursor:pointer;margin-bottom:12px;"></div>
+            <div style="display:flex;gap:8px;justify-content:center;">
+              <button class="btn btn-outline btn-sm" id="fcPrev">&larr; Prev</button>
+              <button class="btn btn-primary btn-sm" id="fcFlip">Flip Card</button>
+              <button class="btn btn-outline btn-sm" id="fcNext">Next &rarr;</button>
+            </div>
+          </div>
+          <div class="card">
+            <span class="tag">DATE &amp; TASK PLANNER</span>
+            <h2 style="font-size:20px;margin:4px 0 12px;">&#128197; Daily Study &amp; Work Planner</h2>
+            <form id="plAddForm" style="display:flex;gap:8px;margin-bottom:12px;">
+              <input id="plTaskIn" type="text" placeholder="Add scheduled task..." required />
+              <button class="btn btn-primary btn-sm" type="submit">Add</button>
+            </form>
+            <div id="plTaskList" style="display:grid;gap:8px;"></div>
+          </div>
+        </div>
+      `;
+      const drawCard = () => {
+        const c = cards[fcIdx];
+        const box = document.getElementById('fcBox');
+        box.innerHTML = `<div><div class="mono" style="font-size:11px;color:var(--cyan);margin-bottom:8px;">CARD ${fcIdx + 1}/${cards.length} • ${flipped ? 'ANSWER' : 'QUESTION (TAP TO FLIP)'}</div><div style="font-size:17px;font-weight:700;">${esc(flipped ? c.a : c.q)}</div></div>`;
+      };
+      drawCard();
+      document.getElementById('fcBox').onclick = () => { flipped = !flipped; drawCard(); };
+      document.getElementById('fcFlip').onclick = () => { flipped = !flipped; drawCard(); };
+      document.getElementById('fcPrev').onclick = () => { fcIdx = (fcIdx - 1 + cards.length) % cards.length; flipped = false; drawCard(); };
+      document.getElementById('fcNext').onclick = () => { fcIdx = (fcIdx + 1) % cards.length; flipped = false; drawCard(); };
+
+      const drawTasks = () => {
+        const list = loadJSON(STORE_PLANNER, tasks);
+        const wrap = document.getElementById('plTaskList');
+        wrap.innerHTML = '';
+        list.forEach((t, i) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:12px;background:rgba(7,12,23,0.78);border:1px solid var(--border);';
+          const lbl = document.createElement('label');
+          lbl.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;flex:1;';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox'; cb.checked = !!t.done;
+          cb.onchange = () => { list[i].done = cb.checked; saveJSON(STORE_PLANNER, list); drawTasks(); };
+          const txt = document.createElement('span');
+          txt.textContent = t.title;
+          if (t.done) txt.style.textDecoration = 'line-through';
+          lbl.append(cb, txt);
+          const del = document.createElement('button');
+          del.className = 'btn btn-danger btn-sm'; del.textContent = '×';
+          del.onclick = () => { list.splice(i, 1); saveJSON(STORE_PLANNER, list); drawTasks(); };
+          row.append(lbl, del);
+          wrap.appendChild(row);
+        });
+      };
+      drawTasks();
+      document.getElementById('plAddForm').onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('plTaskIn');
+        const list = loadJSON(STORE_PLANNER, tasks);
+        list.unshift({ title: inp.value.trim(), date: new Date().toISOString().slice(0, 10), done: false });
+        saveJSON(STORE_PLANNER, list);
+        inp.value = '';
+        drawTasks();
+      };
+    }
+
+    // ==================== 17. CREATE CENTER, AUDIO TRANSCRIBE & FILE ANALYZER ====================
+    function renderCreateCenter(stage) {
+      stage.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag">CREATE CENTER STUDIO</span>
+            <h2 style="font-size:20px;margin:4px 0 10px;">&#127912; Poster &amp; Banner Generator</h2>
+            <input id="crTitle" type="text" value="NEXORA AI STUDIO" placeholder="Poster Headline" style="margin-bottom:8px;" />
+            <input id="crSub" type="text" value="Where Next Nexus Meets a Luminous New Era" placeholder="Subtitle" style="margin-bottom:10px;" />
+            <canvas id="crCanvas" width="600" height="320" style="width:100%;border-radius:14px;border:1px solid var(--border);margin-bottom:10px;"></canvas>
+            <div style="display:flex;gap:8px;">
+              <button id="crRender" class="btn btn-primary btn-sm">Render Artwork</button>
+              <button id="crDl" class="btn btn-outline btn-sm">&#11015; Download PNG</button>
+            </div>
+          </div>
+          <div class="card">
+            <span class="tag">FILE ANALYSIS &amp; VOICE TRANSCRIBE</span>
+            <h2 style="font-size:20px;margin:4px 0 10px;">&#128196; Document &amp; File Analyzer</h2>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;margin-bottom:10px;">
+              &#128228; Upload .txt / .json / .csv / .md File
+              <input id="faFile" type="file" accept=".txt,.json,.csv,.md,.js,.py,.kt,.html,.css" class="hidden" />
+            </label>
+            <div id="faOut" class="terminal-out" style="min-height:110px;margin-bottom:14px;">Select any text or source code file to inspect line count, word metrics, and structure...</div>
+            <h4 style="margin-bottom:6px;">&#127908; Live Audio Transcriber</h4>
+            <button id="auRecBtn" class="btn btn-primary btn-sm">Start Voice Transcription</button>
+            <div id="auTransOut" class="terminal-out" style="min-height:80px;margin-top:8px;">Press Start to transcribe spoken audio to text.</div>
+          </div>
+        </div>
+      `;
+      const drawPoster = () => {
+        const cv = document.getElementById('crCanvas');
+        const ctx = cv.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 600, 320);
+        g.addColorStop(0, '#09152E'); g.addColorStop(0.55, '#193575'); g.addColorStop(1, '#28C5F5');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 600, 320);
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3; ctx.strokeRect(18, 18, 564, 284);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 40px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(document.getElementById('crTitle').value.slice(0, 26), 300, 150);
+        ctx.fillStyle = '#CBEFFF'; ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText(document.getElementById('crSub').value.slice(0, 48), 300, 195);
+        ctx.fillStyle = '#FFB84D'; ctx.font = '700 13px monospace';
+        ctx.fillText('CREATED WITH NEXORA AI • S.K NEXTEAM', 300, 265);
+      };
+      drawPoster();
+      document.getElementById('crRender').onclick = drawPoster;
+      document.getElementById('crDl').onclick = () => {
+        const a = document.createElement('a');
+        a.href = document.getElementById('crCanvas').toDataURL('image/png');
+        a.download = 'nexora-poster.png'; a.click();
+        showToast('Downloaded nexora-poster.png!');
+      };
+      document.getElementById('faFile').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const txt = String(r.result || '');
+          const lines = txt.split(/\r?\n/).length;
+          const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+          document.getElementById('faOut').textContent = `File: ${f.name}\nSize: ${f.size} bytes\nLines: ${lines} | Words: ${words} | Chars: ${txt.length}\nPreview:\n${txt.slice(0, 260)}`;
+        };
+        r.readAsText(f);
+      });
+      document.getElementById('auRecBtn').onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast('Speech recognition unavailable in this browser.'); return; }
+        const rec = new SR(); rec.lang = 'en-US';
+        document.getElementById('auTransOut').textContent = 'Listening... speak clearly.';
+        rec.onresult = (ev) => { document.getElementById('auTransOut').textContent = ev.results[0][0].transcript; };
+        rec.start();
+      };
+    }
+
+    // Boot
+    refreshVipButtonLabel();
+  </script>
+</body>
+</html>

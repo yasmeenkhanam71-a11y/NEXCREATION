@@ -7,6 +7,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -96,6 +99,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.repository.AuthRepository
 import com.example.ui.components.NexoraLogoBadge
+import com.example.ui.components.NexoraStyleScannerFrame
 import com.example.ui.theme.FuturisticGoldPrimary
 import com.example.ui.theme.PrimaryIndigo
 import com.example.ui.theme.SecondaryCyan
@@ -152,13 +156,30 @@ fun UpgradeScreen(
     var isUpgrading by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var customScannerBitmap by remember { mutableStateOf(QrCodeGenerator.loadCustomMerchantScanner(context)) }
     var isGeneratingQr by remember { mutableStateOf(true) }
+
+    val qrUploadLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                val saved = QrCodeGenerator.saveCustomMerchantScannerFromUri(context, uri)
+                if (saved != null) {
+                    customScannerBitmap = saved
+                    Toast.makeText(context, "Merchant QR Scanner uploaded & saved!", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Could not load selected QR image.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 
     val trialStatus = remember(currentUser) {
         authViewModel.getTrialStatus()
     }
 
-    // Auto-generate QR code whenever selected plan changes
+    // Auto-generate genuine ISO-18004 scannable UPI QR code whenever selected plan changes
     LaunchedEffect(selectedPlan) {
         isGeneratingQr = true
         withContext(Dispatchers.Default) {
@@ -169,9 +190,9 @@ fun UpgradeScreen(
                     "&tn=Nexora%20AI%20${selectedPlan.title.replace(" ", "%20")}"
             val bitmap = QrCodeGenerator.generateQrBitmap(
                 content = upiPayload,
-                dimension = 600,
-                theme = if (selectedPlan == UpgradePlan.THREE_MONTHS) QrCodeGenerator.QrTheme.FUTURISTIC_GOLD else QrCodeGenerator.QrTheme.CYBER_CYAN,
-                centerBadgeText = "NEXORA"
+                dimension = 720,
+                theme = QrCodeGenerator.QrTheme.NEXORA_SCANNER,
+                centerBadgeText = null
             )
             withContext(Dispatchers.Main) {
                 qrBitmap = bitmap
@@ -589,41 +610,69 @@ fun UpgradeScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // Futuristic Scanner Frame with Viewfinder Corners
-                        Box(
-                            modifier = Modifier
-                                .size(240.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFF0F1524))
-                                .padding(12.dp),
-                            contentAlignment = Alignment.Center
+                        // NEXORA Style Scanner Frame (Exact same scannable QR & split-border geometry in Nexora aesthetic)
+                        val activeDisplayQr = customScannerBitmap ?: qrBitmap
+                        NexoraStyleScannerFrame(
+                            qrBitmap = activeDisplayQr,
+                            isLoading = isGeneratingQr,
+                            amountInr = selectedPlan.priceInr,
+                            isCustomUploaded = customScannerBitmap != null,
+                            imageTestTag = "upgrade_merchant_qr_image"
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Upload / Swap Custom Merchant QR Scanner Row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            if (isGeneratingQr || qrBitmap == null) {
-                                CircularProgressIndicator(color = SecondaryCyan, modifier = Modifier.size(36.dp))
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(Color.White)
-                                        .padding(8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        bitmap = qrBitmap!!.asImageBitmap(),
-                                        contentDescription = "Scan to pay ₹${selectedPlan.priceInr} via UPI or Online Banking",
-                                        modifier = Modifier.fillMaxSize()
+                            OutlinedButton(
+                                onClick = {
+                                    qrUploadLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     )
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, Color(0xFF00B9F1)),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("upload_custom_scanner_qr_btn")
+                            ) {
+                                Icon(Icons.Default.QrCode2, contentDescription = null, tint = Color(0xFF00B9F1), modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (customScannerBitmap != null) "Change Scanner QR" else "Upload Scanner QR",
+                                    fontSize = 11.5.sp,
+                                    color = Color(0xFF00B9F1),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            if (customScannerBitmap != null) {
+                                OutlinedButton(
+                                    onClick = {
+                                        QrCodeGenerator.clearCustomMerchantScanner(context)
+                                        customScannerBitmap = null
+                                        Toast.makeText(context, "Switched back to Official Dynamic UPI QR.", Toast.LENGTH_SHORT).show()
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, Color(0xFF64748B)),
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("reset_official_qr_btn")
+                                ) {
+                                    Text("Official QR", fontSize = 11.sp, color = Color(0xFFCBD5E1), fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
-                        // Quick Payment Tools (Direct Pay in App, Share QR, & Copy UPI ID)
+                        // Quick Payment Tools (Direct Pay in App & Share Scanner QR — no raw UPI ID shown or copied)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             // Button 1: Open UPI / Online Banking App
                             Button(
@@ -639,24 +688,26 @@ fun UpgradeScreen(
                                     try {
                                         context.startActivity(Intent.createChooser(upiIntent, "Pay ₹${selectedPlan.priceInr} via UPI / Banking App"))
                                     } catch (e: Exception) {
-                                        Toast.makeText(context, "Scan the QR code with any UPI or Banking app to complete payment.", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, "Scan the Nexora QR scanner with any UPI or Banking app to complete payment.", Toast.LENGTH_LONG).show()
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryIndigo),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier
-                                    .weight(1.1f)
+                                    .weight(1f)
+                                    .height(48.dp)
                                     .testTag("open_upi_app_button")
                             ) {
-                                Icon(Icons.Default.Payment, contentDescription = null, modifier = Modifier.size(15.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Pay in App", fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
+                                Icon(Icons.Default.Payment, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Pay in App", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
 
                             // Button 2: Share / Save QR Scanner
                             OutlinedButton(
                                 onClick = {
-                                    qrBitmap?.let { bmp ->
+                                    val bmpToShare = customScannerBitmap ?: qrBitmap
+                                    bmpToShare?.let { bmp ->
                                         try {
                                             val cachePath = java.io.File(context.cacheDir, "images")
                                             cachePath.mkdirs()
@@ -678,10 +729,7 @@ fun UpgradeScreen(
                                             }
                                             context.startActivity(Intent.createChooser(shareIntent, "Share / Scan QR in Banking App"))
                                         } catch (e: Exception) {
-                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                            val clip = ClipData.newPlainText("Merchant Payment Address", AuthRepository.BENEFICIARY_UPI)
-                                            clipboard.setPrimaryClip(clip)
-                                            Toast.makeText(context, "QR ready! Official merchant payment address copied.", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Scan the Nexora QR directly with any UPI app.", Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 },
@@ -689,30 +737,12 @@ fun UpgradeScreen(
                                 border = BorderStroke(1.dp, FuturisticGoldPrimary),
                                 modifier = Modifier
                                     .weight(1f)
+                                    .height(48.dp)
                                     .testTag("share_qr_scanner_button")
                             ) {
-                                Icon(Icons.Default.Share, contentDescription = null, tint = FuturisticGoldPrimary, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Share QR", fontSize = 11.sp, color = FuturisticGoldPrimary, fontWeight = FontWeight.Bold)
-                            }
-
-                            // Button 3: Copy Merchant UPI Address
-                            OutlinedButton(
-                                onClick = {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    val clip = ClipData.newPlainText("Merchant UPI ID", AuthRepository.BENEFICIARY_UPI)
-                                    clipboard.setPrimaryClip(clip)
-                                    Toast.makeText(context, "Merchant payment address copied! Paste into any UPI or banking app.", Toast.LENGTH_SHORT).show()
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, SecondaryCyan),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("copy_payment_link_button")
-                            ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = null, tint = SecondaryCyan, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Copy ID", fontSize = 11.sp, color = SecondaryCyan, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Default.Share, contentDescription = null, tint = FuturisticGoldPrimary, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Share Scanner", fontSize = 12.sp, color = FuturisticGoldPrimary, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -809,13 +839,13 @@ fun UpgradeScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             listOf(
-                "Unrestricted AI queries with sub-20ms ultra-low latency",
-                "Unlimited 4K photorealistic image generation (Nexora Smart AI Image)",
-                "Full cinematic AI video production (Nexora Video Architecture)",
-                "Complete AI Music Studio (Nexora Music engine, 320kbps audio)",
+                "Unlocks Coding Studio — full multi-language AI IDE & debugger",
+                "Unlocks Python System — interactive Python runner & notebooks",
+                "Unlocks Plugin System — modular AI plugins & automation hub",
+                "Unlocks Code Academy — 20 languages, Python IDE & Cyber Labs",
+                "Unrestricted AI queries & priority ultra-low latency models",
                 "Multi-file multimodal analysis (PDF, Code, Datasets, Audio)",
-                "Interactive Web & Mobile App preview with sandboxed V8 engine",
-                "Full access to all 8 specialized AI Agent platforms",
+                "Interactive Web & Mobile App Builder with live sandbox preview",
                 "24/7 dedicated VIP priority support & online banking resolution"
             ).forEach { feature ->
                 Row(

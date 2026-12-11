@@ -1,0 +1,1486 @@
+# NEXORA — COMPLETE MULTI-DIVISION DIGITAL ECOSYSTEM
+## Master Product Development, UI/UX, Backend & Feature Expansion Prompt
+
+Act as a senior product architect, full-stack software engineer, UI/UX designer, AI systems engineer, database architect, and cybersecurity specialist.
+
+Build **NEXORA**, a premium, integrated, multi-division digital platform that combines technology, research, browser utilities, software development, artificial intelligence, education, and productivity into one unified ecosystem.
+
+Do not build a simple landing page or a static dashboard. Build a complete, functional, responsive application with independently working divisions, dedicated dashboards, navigation, databases, user accounts, backend services, APIs, and administrative management.
+
+Every menu item, button, card, search field, form, tab, and tool must have a real purpose and a working implementation.
+
+---
+
+# 1. BRAND IDENTITY & DESIGN SYSTEM
+
+Brand name: NEXORA
+
+Tagline: Intelligence. Innovation. Technology. Knowledge.
+
+Brand personality:
+- Futuristic
+- Professional
+- Intelligent
+- Minimal
+- Secure
+- Premium
+- Technology-focused
+
+### Visual design
+
+Use the supplied NEXORA screenshot as the primary UI reference.
+
+Create a polished dark interface with:
+
+- Deep navy background.
+- Dark charcoal panels.
+- Electric blue highlights.
+- Cyan accent gradients.
+- Subtle borders.
+- Soft shadows.
+- Modern typography.
+- Minimal line icons.
+- Smooth navigation animations.
+- Carefully designed responsive layouts.
+
+Suggested colors:
+- Background: #080D18
+- Sidebar: #111B2D
+- Cards: #151F33
+- Primary blue: #477AFF
+- Cyan: #13B9D5
+- Text: #F3F6FF
+- Secondary text: #8B9AB6
+- Success: #00CBA0
+- Warning: #F3B64B
+- Error: #F06474
+
+### Layout
+
+Create:
+1. Desktop sidebar navigation.
+2. Mobile slide-out navigation.
+3. Top navigation bar.
+4. Global search.
+5. Notification centre.
+6. User profile menu.
+7. Main dashboard.
+8. Breadcrumb navigation.
+9. Recently used tools.
+10. Favourite sections.
+11. Global command palette.
+12. Light/dark theme setting.
+
+Use the NEXORA logo in the sidebar.
+
+The sidebar must contain these divisions:
+
+PLATFORM DIVISIONS
+- NEXORA Prism
+- NEXORA Tools
+- NEXORA Solutions
+- NEXORA Labs
+- NEXORA Academy
+
+WORKSPACE
+- Home Dashboard
+- NEXARVIS Command Centre
+- AI Chat & Reasoning
+- Flashcard Decks
+- Study Hub
+- Plans & Credits
+
+Add a separate Administration section for authorized administrators only.
+
+---
+
+# 2. HOME DASHBOARD
+
+Create a personalized dashboard that acts as the central control panel for the entire NEXORA ecosystem.
+
+### Dashboard sections
+
+1. Welcome panel.
+2. Personalized greeting.
+3. Global search.
+4. Platform division shortcuts.
+5. Recently opened modules.
+6. Favourite tools.
+7. Recent activities.
+8. Notifications.
+9. Learning progress.
+10. Active projects.
+11. AI assistant shortcuts.
+12. Research updates.
+13. System status.
+14. Usage statistics.
+15. Quick actions.
+
+### Dashboard widgets
+
+- My Workspace
+- Recent Projects
+- Recently Used Tools
+- Saved Research
+- Learning Progress
+- My Flashcards
+- AI Conversations
+- Notifications
+- Storage Overview
+- Account Activity
+- Platform Announcements
+
+Allow users to:
+- Rearrange dashboard widgets.
+- Hide or show widgets.
+- Add favourites.
+- Create custom shortcuts.
+- Change dashboard layout.
+- Save dashboard preferences.
+
+---
+
+# 3. NEXORA PRISM — INTELLIGENCE & RESEARCH DIVISION
+
+Purpose: Create a professional cryptocurrency and blockchain market intelligence research environment.
+
+Prism should focus on research, observation, historical data, analytics, transparency, and educational insights.
+
+### A. Prism Overview
+- Market overview.
+- Total market capitalization.
+- Trading volume statistics.
+- Market sentiment indicators.
+- Asset information.
+- Market trend visualizations.
+- Historical performance.
+- Market news.
+- Data-provider status.
+
+### B. Asset Explorer
+- Search digital assets.
+- Asset profile pages.
+- Historical price charts.
+- Market capitalization history.
+- Trading volume history.
+- Supply information.
+- Network information.
+- Project descriptions.
+- Data-source references.
+- Last-updated timestamps.
+
+### C. Wallet & Entity Intelligence
+- Read-only public address lookup.
+- Public transaction history.
+- Address activity summaries.
+- Entity relationship visualization.
+- Public blockchain activity.
+- Transaction timeline.
+- Network explorer links.
+- Address labels and notes.
+- Watchlists.
+
+Never request seed phrases, private keys, passwords, or signing permissions.
+
+### D. Research Watchlists
+- Create watchlists.
+- Add and remove assets.
+- Organize by category.
+- Add research notes.
+- Compare historical data.
+- Save custom views.
+
+### E. Alert Centre
+- Configurable informational alerts.
+- Research update notifications.
+- Historical data threshold notifications.
+- Watchlist activity notifications.
+- Data-provider outage notifications.
+- Alert history.
+- Email and in-app notification preferences.
+
+### F. Market Analytics
+- Historical comparison charts.
+- Volatility visualization.
+- Volume analysis.
+- Market dominance.
+- Correlation analysis.
+- Historical drawdown analysis.
+- Network activity analytics.
+
+### G. Prism Reports
+- Asset research reports.
+- Network activity reports.
+- Historical market summaries.
+- Data-quality reports.
+- Export to PDF and CSV.
+- Save reports to workspace.
+
+### H. Prism API Studio
+- API documentation.
+- API endpoint catalogue.
+- Example responses.
+- API usage statistics.
+- API key management for authorized accounts.
+- Rate-limit information.
+- Error logs.
+
+### Important rules
+- Show data sources and timestamps.
+- Clearly label delayed or unavailable information.
+- Never fabricate live market data.
+- Keep analytics read-only.
+- Do not execute trades, transfer funds, or provide personalized buy/sell instructions.
+- Include educational explanations and risk disclosures.
+
+---
+
+# 4. NEXORA TOOLS — COMPLETE UTILITY STUDIO
+
+Purpose: Create a powerful collection of browser-based tools that users can access independently.
+
+Build a searchable Tools Library with category filters, favourites, recent tools, and dedicated tool pages.
+
+Every tool must actually calculate, convert, process, validate, or export its intended result.
+
+## A. Everyday Utilities
+1. Unit Converter
+2. Length Converter
+3. Weight Converter
+4. Temperature Converter
+5. Area Converter
+6. Volume Converter
+7. Speed Converter
+8. Time Converter
+9. Data Size Converter
+10. Number Base Converter
+11. Roman Numeral Converter
+12. Percentage Calculator
+13. Text Cleaner
+14. Word Counter
+15. Character Counter
+16. Case Converter
+17. Duplicate Line Remover
+18. Text Sorter
+19. Text Comparison
+20. Slug Generator
+21. Invoice Note Builder
+22. QR Code Generator
+23. Barcode Generator
+24. Password Generator
+25. Random Number Generator
+26. Colour Converter
+27. Contrast Checker
+
+## B. PDF & Document Studio
+1. PDF Merger
+2. PDF Splitter
+3. PDF Page Reorder
+4. PDF Page Rotation
+5. PDF Compression
+6. PDF to Image
+7. Image to PDF
+8. PDF Text Extraction
+9. PDF Annotation
+10. PDF Watermark
+11. PDF Metadata Viewer
+12. Document Converter
+13. CSV Cleaner
+14. CSV to JSON
+15. JSON to CSV
+16. ZIP Inspector
+17. File Renamer
+18. File Size Analyzer
+
+## C. Image Studio
+1. Image Resizer
+2. Image Cropper
+3. Image Compressor
+4. Image Format Converter
+5. Background Remover
+6. Image Annotator
+7. Image Blur
+8. Image Metadata Viewer
+9. Metadata Remover
+10. Social Media Image Resizer
+11. Favicon Generator
+12. App Icon Generator
+13. Image Comparison
+
+## D. Video Studio
+1. Video Resizer
+2. Video Cropper
+3. Video Trimmer
+4. Video Format Converter
+5. Video Thumbnail Extractor
+6. Audio Extractor
+7. Subtitle Extractor
+8. Video Metadata Viewer
+
+## E. OCR & Text Recognition
+1. Image to Text
+2. PDF OCR
+3. Screenshot to Text
+4. Document Scanner
+5. Scan Cleanup
+6. QR Scanner
+7. Table Extractor
+
+## F. Finance & Planning Utilities
+1. Percentage Calculator
+2. Compound Interest Calculator
+3. Simple Interest Calculator
+4. EMI Calculator
+5. Loan Calculator
+6. GST Calculator
+7. VAT Calculator
+8. Discount Calculator
+9. Salary Calculator
+10. Budget Planner
+11. Expense Tracker
+12. Cashflow Planner
+13. Savings Goal Calculator
+14. Currency Converter
+15. Invoice Calculator
+16. Bill Splitter
+17. Unit Price Comparison
+
+These tools are for general education and budgeting, not personalized investment recommendations.
+
+## G. Date & Time Utilities
+1. Age Calculator
+2. Date Difference Calculator
+3. Date Addition Calculator
+4. Working Days Calculator
+5. Time Zone Converter
+6. World Clock
+7. Meeting Planner
+8. Unix Timestamp Converter
+9. Countdown Calculator
+10. Calendar Generator
+11. Hours Worked Calculator
+12. Week Number Calculator
+
+## H. Mathematics & Science Utilities
+1. Scientific Calculator
+2. Equation Solver
+3. Fraction Calculator
+4. Algebra Calculator
+5. Geometry Calculator
+6. Statistics Calculator
+7. Probability Calculator
+8. Matrix Calculator
+9. Graph Plotter
+10. Unit Conversion for Science
+11. Physics Formula Calculator
+12. Chemistry Equation Balancer
+13. Periodic Table Explorer
+14. Mathematical Formula Library
+
+## I. Developer Utilities
+1. JSON Formatter
+2. JSON Validator
+3. XML Formatter
+4. HTML Formatter
+5. CSS Formatter
+6. JavaScript Formatter
+7. Base64 Encoder/Decoder
+8. URL Encoder/Decoder
+9. Hash Generator
+10. UUID Generator
+11. Regex Tester
+12. Markdown Previewer
+13. Code Diff Viewer
+14. SQL Formatter
+15. API Request Tester
+16. JWT Structure Inspector
+17. Colour Palette Generator
+
+## J. Security & Privacy Utilities
+1. Password Strength Checker
+2. Passphrase Generator
+3. File Hash Calculator
+4. Link Safety Checker
+5. Text Encryption and Decryption
+6. File Metadata Remover
+7. Privacy Checklist
+8. File Integrity Checker
+9. QR Safety Inspector
+
+Never collect or display users' actual passwords. Keep private processing local wherever practical.
+
+## K. On-Chain Inspection
+1. Transaction Decoder
+2. Signature Request Inspector
+3. Calldata Decoder
+4. Blockchain Transaction Viewer
+5. Public Address Inspector
+6. Merkle Proof Validator
+7. Network Fee Estimator
+8. Safe Transaction Hash Calculator
+
+Keep these features read-only and never request wallet signing or private credentials.
+
+### Tools Studio functionality
+
+Every tool should support:
+- Dedicated interface.
+- Input validation.
+- Clear output.
+- Copy result.
+- Download result.
+- Reset button.
+- Error handling.
+- Processing status.
+- Tool documentation.
+- Example input.
+- Privacy indicator.
+- Recent usage history.
+- Favourite option.
+
+Add a receipt for every processing operation, showing:
+- Tool name.
+- Processing time.
+- Input/output file names when relevant.
+- Processing method.
+- Completion status.
+- Output checksum when applicable.
+
+Use browser-side processing for local file operations wherever possible. Clearly explain when server processing is required.
+
+---
+
+# 5. NEXORA SOLUTIONS — SOFTWARE & DIGITAL DEVELOPMENT DIVISION
+
+Purpose: A professional software development service and client project management portal.
+
+## A. Service Catalogue
+
+### Website Development
+- Business websites.
+- Portfolio websites.
+- Landing pages.
+- Corporate websites.
+- E-commerce websites.
+- Booking websites.
+- Educational websites.
+- Membership portals.
+
+### Application Development
+- Web applications.
+- Mobile applications.
+- SaaS applications.
+- Admin dashboards.
+- Customer portals.
+- Internal business systems.
+- Management systems.
+
+### Automation Development
+- Workflow automation.
+- Business process automation.
+- Reporting automation.
+- Notification systems.
+- Data processing pipelines.
+- API integrations.
+
+### AI Development
+- AI chat interfaces.
+- Knowledge assistants.
+- Document analysis systems.
+- AI-powered search.
+- Workflow assistants.
+- Intelligent reporting.
+
+### Other Services
+- UI/UX design.
+- Database architecture.
+- API development.
+- Cloud deployment.
+- Website maintenance.
+- Security reviews.
+- Technical consulting.
+
+## B. Project Builder
+
+Create a multi-step project brief builder.
+
+Collect:
+- Project title.
+- Project category.
+- Business description.
+- Main problem.
+- Desired solution.
+- Required features.
+- Target audience.
+- Design preferences.
+- Platform preference.
+- Expected timeline.
+- Approximate budget.
+- Reference websites.
+- File attachments.
+
+Generate a project summary and preliminary scope.
+
+## C. Pricing Estimator
+
+Create a transparent project pricing calculator.
+
+Features:
+- Service selection.
+- Complexity selection.
+- Feature-based cost estimation.
+- Development time estimates.
+- Optional add-ons.
+- Maintenance estimates.
+- Package comparison.
+- Preliminary quote PDF.
+
+Clearly label estimates as preliminary until reviewed.
+
+## D. Client Workspace
+
+Every client should have a private dashboard.
+
+Include:
+- My Projects.
+- Project Overview.
+- Project Brief.
+- Scope of Work.
+- Project Timeline.
+- Milestones.
+- Task Progress.
+- File Sharing.
+- Feedback.
+- Change Requests.
+- Messages.
+- Invoice Records.
+- Delivery Documents.
+- Support Requests.
+
+## E. Project Tracking
+
+Each project should have a unique reference number.
+
+Project statuses:
+- Brief Submitted.
+- Under Review.
+- Scope Preparation.
+- Awaiting Approval.
+- Approved.
+- In Development.
+- Internal Testing.
+- Client Review.
+- Revision Requested.
+- Ready for Delivery.
+- Completed.
+- Maintenance.
+
+Provide a timeline and activity log.
+
+## F. Communication Centre
+- Client messages.
+- Project announcements.
+- File attachments.
+- Comment threads.
+- Support tickets.
+- Email notifications.
+
+## G. Internal Project Management
+- Project creation.
+- Team assignments.
+- Task management.
+- Time tracking.
+- Milestone tracking.
+- Quality assurance checklist.
+- Release notes.
+- Project analytics.
+
+---
+
+# 6. NEXORA LABS — RESEARCH & INNOVATION
+
+Purpose: Create a dedicated research division for experiments, technology exploration, scientific reports, and original research publications.
+
+### Main categories
+
+1. Artificial Intelligence Research
+2. Blockchain Technology Research
+3. Computer Science Research
+4. Data Science
+5. Cybersecurity Education
+6. Mathematics Research
+7. Physics Research
+8. Chemistry Research
+9. Biology Research
+10. Space and Astronomy
+11. Engineering Research
+12. Emerging Technologies
+
+### Labs modules
+
+**Research Explorer**
+- Research topic directory.
+- Search and filters.
+- Research categories.
+- Author information.
+- Publication dates.
+- Research status.
+
+**Research Workspace**
+- Research notes.
+- Source library.
+- References.
+- Hypothesis records.
+- Experiment logs.
+- Data tables.
+- Research drafts.
+
+**Experiment Studio**
+- Experiment planning.
+- Variables.
+- Observations.
+- Results.
+- Charts.
+- Conclusions.
+- Reproducibility checklist.
+
+**Reports & Publications**
+- Research papers.
+- Technical reports.
+- Whitepapers.
+- Case studies.
+- Research summaries.
+- PDF export.
+
+**Innovation Tracker**
+- Emerging technology topics.
+- New research developments.
+- Experimental projects.
+- Prototype records.
+- Development milestones.
+
+**AI Research Assistant**
+- Explain research papers.
+- Summarize provided documents.
+- Organize citations.
+- Compare findings.
+- Generate research outlines.
+- Identify unanswered questions.
+
+Require trustworthy sources, references, and clear distinction between established findings and experimental hypotheses.
+
+---
+
+# 7. NEXORA ACADEMY — COMPLETE LEARNING ECOSYSTEM
+
+Purpose: Build a free, comprehensive science and mathematics learning platform.
+
+### A. Learning Levels
+
+Create structured learning levels:
+
+- Level 1: Classes 1–2
+- Level 2: Classes 3–5
+- Level 3: Classes 6–8
+- Level 4: Classes 9–10
+- Level 5: Classes 11–12
+- Level 6: Foundation and advanced enrichment
+
+Allow curriculum configuration for different education systems.
+
+### B. Mathematics Library
+
+Include:
+- Arithmetic.
+- Number systems.
+- Fractions.
+- Decimals.
+- Percentages.
+- Algebra.
+- Geometry.
+- Mensuration.
+- Trigonometry.
+- Statistics.
+- Probability.
+- Calculus.
+- Matrices.
+- Coordinate geometry.
+- Mathematical reasoning.
+
+### C. Science Library
+
+Include:
+
+**Physics**
+- Motion.
+- Force.
+- Energy.
+- Electricity.
+- Magnetism.
+- Waves.
+- Optics.
+- Thermodynamics.
+- Modern physics.
+
+**Chemistry**
+- Atoms.
+- Elements.
+- Periodic table.
+- Chemical bonding.
+- Chemical reactions.
+- Acids and bases.
+- Organic chemistry.
+- Chemical calculations.
+
+**Biology**
+- Cells.
+- Human biology.
+- Genetics.
+- Evolution.
+- Ecology.
+- Microbiology.
+- Plant biology.
+- Biotechnology.
+
+### D. Book Reader
+
+Create an advanced digital book reader with:
+- Chapters.
+- Table of contents.
+- Search.
+- Bookmarks.
+- Highlights.
+- Notes.
+- Reading progress.
+- Font size controls.
+- Night reading mode.
+- Offline reading.
+- Downloadable PDFs where licensed.
+
+### E. Assessment Centre
+
+- Chapter tests.
+- Topic tests.
+- Practice papers.
+- Mock examinations.
+- Multiple-choice questions.
+- Short-answer questions.
+- Numerical problems.
+- Answer explanations.
+- Mark schemes.
+- Performance reports.
+
+### F. Interactive Learning
+
+- Formula explorer.
+- Interactive graphs.
+- Virtual laboratory simulations.
+- Periodic table.
+- Geometry visualizer.
+- Physics demonstrations.
+- Scientific calculators.
+- Interactive diagrams.
+
+### G. Student Dashboard
+
+- Learning goals.
+- Current courses.
+- Completed chapters.
+- Assessment results.
+- Saved books.
+- Study streaks.
+- Recommended lessons.
+- Progress reports.
+
+### H. Teacher Workspace
+
+- Create classes.
+- Assign lessons.
+- Create assessments.
+- Review student submissions.
+- Track class progress.
+- Share learning materials.
+
+Keep student data private and provide age-appropriate account protections.
+
+---
+
+# 8. NEXARVIS COMMAND CENTRE
+
+Purpose: Build a central intelligent workspace that helps users operate and navigate NEXORA.
+
+### Features
+
+1. Unified command dashboard.
+2. Global search.
+3. Cross-platform navigation.
+4. Recent activity.
+5. System health.
+6. Notification management.
+7. Quick actions.
+8. Workspace shortcuts.
+9. Task management.
+10. Personal productivity.
+11. Custom commands.
+12. Automation builder.
+
+### Command examples
+
+- Open Prism.
+- Search my tools.
+- Open my latest project.
+- Show my learning progress.
+- Open saved research.
+- Create a workspace task.
+- Show recent notifications.
+- Find a document.
+
+Build a permission-aware command router. Never allow commands to bypass authentication or user permissions.
+
+### Automation Studio
+
+Allow users to create simple workflows using triggers and actions.
+
+Example:
+- Trigger: A project status changes.
+- Action: Create an activity notification.
+- Action: Update the project timeline.
+
+Provide:
+- Workflow builder.
+- Trigger library.
+- Action library.
+- Execution history.
+- Error logs.
+- Enable/disable controls.
+
+---
+
+# 9. AI CHAT & REASONING
+
+Create a dedicated AI assistant interface integrated throughout NEXORA.
+
+### Assistant capabilities
+
+- General explanations.
+- Document summarization.
+- Research assistance.
+- Mathematics explanations.
+- Science explanations.
+- Programming help.
+- Writing assistance.
+- Data analysis.
+- Tool recommendations.
+- Project planning.
+- Learning assistance.
+
+### Dedicated AI modes
+
+1. General Assistant.
+2. Research Assistant.
+3. Mathematics Tutor.
+4. Science Tutor.
+5. Coding Assistant.
+6. Document Assistant.
+7. Productivity Assistant.
+8. Project Planning Assistant.
+9. Data Analysis Assistant.
+
+### Chat interface
+
+- Conversation history.
+- New chat.
+- Rename conversation.
+- Search conversations.
+- Pin conversations.
+- Delete conversations.
+- Copy responses.
+- Export conversations.
+- File attachments where supported.
+- Suggested prompts.
+- Response feedback.
+
+### AI knowledge integration
+
+Allow authorized integrations with:
+- Academy content.
+- Labs publications.
+- User-provided documents.
+- Solutions project documents.
+- Public Prism research data.
+
+The assistant must identify its sources, avoid fabricated facts, protect private documents, and distinguish generated explanations from verified research.
+
+---
+
+# 10. FLASHCARD DECKS
+
+Create a full-featured flashcard learning application.
+
+### Features
+
+- Create custom decks.
+- Add questions and answers.
+- Add images.
+- Add mathematical formulas.
+- Add explanations.
+- Organize by subject.
+- Organize by topic.
+- Import and export decks.
+- Duplicate decks.
+- Share decks.
+- Search cards.
+
+### Study modes
+
+- Standard review.
+- Random review.
+- Question-first mode.
+- Answer-first mode.
+- Written response.
+- Multiple-choice review.
+- Spaced repetition.
+- Difficult-card revision.
+
+### Deck analytics
+
+- Total cards.
+- Cards mastered.
+- Cards needing review.
+- Review history.
+- Accuracy statistics.
+- Learning progress.
+
+---
+
+# 11. STUDY HUB
+
+Create an integrated personal study management system.
+
+### Features
+
+- Study planner.
+- Daily schedule.
+- Weekly calendar.
+- Subject organization.
+- Personal notes.
+- Assignment tracker.
+- Homework organizer.
+- Exam countdown.
+- Revision planner.
+- Study timer.
+- Focus sessions.
+- Goal tracking.
+- Resource library.
+
+### Productivity features
+
+- Task priorities.
+- Task deadlines.
+- Recurring tasks.
+- Completion tracking.
+- Daily study summary.
+- Weekly progress report.
+- Calendar view.
+
+### Study analytics
+
+Display:
+- Study time.
+- Completed tasks.
+- Subjects studied.
+- Learning progress.
+- Assessment performance.
+- Upcoming deadlines.
+
+---
+
+# 12. PLANS & CREDITS
+
+Create a transparent account and subscription management module.
+
+### Account plans
+
+- Free.
+- Plus.
+- Professional.
+- Enterprise.
+
+Allow administrators to configure:
+- Plan names.
+- Feature availability.
+- Storage limits.
+- Usage limits.
+- AI usage limits.
+- API limits.
+- Team seats.
+- Support levels.
+
+### Credits system
+
+Include:
+- Current credit balance.
+- Usage history.
+- Credit transactions.
+- Feature consumption.
+- Administrative adjustments.
+- Expiration information, where applicable.
+
+### Billing workspace
+
+- Subscription information.
+- Invoices.
+- Receipts.
+- Payment history.
+- Plan comparison.
+- Cancellation controls.
+- Renewal settings.
+
+Do not charge users without explicit confirmation. Display prices, renewals, and usage limits clearly.
+
+---
+
+# 13. USER ACCOUNTS & PERSONAL WORKSPACE
+
+Implement secure authentication.
+
+### Authentication
+- Email registration.
+- Login.
+- Logout.
+- Email verification.
+- Password reset.
+- Session management.
+- Optional multi-factor authentication.
+
+### User profile
+- Profile image.
+- Display name.
+- Email.
+- Preferences.
+- Language.
+- Time zone.
+- Theme.
+- Notification settings.
+
+### Personal workspace
+- Saved documents.
+- Saved research.
+- Favourite tools.
+- Recent projects.
+- AI conversations.
+- Flashcard decks.
+- Study notes.
+- Personal tasks.
+
+### Permissions
+- Guest.
+- Student.
+- Standard User.
+- Client.
+- Team Member.
+- Researcher.
+- Teacher.
+- Administrator.
+- Super Administrator.
+
+Use role-based access control and enforce permissions on the backend.
+
+---
+
+# 14. ADMINISTRATION CONTROL PANEL
+
+Create a completely separate admin interface.
+
+### Admin Dashboard
+- Total users.
+- Active users.
+- New registrations.
+- Tool usage.
+- Project statistics.
+- Academy activity.
+- Storage usage.
+- System health.
+- Error reports.
+
+### User Management
+- View users.
+- Search users.
+- Manage roles.
+- Suspend accounts.
+- Restore accounts.
+- Review account activity.
+- Manage permissions.
+
+### Division Management
+Administrators should be able to manage:
+- Prism content.
+- Tools catalogue.
+- Solutions services.
+- Labs publications.
+- Academy books.
+- Flashcard templates.
+- Study resources.
+- Platform announcements.
+
+### Content Management System
+- Create content.
+- Edit content.
+- Publish content.
+- Unpublish content.
+- Upload files.
+- Manage categories.
+- Manage authors.
+- Schedule publication.
+
+### System Administration
+- API configuration.
+- Integration management.
+- Database health.
+- Backup monitoring.
+- Error monitoring.
+- Audit logs.
+- Notification templates.
+- Maintenance mode.
+- Feature flags.
+
+Never expose sensitive system configuration or administrative controls to ordinary users.
+
+---
+
+# 15. GLOBAL SEARCH & NOTIFICATION SYSTEM
+
+### Global Search
+
+Search across:
+- Tools.
+- Projects.
+- Research.
+- Academy books.
+- Flashcards.
+- Notes.
+- Documents.
+- Conversations.
+- Help articles.
+
+Include:
+- Instant suggestions.
+- Search history.
+- Recent searches.
+- Filters.
+- Category-specific results.
+
+Only show content that the current user is authorized to access.
+
+### Notification Centre
+
+Notification categories:
+- Project updates.
+- Learning reminders.
+- Research publications.
+- System notifications.
+- Account security.
+- Tool processing.
+- Administrative announcements.
+
+Include read/unread states, notification preferences, and notification history.
+
+---
+
+# 16. DATABASE & BACKEND ARCHITECTURE
+
+Build a modular, scalable architecture.
+
+Suggested stack:
+- Frontend: Next.js with React and TypeScript.
+- Styling: Tailwind CSS.
+- Components: Accessible reusable UI components.
+- Backend: Next.js API or a dedicated service layer.
+- Database: PostgreSQL.
+- ORM: Prisma.
+- Authentication: Secure session-based authentication.
+- File storage: Private object storage.
+- Charts: Recharts or equivalent.
+- Background jobs: Queue-based processing.
+- Search: PostgreSQL search initially, scalable search service later.
+
+### Core database entities
+
+- Users
+- Profiles
+- Roles
+- Permissions
+- Sessions
+- UserPreferences
+- Notifications
+- Activities
+- Tools
+- ToolRuns
+- ProcessingReceipts
+- Projects
+- ProjectBriefs
+- ProjectTasks
+- ProjectMilestones
+- ProjectMessages
+- ResearchPapers
+- ResearchNotes
+- ResearchSources
+- AcademyBooks
+- AcademyChapters
+- Courses
+- Lessons
+- Assessments
+- Questions
+- FlashcardDecks
+- Flashcards
+- StudyPlans
+- StudySessions
+- Conversations
+- Messages
+- Subscriptions
+- CreditTransactions
+- AuditLogs
+- SystemSettings
+
+Use proper relations, database constraints, indexes, migrations, and data validation.
+
+---
+
+# 17. SECURITY, PRIVACY & PERFORMANCE
+
+Implement:
+
+- Secure authentication.
+- Role-based access control.
+- Server-side permission checks.
+- Input validation.
+- Output sanitization.
+- Rate limiting.
+- Secure file handling.
+- Protection against common web vulnerabilities.
+- Encrypted data transmission.
+- Secure session cookies.
+- Audit logging.
+- Backup procedures.
+- Error monitoring.
+- Privacy controls.
+- Data export.
+- Account deletion workflows.
+
+For browser utilities, prefer local processing and clearly disclose any server-side processing.
+
+Never collect private wallet credentials, seed phrases, or private keys.
+
+---
+
+# 18. ADDITIONAL PREMIUM FEATURES
+
+Add these features to make NEXORA a more complete ecosystem.
+
+### A. NEXORA Workspace
+A central file and document management area with:
+- Folders.
+- Tags.
+- Search.
+- File previews.
+- Recent documents.
+- Favourite files.
+- Sharing permissions.
+- Version history.
+
+### B. NEXORA Connect
+A controlled integration directory for supported external services:
+- API connections.
+- Import/export connections.
+- Calendar integrations.
+- Email integrations.
+- Cloud storage integrations.
+- Webhook management.
+
+### C. NEXORA Knowledge Base
+- Help centre.
+- Documentation.
+- User guides.
+- Tutorials.
+- FAQs.
+- Troubleshooting.
+- Release notes.
+
+### D. NEXORA Community
+- Discussion categories.
+- Educational questions.
+- Research discussions.
+- Project showcases.
+- Knowledge sharing.
+- Moderation tools.
+
+### E. NEXORA Analytics
+- Personal activity analytics.
+- Tool usage reports.
+- Learning analytics.
+- Project performance.
+- Research activity.
+- Workspace statistics.
+
+### F. NEXORA Mobile Experience
+- Mobile-first layouts.
+- Responsive navigation.
+- Installable PWA.
+- Offline Academy reading.
+- Offline saved documents.
+- Push notifications where supported.
+- Mobile-friendly tool interfaces.
+
+### G. NEXORA Developer Portal
+- API documentation.
+- API testing.
+- Developer guides.
+- Integration examples.
+- Webhook documentation.
+- Usage monitoring.
+- Sandbox environments.
+
+---
+
+# 19. FUNCTIONAL DEVELOPMENT REQUIREMENTS
+
+IMPORTANT: Do not merely create visual representations of features.
+
+Every feature must be implemented according to its intended functionality.
+
+For every module:
+
+1. Create the actual interface.
+2. Implement its required frontend logic.
+3. Connect it to the backend where required.
+4. Create the database models.
+5. Add input validation.
+6. Implement error handling.
+7. Add loading states.
+8. Add empty states.
+9. Add success feedback.
+10. Test the complete workflow.
+
+Do not use fake data to represent a completed integration.
+
+If an API is not configured, create a clearly labelled demo mode or configuration screen instead of pretending the integration works.
+
+For example:
+- A calculator must calculate.
+- A PDF tool must process PDFs.
+- A project form must save a project.
+- A flashcard deck must save cards.
+- A search bar must return relevant results.
+- A notification must have a real notification record.
+- An admin action must update the relevant backend data.
+
+---
+
+# 20. DEVELOPMENT ROADMAP
+
+Build NEXORA in phases.
+
+### Phase 1 — Core Foundation
+- Brand system.
+- Responsive navigation.
+- Authentication.
+- Home dashboard.
+- User profiles.
+- Database foundation.
+- Role permissions.
+
+### Phase 2 — Tools Division
+- Tool library.
+- Everyday tools.
+- PDF tools.
+- Image tools.
+- Finance and date utilities.
+- Developer utilities.
+- Local processing.
+- Processing receipts.
+
+### Phase 3 — Academy & Workspace
+- Academy library.
+- Book reader.
+- Assessments.
+- Flashcards.
+- Study Hub.
+- Personal workspace.
+
+### Phase 4 — Solutions
+- Service catalogue.
+- Project builder.
+- Pricing estimator.
+- Client portal.
+- Project tracking.
+- Internal project management.
+
+### Phase 5 — Prism & Labs
+- Research dashboards.
+- Historical market data.
+- Public address inspection.
+- Watchlists.
+- Alerts.
+- Research publications.
+
+### Phase 6 — AI & Command Centre
+- AI assistant.
+- Search.
+- Command routing.
+- Automation.
+- Knowledge integrations.
+
+### Phase 7 — Administration
+- Admin dashboard.
+- User management.
+- Content management.
+- Analytics.
+- Audit logs.
+- Platform settings.
+
+### Phase 8 — Production Readiness
+- Performance testing.
+- Accessibility.
+- Security review.
+- Responsive testing.
+- Database backups.
+- Deployment.
+- Monitoring.
+- Documentation.
+
+---
+
+# 21. FINAL ACCEPTANCE CRITERIA
+
+NEXORA is considered complete only when:
+
+- Every division has its own working dashboard.
+- Every division has meaningful subcategories.
+- Every listed tool has a functioning implementation or a clearly identified development status.
+- Navigation works on desktop and mobile.
+- Authentication works.
+- User permissions are enforced.
+- Data is stored correctly.
+- Search works.
+- Notifications work.
+- Project tracking works.
+- Academy content can be read.
+- Assessments can be completed.
+- Flashcards can be created and reviewed.
+- AI interfaces are connected to a real supported AI service or clearly labelled as unconfigured.
+- Admin controls work.
+- Errors are handled.
+- Loading and empty states exist.
+- Privacy and security are tested.
+
+### Final instruction
+
+Build NEXORA as one cohesive digital ecosystem, not as a collection of disconnected templates.
+
+Maintain the existing NEXORA identity and sidebar structure while substantially improving every division.
+
+Prioritize real functionality, modular architecture, exceptional user experience, privacy, reliability, and long-term scalability.
+
+Start with the complete application architecture and working core, then implement each division systematically. Do not claim that a feature is complete until it has been implemented and tested.
+
+**The final result should feel like a professional technology operating system combining research, utilities, software services, education, productivity, and AI in one platform.**

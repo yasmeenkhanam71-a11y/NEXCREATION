@@ -45,7 +45,7 @@ object FlashcardExporter {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
                 putExtra(Intent.EXTRA_SUBJECT, "${deck.title} — Study Flashcards (CSV)")
-                putExtra(Intent.EXTRA_TEXT, "Anki-compatible flashcard deck exported from CreatorBot (${deck.cards.size} cards).")
+                putExtra(Intent.EXTRA_TEXT, "Anki-compatible flashcard deck exported from Nexora AI (${deck.cards.size} cards).")
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

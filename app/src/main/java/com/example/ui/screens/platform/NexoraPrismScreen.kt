@@ -1,5 +1,8 @@
 package com.example.ui.screens.platform
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -117,17 +120,53 @@ fun NexoraPrismScreen(
     val watchlist by platformViewModel.prismWatchlist.collectAsStateWithLifecycle()
     val isLoading by platformViewModel.isLoadingPrism.collectAsStateWithLifecycle()
     val feedStatus by platformViewModel.prismFeedStatus.collectAsStateWithLifecycle()
+    val lastSyncedLabel by platformViewModel.prismLastSyncedLabel.collectAsStateWithLifecycle()
     val wallets by platformViewModel.trackedWallets.collectAsStateWithLifecycle()
     val alerts by platformViewModel.priceAlerts.collectAsStateWithLifecycle()
     val holdings by platformViewModel.portfolioHoldings.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Screener", "Wallets", "Sentinel", "Alerts", "Portfolio")
+    val tabs = listOf("Screener", "Analytics", "Wallets", "Sentinel", "Alerts", "Portfolio", "API Studio")
 
     var searchQuery by remember { mutableStateOf("") }
     var screenerFilter by remember { mutableStateOf("All") }
 
     val context = LocalContext.current
+
+    val exportPrismPdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null) {
+            writeLocalPdfDocument(
+                context = context,
+                targetUri = uri,
+                title = "NEXORA Prism Market Research Report",
+                subtitle = "$feedStatus · $lastSyncedLabel",
+                bodyLines = buildPrismPdfLines(assets, watchlist, feedStatus, lastSyncedLabel)
+            ).onSuccess {
+                Toast.makeText(context, "Prism PDF report exported!", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, "PDF export failed: ${it.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val exportPrismCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val csv = buildPrismCsvReport(assets, feedStatus, lastSyncedLabel)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(csv.toByteArray(Charsets.UTF_8))
+                } ?: error("Unable to open output stream")
+            }.onSuccess {
+                Toast.makeText(context, "Prism CSV exported!", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, "CSV export failed: ${it.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     // Global Wallet Hub form & connector state
     var walletLabel by remember { mutableStateOf("") }
@@ -217,9 +256,9 @@ fun NexoraPrismScreen(
             item(key = "prism_banner") {
                 NexoraSectionBanner(
                     icon = Icons.AutoMirrored.Filled.ShowChart,
-                    eyebrow = feedStatus.uppercase(),
-                    title = "Global Markets, Wallets & Portfolio",
-                    subtitle = "Screen live crypto pairs, connect 14 worldwide wallets across 12 blockchains with live RPC sync, Sentinel risk scans, alerts, and P&L.",
+                    eyebrow = "${feedStatus.uppercase()} · ${lastSyncedLabel.uppercase()}",
+                    title = "Global Markets, Analytics & Research",
+                    subtitle = "Read-only market telemetry, dominance charts, PDF/CSV research reports, 14 worldwide wallets across 12 chains, Sentinel risk scans, alerts, and API Studio.",
                     accentColor = SwissPrimaryBlue
                 )
             }
@@ -359,6 +398,19 @@ fun NexoraPrismScreen(
                 }
 
                 1 -> {
+                    item(key = "prism_analytics_panel") {
+                        PrismAnalyticsAndReportsSection(
+                            assets = assets,
+                            watchlist = watchlist,
+                            feedStatus = feedStatus,
+                            lastSyncedLabel = lastSyncedLabel,
+                            onExportPdf = { exportPrismPdfLauncher.launch("NEXORA_Prism_Research_Report.pdf") },
+                            onExportCsv = { exportPrismCsvLauncher.launch("NEXORA_Prism_Market_Export.csv") },
+                            onRefreshFeed = { platformViewModel.refreshPrismMarketFeed() }
+                        )
+                    }
+                }
+                2 -> {
                     item(key = "prism_global_wallet_connectors") {
                         NexoraSwissCard {
                             Column(
@@ -781,7 +833,7 @@ fun NexoraPrismScreen(
                     }
                 }
 
-                2 -> {
+                3 -> {
                     item(key = "sentinel_scanner") {
                         NexoraSwissCard {
                             Column(
@@ -883,7 +935,7 @@ fun NexoraPrismScreen(
                     }
                 }
 
-                3 -> {
+                4 -> {
                     item(key = "prism_alert_creator") {
                         NexoraSwissCard {
                             Column(
@@ -997,7 +1049,7 @@ fun NexoraPrismScreen(
                     }
                 }
 
-                4 -> {
+                5 -> {
                     val valuations = holdings.map { h ->
                         val live = assetPriceMap[h.symbol.uppercase()] ?: h.avgBuyPriceUsd
                         val value = h.quantity * live
@@ -1256,6 +1308,15 @@ fun NexoraPrismScreen(
                                 }
                             }
                         }
+                    }
+                }
+                else -> {
+                    item(key = "prism_api_studio_panel") {
+                        PrismApiStudioSection(
+                            feedStatus = feedStatus,
+                            lastSyncedLabel = lastSyncedLabel,
+                            onPingLiveFeed = { platformViewModel.refreshPrismMarketFeed() }
+                        )
                     }
                 }
             }

@@ -1,6 +1,7 @@
 package com.example.ui.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.repository.NexarvisRepository
@@ -245,6 +246,7 @@ class NexarvisViewModel(
         voiceManager.stopSpeaking()
         voiceManager.onSpeechFinalResult = null
         voiceManager.onSpeechPartialResult = null
+        voiceManager.onSpeechError = null
     }
 
     private fun attachVoiceCallbacks() {
@@ -263,6 +265,28 @@ class NexarvisViewModel(
                     }
                 }
             }
+        }
+        voiceManager.onSpeechError = { _, message ->
+            reportVoiceError(message)
+        }
+    }
+
+    fun isSpeechRecognizerAvailable(): Boolean = voiceManager.isSpeechRecognizerAvailable()
+
+    fun createVoiceFallbackIntent(): Intent = voiceManager.createRecognizerIntent(
+        prompt = "Speak a NEXARVIS command (e.g., Flashlight on, System status, Open Academy)..."
+    )
+
+    fun handleRecognizerIntentResult(data: Intent?) {
+        val recognized = voiceManager.parseRecognizerResults(data)
+            .firstOrNull { it.isNotBlank() }
+            ?.trim()
+            ?: return
+        _uiState.update { it.copy(liveTranscript = recognized, lastVoiceError = null) }
+        if (!_uiState.value.reviewTranscriptBeforeSend) {
+            submitCommand(recognized)
+        } else {
+            _uiState.update { it.copy(statusBanner = "VOICE CAPTURED • TAP SEND TO EXECUTE") }
         }
     }
 
@@ -728,14 +752,20 @@ class NexarvisViewModel(
         submitCommand(if (muted) "set volume 70%" else "mute audio")
     }
 
-    fun toggleVoiceListening() {
+    fun toggleVoiceListening(): Boolean {
         if (voiceManager.isListening.value) {
             voiceManager.stopListening()
             _uiState.update { it.copy(statusBanner = "MIC STANDBY • TAP ORB TO SPEAK") }
+            return true
         } else {
             voiceManager.stopSpeaking()
             attachVoiceCallbacks()
-            voiceManager.startListening()
+            _uiState.update { it.copy(lastVoiceError = null) }
+            val started = voiceManager.startListening()
+            if (started) {
+                _uiState.update { it.copy(statusBanner = "LISTENING FOR DIRECTIVE…") }
+            }
+            return started
         }
     }
 

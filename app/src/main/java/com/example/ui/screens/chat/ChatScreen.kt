@@ -19,7 +19,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -134,6 +136,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ai.NexoraIntelligenceMode
 import com.example.data.repository.AiRepository
 import com.example.data.repository.ChatbotRole
 import com.example.ui.components.CameraCaptureDialog
@@ -189,6 +192,7 @@ fun ChatScreen(
     var showArenaDialog by remember { mutableStateOf(false) }
     var showProjectsDialog by remember { mutableStateOf(false) }
     var showRoleSheet by remember { mutableStateOf(false) }
+    val isOnline by rememberNetworkOnlineState(context)
     var activeClaudeProject by remember { mutableStateOf<com.example.ui.components.ClaudeProject?>(null) }
     var selectedArtifactForDirectOpen by remember { mutableStateOf<com.example.ui.components.ClaudeArtifact?>(null) }
     val listState = rememberLazyListState()
@@ -323,7 +327,9 @@ fun ChatScreen(
                     onNavigate = { route ->
                         scope.launch { drawerState.close() }
                         onNavigate(route)
-                    }
+                    },
+                    onRenameConversation = { id, title -> chatViewModel.renameConversation(id, title) },
+                    isOnline = isOnline
                 )
             }
         }
@@ -331,212 +337,172 @@ fun ChatScreen(
         Scaffold(
             contentWindowInsets = WindowInsets.statusBars,
             topBar = {
-                TopAppBar(
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            NexoraLogoBadge(size = 32.dp, showGlow = false)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column {
-                                Text(
-                                    text = uiState.conversationTitle,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FuturisticGoldPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                // Model selector trigger
+                Column(modifier = Modifier.background(com.example.ui.theme.NexoraStudioSurface)) {
+                    TopAppBar(
+                        title = {
+                            // Model Selector Pill matching nexora_ai_multimodal_workspace.html
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = com.example.ui.theme.NexoraStudioSurfaceLowest,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.NexoraStudioBorder),
+                                modifier = Modifier
+                                    .clickable { showTopModelSelector = true }
+                                    .testTag("top_model_selector_trigger")
+                            ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .clickable { showTopModelSelector = true }
-                                        .testTag("top_model_selector_trigger")
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
                                 ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(com.example.ui.theme.NexoraEmerald)
+                                    )
                                     Text(
                                         text = when (uiState.selectedModel) {
-                                            "nexora-smart" -> "⚡ NEXORA Smart"
-                                            "nexora-reasoning" -> "🧠 NEXORA Reasoning"
-                                            "nexora-fast" -> "🚀 NEXORA Fast"
-                                            "nexora-vision" -> "👁️ NEXORA Vision"
-                                            "nexora-creative" -> "🎨 NEXORA Creative"
-                                            "claude-3-7-sonnet" -> "🧠 Claude 3.7 (Plugin)"
-                                            "deepseek-r1" -> "🌐 DeepSeek R1 (Plugin)"
-                                            "gpt-4o" -> "🤖 GPT-4o (Plugin)"
-                                            else -> "⚡ NEXORA Smart"
+                                            "nexora-smart" -> "Nexora Smart"
+                                            "nexora-reasoning" -> "Nexora Reasoning"
+                                            "nexora-fast" -> "Nexora Fast"
+                                            "nexora-vision" -> "Nexora Vision"
+                                            "nexora-creative" -> "Nexora Creative"
+                                            "claude-3-7-sonnet" -> "Claude 3.7"
+                                            "deepseek-r1" -> "DeepSeek R1"
+                                            "gpt-4o" -> "GPT-4o"
+                                            else -> "Nexora Smart"
                                         },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontSize = 11.sp,
+                                        fontFamily = com.example.ui.theme.GeistFontFamily,
+                                        fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = FuturisticGoldLight
+                                        color = com.example.ui.theme.NexoraInk,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
-                                    Text(" ▾", fontSize = 10.sp, color = FuturisticGoldPrimary)
+                                    Text(
+                                        text = "Multimodal",
+                                        fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                                        fontSize = 10.sp,
+                                        color = com.example.ui.theme.NexoraInkMuted
+                                    )
+                                    Text(
+                                        text = "▾",
+                                        fontSize = 11.sp,
+                                        color = com.example.ui.theme.NexoraInkMuted
+                                    )
                                 }
                             }
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = { scope.launch { drawerState.open() } },
-                            modifier = Modifier.testTag("open_drawer_button")
-                        ) {
-                            Icon(Icons.Default.Menu, contentDescription = "Menu")
-                        }
-                    },
-                    actions = {
-                        // Arena Benchmark Comparison shortcut
-                        IconButton(
-                            onClick = { showArenaDialog = true },
-                            modifier = Modifier.testTag("top_arena_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CompareArrows,
-                                contentDescription = "Model Arena",
-                                tint = FuturisticGoldPrimary
-                            )
-                        }
-
-                        // AI Reinforcement Quiz from Chat
-                        IconButton(
-                            onClick = { chatViewModel.openQuizDialog() },
-                            modifier = Modifier.testTag("top_quiz_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Quiz,
-                                contentDescription = "AI Reinforcement Quiz",
-                                tint = FuturisticGoldLight
-                            )
-                        }
-
-                        // Generate Interactive Study Flashcards from Chat
-                        IconButton(
-                            onClick = { chatViewModel.openFlashcardsDialog() },
-                            modifier = Modifier.testTag("top_flashcards_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Style,
-                                contentDescription = "Generate Flashcards",
-                                tint = FuturisticCyanAccent
-                            )
-                        }
-
-                        // Claude Projects Workspace shortcut
-                        IconButton(
-                            onClick = { showProjectsDialog = true },
-                            modifier = Modifier.testTag("top_projects_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Folder,
-                                contentDescription = "Claude Projects",
-                                tint = FuturisticCyanAccent
-                            )
-                        }
-
-                        // Role Selector button
-                        IconButton(
-                            onClick = { showRoleSheet = true },
-                            modifier = Modifier.testTag("select_role_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Psychology,
-                                contentDescription = "System Roles",
-                                tint = if (uiState.selectedRole != null) FuturisticGoldPrimary else MaterialTheme.colorScheme.outline
-                            )
-                        }
-
-                        // Hands-Free Voice Questioning modal button
-                        IconButton(
-                            onClick = { showHandsFreeVoiceDialog = true },
-                            modifier = Modifier.testTag("top_hands_free_voice_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.RecordVoiceOver,
-                                contentDescription = "Hands-Free Voice AI",
-                                tint = FuturisticGoldPrimary
-                            )
-                        }
-
-                        // Live Voice Tutor shortcut
-                        IconButton(
-                            onClick = {
-                                chatViewModel.startVoiceTutorSession(uiState.subject, uiState.studyLevel)
-                                onNavigate("voice_tutor")
-                            },
-                            modifier = Modifier.testTag("top_voice_tutor_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Mic,
-                                contentDescription = "Voice Tutor",
-                                tint = SecondaryCyan
-                            )
-                        }
-
-                        if (isSpeaking) {
-                            IconButton(onClick = { chatViewModel.stopSpeaking() }) {
-                                Icon(
-                                    imageVector = Icons.Default.Stop,
-                                    contentDescription = "Stop speech",
-                                    tint = Color(0xFFF43F5E)
-                                )
-                            }
-                        }
-
-                        IconButton(
-                            onClick = { authViewModel.toggleDarkMode() },
-                            modifier = Modifier.testTag("top_dark_mode_toggle")
-                        ) {
-                            Icon(
-                                imageVector = if (isDarkTheme) Icons.Default.LightMode else Icons.Default.DarkMode,
-                                contentDescription = "Toggle Dark Mode",
-                                tint = FuturisticGoldPrimary
-                            )
-                        }
-
-                        // User Credit Badge with 5 chats 1 credit loose tracker
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (currentUser?.isUnlimited == true) Color(0xFF10B981).copy(alpha = 0.15f) else FuturisticGoldPrimary.copy(alpha = 0.15f),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                if (currentUser?.isUnlimited == true) Color(0xFF10B981) else FuturisticGoldPrimary
-                            ),
-                            modifier = Modifier
-                                .padding(horizontal = 4.dp)
-                                .clickable {
-                                    if (currentUser?.isUnlimited == true) {
-                                        Toast.makeText(context, "VIP Unlimited Pass Active", Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        val used = uiState.chatCycleProgress
-                                        val remaining = 5 - used
-                                        Toast.makeText(context, "Rate: 5 chats = 1 credit loose ($used/5 chats used in cycle, $remaining left until 1 credit lost). Tap to upgrade!", Toast.LENGTH_LONG).show()
-                                    }
-                                }
-                                .testTag("top_credit_badge")
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        },
+                        navigationIcon = {
+                            IconButton(
+                                onClick = { scope.launch { drawerState.open() } },
+                                modifier = Modifier.testTag("open_drawer_button")
                             ) {
-                                Text(
-                                    text = if (currentUser?.isUnlimited == true) "⚡ Unlimited" 
-                                           else "💎 ${currentUser?.credits ?: 150} CR • ${uiState.chatCycleProgress}/5",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (currentUser?.isUnlimited == true) Color(0xFF10B981) else FuturisticGoldPrimary
+                                Icon(
+                                    Icons.Default.Menu,
+                                    contentDescription = "Menu",
+                                    tint = com.example.ui.theme.NexoraInk
                                 )
                             }
-                        }
+                        },
+                        actions = {
+                            // System Prompt Pill matching HTML header
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (uiState.selectedRole != null) com.example.ui.theme.NexoraOceanContainer else com.example.ui.theme.NexoraStudioSurfaceLowest,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.NexoraStudioBorder),
+                                modifier = Modifier
+                                    .padding(end = 2.dp)
+                                    .clickable { showRoleSheet = true }
+                                    .testTag("select_role_button")
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Psychology,
+                                        contentDescription = "System prompt",
+                                        tint = if (uiState.selectedRole != null) com.example.ui.theme.NexoraOceanOnContainer else com.example.ui.theme.NexoraInkSecondary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "System",
+                                        fontFamily = com.example.ui.theme.GeistFontFamily,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (uiState.selectedRole != null) com.example.ui.theme.NexoraOceanOnContainer else com.example.ui.theme.NexoraInk
+                                    )
+                                }
+                            }
 
-                        IconButton(
-                            onClick = { chatViewModel.startNewChat() },
-                            modifier = Modifier.testTag("top_new_chat_button")
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = "New Chat")
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                            IconButton(
+                                onClick = { chatViewModel.openQuizDialog() },
+                                modifier = Modifier.testTag("top_quiz_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Quiz,
+                                    contentDescription = "AI Reinforcement Quiz",
+                                    tint = com.example.ui.theme.NexoraInkSecondary,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+
+                            IconButton(
+                                onClick = { chatViewModel.openFlashcardsDialog() },
+                                modifier = Modifier.testTag("top_flashcards_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Style,
+                                    contentDescription = "Generate Flashcards",
+                                    tint = com.example.ui.theme.NexoraInkSecondary,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+
+                            IconButton(
+                                onClick = { showArenaDialog = true },
+                                modifier = Modifier.testTag("top_arena_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CompareArrows,
+                                    contentDescription = "Model Arena",
+                                    tint = com.example.ui.theme.NexoraInkSecondary,
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+
+                            if (isSpeaking) {
+                                IconButton(onClick = { chatViewModel.stopSpeaking() }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Stop,
+                                        contentDescription = "Stop speech",
+                                        tint = com.example.ui.theme.NexoraEditorialError
+                                    )
+                                }
+                            }
+
+                            IconButton(
+                                onClick = { chatViewModel.startNewChat() },
+                                modifier = Modifier.testTag("top_new_chat_button")
+                            ) {
+                                Icon(
+                                    Icons.Default.Add,
+                                    contentDescription = "New Chat",
+                                    tint = com.example.ui.theme.NexoraBurgundy
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = com.example.ui.theme.NexoraStudioSurface
+                        )
                     )
-                )
+                    androidx.compose.material3.HorizontalDivider(
+                        thickness = 1.dp,
+                        color = com.example.ui.theme.NexoraStudioBorder
+                    )
+                }
             },
             bottomBar = {
                 Column(
@@ -546,15 +512,26 @@ fun ChatScreen(
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
-                    // Cognitive Reasoning Engine HUD Selector
+                    // Primary [ AI CHAT ] [ AI REASONING ] Mode Selector
+                    NexoraModeSelectorBar(
+                        activeMode = uiState.intelligenceMode,
+                        onSelectMode = { mode -> chatViewModel.selectIntelligenceMode(mode) },
+                        modifier = Modifier.padding(bottom = 6.dp)
+                    )
+
+                    // Cognitive Reasoning Engine HUD Selector (Horizontally Scrollable)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
                             .padding(bottom = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (uiState.deepThinkingEnabled) SecondaryCyan.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
@@ -568,11 +545,11 @@ fun ChatScreen(
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Psychology,
-                                        contentDescription = null,
+                                        contentDescription = "Toggle Deep Analyst reasoning",
                                         tint = if (uiState.deepThinkingEnabled) SecondaryCyan else Color.Gray,
                                         modifier = Modifier.size(13.dp)
                                     )
@@ -586,7 +563,36 @@ fun ChatScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (uiState.enableGoogleSearch) Color(0xFF10B981).copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (uiState.enableGoogleSearch) Color(0xFF10B981) else Color.Transparent
+                                ),
+                                modifier = Modifier
+                                    .clickable { chatViewModel.toggleGoogleSearch() }
+                                    .testTag("toggle_web_search_button")
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Search,
+                                        contentDescription = "Toggle Live Web Search",
+                                        tint = if (uiState.enableGoogleSearch) Color(0xFF34D399) else Color.Gray,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = if (uiState.enableGoogleSearch) "Web Search: ON" else "Web Search",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (uiState.enableGoogleSearch) Color(0xFF34D399) else Color.Gray
+                                    )
+                                }
+                            }
 
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
@@ -667,7 +673,13 @@ fun ChatScreen(
                             items(uiState.autoSuggestedOptions) { opt ->
                                 SuggestionChip(
                                     onClick = { chatViewModel.sendMessage(opt.command) },
-                                    label = { Text(opt.title, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                                    label = {
+                                        Text(
+                                            opt.title.removePrefix(opt.icon).trim(),
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    },
                                     icon = { Text(opt.icon, fontSize = 13.sp) },
                                     shape = RoundedCornerShape(16.dp),
                                     colors = SuggestionChipDefaults.suggestionChipColors(
@@ -729,7 +741,7 @@ fun ChatScreen(
                         }
                     }
 
-                    // Mode Selector: Chat vs Create Image (gemini-nano-banana-2.1)
+                    // Active Chat Context Strip
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -738,11 +750,11 @@ fun ChatScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = if (uiState.inputMode == "CHAT") PrimaryIndigo.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(50),
+                            color = com.example.ui.theme.NexoraOceanContainer,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (uiState.inputMode == "CHAT") PrimaryIndigo else Color.Transparent
+                                com.example.ui.theme.NexoraOceanBlue.copy(alpha = 0.4f)
                             ),
                             modifier = Modifier
                                 .clickable { chatViewModel.setInputMode("CHAT") }
@@ -756,45 +768,47 @@ fun ChatScreen(
                                     imageVector = Icons.Default.ChatBubble,
                                     contentDescription = null,
                                     modifier = Modifier.size(13.dp),
-                                    tint = if (uiState.inputMode == "CHAT") Color.White else Color.Gray
+                                    tint = com.example.ui.theme.NexoraOceanOnContainer
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
-                                    text = "Chat",
+                                    text = "AI Chat",
+                                    fontFamily = com.example.ui.theme.GeistFontFamily,
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (uiState.inputMode == "CHAT") Color.White else Color.Gray
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = com.example.ui.theme.NexoraOceanOnContainer
                                 )
                             }
                         }
 
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = if (uiState.inputMode == "IMAGE") Color(0xFF8B5CF6).copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(50),
+                            color = com.example.ui.theme.NexoraStudioSurfaceLow,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (uiState.inputMode == "IMAGE") Color(0xFF8B5CF6) else Color.Transparent
+                                com.example.ui.theme.NexoraStudioBorder
                             ),
                             modifier = Modifier
-                                .clickable { chatViewModel.setInputMode("IMAGE") }
-                                .testTag("mode_create_image_btn")
+                                .clickable { onNavigate("prompt_generator") }
+                                .testTag("chat_open_prompt_generator_btn")
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Palette,
+                                    imageVector = Icons.Default.AutoAwesome,
                                     contentDescription = null,
                                     modifier = Modifier.size(13.dp),
-                                    tint = if (uiState.inputMode == "IMAGE") Color(0xFFC4B5FD) else Color.Gray
+                                    tint = com.example.ui.theme.NexarvisCyan
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
-                                    text = "Create Image",
+                                    text = "Prompt Generator",
+                                    fontFamily = com.example.ui.theme.GeistFontFamily,
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (uiState.inputMode == "IMAGE") Color(0xFFC4B5FD) else Color.Gray
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = com.example.ui.theme.NexoraInkSecondary
                                 )
                             }
                         }
@@ -802,124 +816,208 @@ fun ChatScreen(
                         Spacer(modifier = Modifier.weight(1f))
 
                         Text(
-                            text = if (uiState.inputMode == "IMAGE") "Nexora Image" else "Nexora Smart AI",
-                            fontSize = 10.5.sp,
-                            color = if (uiState.inputMode == "IMAGE") Color(0xFFA78BFA) else Color.Gray,
-                            fontWeight = FontWeight.SemiBold
+                            text = "1M ctx",
+                            fontFamily = com.example.ui.theme.SpaceMonoFontFamily,
+                            fontSize = 10.sp,
+                            color = com.example.ui.theme.NexoraInkMuted,
+                            fontWeight = FontWeight.Medium
                         )
                     }
 
-                    // Bottom Input Row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                    // Docked Multimodal Prompt Composer (#FFFFFF card, #E2D9D8 border, Live voice pill + Burgundy Send prompt ↑ pill)
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = com.example.ui.theme.NexoraStudioSurfaceLowest,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.NexoraStudioBorder),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        IconButton(
-                            onClick = { imagePickerLauncher.launch("image/*") },
+                        Column(
                             modifier = Modifier
-                                .size(38.dp)
-                                .testTag("attach_image_button")
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Image,
-                                contentDescription = "Attach image",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        IconButton(
-                            onClick = { onNavigate("camera_vision") },
-                            modifier = Modifier
-                                .size(38.dp)
-                                .testTag("open_camera_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.PhotoCamera,
-                                contentDescription = "CameraX Multimodal Vision",
-                                tint = SecondaryCyan
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(2.dp))
-
-                        OutlinedTextField(
-                            value = inputText,
-                            onValueChange = { inputText = it },
-                            placeholder = {
-                                Text(
-                                    when {
-                                        uiState.inputMode == "IMAGE" -> "Describe an image for Nexora Image..."
-                                        uiState.enableGoogleSearch -> "Search the web with Real-Time AI..."
-                                        uiState.enableGoogleMaps -> "Ask about places, routes & landmarks..."
-                                        uiState.selectedRole != null -> "Ask ${uiState.selectedRole!!.title}..."
-                                        uiState.mode == "STUDY" -> "Ask ${uiState.subject} tutor..."
-                                        else -> "Ask NEXORA Deep Analyst..."
-                                    },
-                                    fontSize = 13.sp
+                            OutlinedTextField(
+                                value = inputText,
+                                onValueChange = { inputText = it },
+                                placeholder = {
+                                    Text(
+                                        when {
+                                            uiState.enableGoogleSearch -> "Search the web with live grounding..."
+                                            uiState.enableGoogleMaps -> "Ask about places, routes & landmarks..."
+                                            uiState.selectedRole != null -> "Ask ${uiState.selectedRole!!.title}..."
+                                            uiState.mode == "STUDY" -> "Ask ${uiState.subject} tutor..."
+                                            else -> "Ask anything, attach context, or drop a file..."
+                                        },
+                                        fontFamily = com.example.ui.theme.GeistFontFamily,
+                                        fontSize = 13.5.sp,
+                                        color = com.example.ui.theme.NexoraInkMuted
+                                    )
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("chat_input_field"),
+                                maxLines = 4,
+                                shape = RoundedCornerShape(12.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedBorderColor = Color.Transparent,
+                                    focusedBorderColor = Color.Transparent,
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedTextColor = com.example.ui.theme.NexoraInk,
+                                    unfocusedTextColor = com.example.ui.theme.NexoraInk
                                 )
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("chat_input_field"),
-                            maxLines = 4,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                                focusedBorderColor = PrimaryIndigo
                             )
-                        )
 
-                        Spacer(modifier = Modifier.width(6.dp))
+                            androidx.compose.material3.HorizontalDivider(
+                                thickness = 1.dp,
+                                color = com.example.ui.theme.NexoraStudioBorder.copy(alpha = 0.65f),
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
 
-                        IconButton(
-                            onClick = {
-                                if (isListening) {
-                                    chatViewModel.stopVoiceInput()
+                            // Composer Bottom Toolbar matching nexora_ai_multimodal_workspace.html
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    IconButton(
+                                        onClick = { imagePickerLauncher.launch("image/*") },
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .testTag("attach_image_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.AttachFile,
+                                            contentDescription = "Attach image or file",
+                                            tint = com.example.ui.theme.NexoraInkSecondary,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+
+                                    IconButton(
+                                        onClick = { onNavigate("camera_vision") },
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .testTag("open_camera_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.PhotoCamera,
+                                            contentDescription = "CameraX Multimodal Vision",
+                                            tint = com.example.ui.theme.NexoraInkSecondary,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+
+                                    // Live voice pill matching HTML toolbar
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = if (isListening) com.example.ui.theme.NexoraBurgundyTint else com.example.ui.theme.NexoraStudioSurfaceLow,
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.NexoraStudioBorder),
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable {
+                                                if (isListening) {
+                                                    chatViewModel.stopVoiceInput()
+                                                } else {
+                                                    startVoiceQuestioning()
+                                                }
+                                            }
+                                            .testTag("voice_input_button")
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isListening) Icons.Default.MicOff else Icons.Default.Mic,
+                                                contentDescription = "Live voice",
+                                                tint = if (isListening) com.example.ui.theme.NexoraEditorialError else com.example.ui.theme.NexoraOceanBlue,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(
+                                                text = if (isListening) "Listening" else "Live voice",
+                                                fontFamily = com.example.ui.theme.GeistFontFamily,
+                                                fontSize = 11.5.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                color = com.example.ui.theme.NexoraInk
+                                            )
+                                        }
+                                    }
+                                }
+
+                                val isGenerating = uiState.isStreaming || uiState.isThinking
+                                val canSend = inputText.isNotBlank() || uiState.attachedImageBase64 != null
+                                if (isGenerating) {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = com.example.ui.theme.NexoraEditorialError,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable { chatViewModel.stopStreaming() }
+                                            .testTag("stop_streaming_button")
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Stop,
+                                                contentDescription = "Stop generating",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(5.dp))
+                                            Text(
+                                                text = "Stop",
+                                                fontFamily = com.example.ui.theme.GeistFontFamily,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = Color.White
+                                            )
+                                        }
+                                    }
                                 } else {
-                                    startVoiceQuestioning()
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = if (canSend) com.example.ui.theme.NexoraBurgundy else com.example.ui.theme.NexoraStudioSurfaceContainer,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable(enabled = canSend) {
+                                                val msg = inputText
+                                                inputText = ""
+                                                keyboardController?.hide()
+                                                chatViewModel.sendMessage(msg)
+                                            }
+                                            .testTag("send_message_button")
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                        ) {
+                                            Text(
+                                                text = "Send prompt",
+                                                fontFamily = com.example.ui.theme.GeistFontFamily,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                color = if (canSend) Color.White else com.example.ui.theme.NexoraInkMuted
+                                            )
+                                            Spacer(modifier = Modifier.width(5.dp))
+                                            Icon(
+                                                imageVector = Icons.Default.Send,
+                                                contentDescription = "Send",
+                                                tint = if (canSend) Color.White else com.example.ui.theme.NexoraInkMuted,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                        }
+                                    }
                                 }
-                            },
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isListening) Color(0xFFF43F5E).copy(alpha = 0.2f)
-                                    else FuturisticGoldPrimary.copy(alpha = 0.15f)
-                                )
-                                .testTag("voice_input_button")
-                        ) {
-                            Icon(
-                                imageVector = if (isListening) Icons.Default.MicOff else Icons.Default.Mic,
-                                contentDescription = "Voice input (RecognizerIntent)",
-                                tint = if (isListening) Color(0xFFF43F5E) else FuturisticGoldPrimary
-                            )
-                        }
-
-                        IconButton(
-                            onClick = {
-                                if (inputText.isNotBlank() || uiState.attachedImageBase64 != null) {
-                                    val msg = inputText
-                                    inputText = ""
-                                    keyboardController?.hide()
-                                    chatViewModel.sendMessage(msg)
-                                }
-                            },
-                            enabled = (inputText.isNotBlank() || uiState.attachedImageBase64 != null) && !uiState.isStreaming,
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (inputText.isNotBlank() || uiState.attachedImageBase64 != null) PrimaryIndigo
-                                    else MaterialTheme.colorScheme.surfaceVariant
-                                )
-                                .testTag("send_message_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Send,
-                                contentDescription = "Send",
-                                tint = if (inputText.isNotBlank() || uiState.attachedImageBase64 != null) Color.White else Color.Gray,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            }
                         }
                     }
                 }
@@ -970,7 +1068,7 @@ fun ChatScreen(
                         FilterChip(
                             selected = false,
                             onClick = { onNavigate("voice_conversation") },
-                            label = { Text("Live Voice", fontSize = 11.sp) },
+                            label = { Text("NexLive Voice", fontSize = 11.sp) },
                             leadingIcon = { Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(13.dp)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Color(0xFFEF4444).copy(alpha = 0.2f),
@@ -1080,8 +1178,8 @@ fun ChatScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1736)),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, FuturisticGoldPrimary.copy(alpha = 0.5f))
+                        colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.NexoraStudioSurfaceLow),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.NexoraStudioBorder)
                     ) {
                         Row(
                             modifier = Modifier
@@ -1097,14 +1195,14 @@ fun ChatScreen(
                                 Icon(
                                     imageVector = Icons.Default.AutoAwesome,
                                     contentDescription = null,
-                                    tint = FuturisticGoldPrimary,
+                                    tint = com.example.ui.theme.NexoraBurgundy,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = uiState.creditNotice ?: "",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White,
+                                    color = com.example.ui.theme.NexoraInk,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -1113,7 +1211,7 @@ fun ChatScreen(
                                 onClick = { chatViewModel.dismissCreditNotice() },
                                 modifier = Modifier.size(24.dp)
                             ) {
-                                Icon(Icons.Default.Close, contentDescription = "Dismiss", modifier = Modifier.size(14.dp), tint = Color.LightGray)
+                                Icon(Icons.Default.Close, contentDescription = "Dismiss", modifier = Modifier.size(14.dp), tint = com.example.ui.theme.NexoraInkMuted)
                             }
                         }
                     }
@@ -1121,13 +1219,34 @@ fun ChatScreen(
 
                 // Messages List or Welcome Empty State
                 if (messages.isEmpty()) {
-                    WelcomeEmptyState(
-                        mode = uiState.mode,
-                        subject = uiState.subject,
-                        onSelectSuggestion = { suggestion ->
-                            chatViewModel.sendMessage(suggestion)
-                        }
-                    )
+                    if (uiState.mode == "STUDY") {
+                        WelcomeEmptyState(
+                            mode = uiState.mode,
+                            subject = uiState.subject,
+                            onSelectSuggestion = { suggestion ->
+                                chatViewModel.sendMessage(suggestion)
+                            }
+                        )
+                    } else {
+                        NexoraWelcomeHub(
+                            userName = currentUser?.name,
+                            isOnline = isOnline,
+                            onUpgradeClick = { onNavigate("upgrade") },
+                            onOpenModels = { showTopModelSelector = true },
+                            onStartReasoningPrompt = { prompt ->
+                                chatViewModel.selectIntelligenceMode(NexoraIntelligenceMode.AI_REASONING)
+                                chatViewModel.sendMessage(prompt)
+                            },
+                            onStartChatPrompt = { prompt ->
+                                chatViewModel.selectIntelligenceMode(NexoraIntelligenceMode.AI_CHAT)
+                                chatViewModel.sendMessage(prompt)
+                            },
+                            onSearchByImage = { imagePickerLauncher.launch("image/*") },
+                            onStartFreshChat = { chatViewModel.startNewChat() },
+                            onOpenDrawer = { scope.launch { drawerState.open() } },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 } else {
                     LazyColumn(
                         state = listState,
@@ -1473,7 +1592,7 @@ fun WelcomeEmptyState(
             )
             else -> listOf(
                 "A cinematic photo of a tiger wearing a royal blue jacket in Mumbai",
-                "A modern logo for an AI company named CreatorBot",
+                "A modern logo for an AI company named Nexora AI",
                 "A fantasy castle floating above the clouds, ultra detailed"
             )
         }
@@ -1495,8 +1614,8 @@ fun WelcomeEmptyState(
         Text(
             text = when (mode) {
                 "STUDY" -> "$subject Study Tutor"
-                "AGENT" -> "CreatorBot Agent"
-                else -> "Welcome to CreatorBot"
+                "AGENT" -> "Nexora AI Agent"
+                else -> "Welcome to Nexora AI"
             },
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
@@ -1504,7 +1623,7 @@ fun WelcomeEmptyState(
         )
 
         Text(
-            text = "Generate images with Nexora Image or chat with Nexora Smart AI. Tap a prompt below to begin:",
+            text = "Chat, solve problems, or engineer prompts with Nexora Smart AI. Tap a suggestion below to begin:",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),

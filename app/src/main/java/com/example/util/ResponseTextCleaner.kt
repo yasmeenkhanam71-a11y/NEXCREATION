@@ -1,35 +1,38 @@
 package com.example.util
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
 
 /**
- * Utility to clean AI responses by removing markdown stars (*, **, ***)
- * and hashtags (#, ##, ###) while preserving code blocks and converting
- * list asterisks into clean bullet points (•).
+ * Utility to clean AI responses for plain-text copy/speech and build
+ * ChatGPT/Claude-grade rich AnnotatedStrings with styled headings, bold,
+ * italics, inline code highlights, bullets, and blockquotes without raw symbols.
  */
 object ResponseTextCleaner {
+
+    private val inlineTokenRegex = Regex("""(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*)""")
 
     /**
      * Cleans an AI response by removing all literal stars (*) and hashtags (#)
      * while preserving code blocks enclosed in ``` ... ```.
      */
     fun cleanStarsAndHashtags(text: String): String {
-        if (!text.contains("*") && !text.contains("#")) return text
+        if (!text.contains("*") && !text.contains("#") && !text.contains("$$")) return text
 
-        // If text contains code blocks, preserve code blocks intact
         if (text.contains("```")) {
             val parts = text.split("```")
             val sb = StringBuilder()
             parts.forEachIndexed { index, part ->
                 if (index % 2 == 1) {
-                    // Inside code block - preserve as-is
                     sb.append("```").append(part).append("```")
                 } else {
-                    // Narrative text - clean stars and hashtags
                     sb.append(cleanNarrativeText(part))
                 }
             }
@@ -42,7 +45,7 @@ object ResponseTextCleaner {
     private fun cleanNarrativeText(raw: String): String {
         val lines = raw.lines()
         val cleanedLines = lines.map { line ->
-            var l = line
+            var l = prettifyInlineLatex(line)
 
             // 1. Remove leading markdown heading hashtags: #, ##, ###, ####, etc.
             if (l.trimStart().startsWith("#")) {
@@ -50,17 +53,18 @@ object ResponseTextCleaner {
             }
 
             // 2. Replace bullet list asterisks (* item) with clean bullet symbol (• item)
-            if (l.trimStart().startsWith("* ") || l.trimStart().startsWith("*  ")) {
-                l = l.replace(Regex("""^\s*\*\s+"""), "• ")
+            if (l.trimStart().startsWith("* ") || l.trimStart().startsWith("*  ") || l.trimStart().startsWith("- ")) {
+                l = l.replace(Regex("""^\s*[\*\-]\s+"""), "• ")
             }
 
             // 3. Remove bold/italic stars: ***text*** -> text, **text** -> text, *text* -> text
             l = l.replace(Regex("""\*{1,3}([^*]+)\*{1,3}""")) { it.groupValues[1] }
 
-            // 4. Remove any remaining hashtags attached to words (e.g. #summary, #1, #AI) or standalone
-            l = l.replace(Regex("""#+"""), "")
+            // 4. Remove markdown backticks for plain text copy/TTS
+            l = l.replace("`", "")
 
-            // 5. Remove any leftover stray asterisks
+            // 5. Remove any remaining hashtags or stray asterisks
+            l = l.replace(Regex("""#+"""), "")
             l = l.replace(Regex("""\*+"""), "")
 
             l
@@ -69,69 +73,92 @@ object ResponseTextCleaner {
         return cleanedLines.joinToString("\n")
     }
 
+    private fun prettifyInlineLatex(line: String): String {
+        if (!line.contains("$") && !line.contains("\\")) return line
+        var result = line
+        result = result.replace(Regex("""\\mathbf\{([^}]+)\}""")) { it.groupValues[1] }
+        result = result.replace(Regex("""\\frac\{([^}]+)\}\{([^}]+)\}""")) { "(${it.groupValues[1]}) / (${it.groupValues[2]})" }
+        result = result.replace("\\times", "×")
+            .replace("\\implies", "⇒")
+            .replace("\\approx", "≈")
+            .replace("\\neq", "≠")
+            .replace("\\le", "≤")
+            .replace("\\ge", "≥")
+            .replace("\\pm", "±")
+            .replace("\\cdot", "·")
+            .replace("$$", "")
+        return result
+    }
+
     /**
-     * Builds an AnnotatedString for rich UI rendering where text formerly marked
-     * with **bold** is rendered with bold styling, and lines formerly marked with #
-     * are rendered with bold prominence, but WITHOUT any literal stars or hashtags.
+     * Builds an AnnotatedString for rich UI rendering:
+     * - # / ## / ### headings -> larger bold typography
+     * - **bold** -> FontWeight.Bold
+     * - *italic* -> FontStyle.Italic
+     * - `inline code` -> monospace pill highlight
+     * - > quote -> clean vertical bar accent
+     * - * / - bullets -> • bullets
+     * All without exposing literal markdown punctuation.
      */
     fun buildCleanAnnotatedString(raw: String): AnnotatedString {
         return buildAnnotatedString {
             val lines = raw.lines()
-            lines.forEachIndexed { lineIdx, line ->
+            lines.forEachIndexed { lineIdx, originalLine ->
+                val line = prettifyInlineLatex(originalLine)
                 val trimmed = line.trimStart()
-                val isHeader = trimmed.startsWith("#")
+                val headingMatch = Regex("""^\s*(#{1,6})\s*(.*)$""").find(line)
                 val isBullet = trimmed.startsWith("* ") || trimmed.startsWith("- ")
+                val isQuote = trimmed.startsWith("> ")
+                val isRule = trimmed == "---" || trimmed == "***" || trimmed == "___"
 
-                var processedLine = line
-                if (isHeader) {
-                    processedLine = processedLine.replace(Regex("""^\s*#{1,6}\s*"""), "")
-                } else if (isBullet) {
-                    processedLine = processedLine.replace(Regex("""^\s*[\*\-]\s+"""), "• ")
-                }
-
-                // If line was a header, style entire line with bold
-                if (isHeader && processedLine.isNotBlank()) {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                        val cleanHeader = processedLine
+                when {
+                    isRule -> {
+                        withStyle(SpanStyle(color = Color(0xFF475569))) {
+                            append("────────────────────────")
+                        }
+                    }
+                    headingMatch != null -> {
+                        val level = headingMatch.groupValues[1].length
+                        val headingBody = headingMatch.groupValues[2]
                             .replace(Regex("""\*{1,3}([^*]+)\*{1,3}""")) { it.groupValues[1] }
                             .replace("*", "")
                             .replace("#", "")
-                        append(cleanHeader)
+                            .trim()
+                        val headingSize = when (level) {
+                            1 -> 18.sp
+                            2 -> 17.sp
+                            else -> 16.sp
+                        }
+                        if (headingBody.isNotBlank()) {
+                            withStyle(
+                                SpanStyle(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = headingSize
+                                )
+                            ) {
+                                append(headingBody)
+                            }
+                        }
                     }
-                } else {
-                    // Parse bold spans: **bold**
-                    var currentIndex = 0
-                    val boldRegex = Regex("""\*\*([^*]+)\*\*""")
-                    val matches = boldRegex.findAll(processedLine).toList()
-
-                    if (matches.isEmpty()) {
-                        val clean = processedLine
-                            .replace(Regex("""\*([^*]+)\*""")) { it.groupValues[1] }
-                            .replace("*", "")
-                            .replace("#", "")
-                        append(clean)
-                    } else {
-                        for (match in matches) {
-                            if (match.range.first > currentIndex) {
-                                val before = processedLine.substring(currentIndex, match.range.first)
-                                    .replace(Regex("""\*([^*]+)\*""")) { it.groupValues[1] }
-                                    .replace("*", "")
-                                    .replace("#", "")
-                                append(before)
-                            }
-                            // Bold content WITHOUT the ** stars
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                                append(match.groupValues[1].replace("*", "").replace("#", ""))
-                            }
-                            currentIndex = match.range.last + 1
+                    isQuote -> {
+                        val quoteBody = trimmed.removePrefix("> ").trim()
+                        withStyle(
+                            SpanStyle(
+                                color = Color(0xFF94A3B8),
+                                fontStyle = FontStyle.Italic
+                            )
+                        ) {
+                            append("▎ ")
+                            appendInlineFormatted(quoteBody)
                         }
-                        if (currentIndex < processedLine.length) {
-                            val remaining = processedLine.substring(currentIndex)
-                                .replace(Regex("""\*([^*]+)\*""")) { it.groupValues[1] }
-                                .replace("*", "")
-                                .replace("#", "")
-                            append(remaining)
+                    }
+                    else -> {
+                        val processedLine = if (isBullet) {
+                            line.replace(Regex("""^\s*[\*\-]\s+"""), "• ")
+                        } else {
+                            line
                         }
+                        appendInlineFormatted(processedLine)
                     }
                 }
 
@@ -139,6 +166,62 @@ object ResponseTextCleaner {
                     append("\n")
                 }
             }
+        }
+    }
+
+    private fun AnnotatedString.Builder.appendInlineFormatted(line: String) {
+        var currentIndex = 0
+        val matches = inlineTokenRegex.findAll(line).toList()
+
+        if (matches.isEmpty()) {
+            append(line.replace("*", "").replace("#", ""))
+            return
+        }
+
+        for (match in matches) {
+            if (match.range.first > currentIndex) {
+                val before = line.substring(currentIndex, match.range.first)
+                    .replace("*", "")
+                    .replace("#", "")
+                append(before)
+            }
+            val token = match.value
+            when {
+                token.startsWith("`") && token.endsWith("`") -> {
+                    val code = token.removeSurrounding("`")
+                    withStyle(
+                        SpanStyle(
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 13.5.sp,
+                            color = Color(0xFF7DD3FC),
+                            background = Color(0xFF1E293B)
+                        )
+                    ) {
+                        append(" $code ")
+                    }
+                }
+                token.startsWith("**") && token.endsWith("**") -> {
+                    val boldText = token.removeSurrounding("**").replace("*", "").replace("#", "")
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append(boldText)
+                    }
+                }
+                token.startsWith("*") && token.endsWith("*") -> {
+                    val italicText = token.removeSurrounding("*").replace("*", "").replace("#", "")
+                    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
+                        append(italicText)
+                    }
+                }
+                else -> append(token.replace("*", "").replace("#", ""))
+            }
+            currentIndex = match.range.last + 1
+        }
+
+        if (currentIndex < line.length) {
+            val remaining = line.substring(currentIndex)
+                .replace("*", "")
+                .replace("#", "")
+            append(remaining)
         }
     }
 }

@@ -1,10 +1,11 @@
 package com.example
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ import com.example.ui.screens.auth.AuthScreen
 import com.example.ui.screens.automation.AutomationWorkStudioScreen
 import com.example.ui.screens.chat.ChatScreen
 import com.example.ui.components.NexoraBrandedBackground
+import com.example.ui.components.NexoraProUpgradeGate
 import com.example.ui.screens.code.CodeStudioScreen
 import com.example.ui.screens.code.PythonSystemScreen
 import com.example.ui.screens.create.CreateCenterScreen
@@ -43,11 +45,11 @@ import com.example.ui.screens.crypto.CryptoCurrencyScreen
 import com.example.ui.screens.device.DeviceControlScreen
 import com.example.ui.screens.engineering.EngineeringStudiesScreen
 import com.example.ui.screens.files.FileAnalysisScreen
-import com.example.ui.screens.image.ImageStudioScreen
-import com.example.ui.screens.music.MusicStudioScreen
 import com.example.ui.screens.nexarvis.NexarvisCommandCentreScreen
 import com.example.ui.screens.office.OfficeToolsScreen
+import com.example.ui.screens.planner.DatePlannerScreen
 import com.example.ui.screens.plugins.PluginHubScreen
+import com.example.ui.screens.prompt.PromptGeneratorScreen
 import com.example.ui.screens.profile.ProfileScreen
 import com.example.ui.screens.project.ProjectWorkspaceScreen
 import com.example.ui.screens.study.FlashcardsStudioScreen
@@ -61,23 +63,40 @@ import com.example.ui.screens.platform.NexoraPrismScreen
 import com.example.ui.screens.platform.NexoraSolutionsScreen
 import com.example.ui.screens.platform.NexoraToolsScreen
 import com.example.ui.screens.upgrade.UpgradeScreen
-import com.example.ui.screens.video.VideoStudioScreen
 import com.example.ui.screens.vision.CameraVisionScreen
 import com.example.ui.screens.voice.LiveVoiceScreen
 import com.example.ui.theme.NexoraAiTheme
 import com.example.ui.theme.VisionAiTheme
+import com.example.ui.screens.codeacademy.CodeAcademyScreen
+import com.example.ui.screens.kids.KidsLearningScreen
 import com.example.ui.viewmodel.AdminViewModel
 import com.example.ui.viewmodel.AuthViewModel
 import com.example.ui.viewmodel.ChatViewModel
+import com.example.ui.viewmodel.CodeAcademyViewModel
 import com.example.ui.viewmodel.DashboardViewModel
 import com.example.ui.viewmodel.NexarvisViewModel
 import com.example.ui.viewmodel.NexoraPlatformViewModel
 
 class MainActivity : ComponentActivity() {
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(
+                android.graphics.Color.TRANSPARENT
+            ),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(
+                android.graphics.Color.TRANSPARENT
+            )
+        )
+
+        // Pre-warm TLS/HTTP2 socket to AI backend so first question answers immediately
+        com.example.data.api.NexoraAiClient.warmUpConnectionAsync()
 
         val database = AppDatabase.getInstance(applicationContext)
         val authRepository = AuthRepository(database.userDao(), applicationContext)
@@ -133,6 +152,11 @@ class MainActivity : ComponentActivity() {
             orchestrator = nexarvisOrchestrator,
             repository = nexarvisRepository
         )
+        val codeAcademyViewModel = CodeAcademyViewModel(
+            appContext = applicationContext,
+            aiRepository = aiRepository,
+            voiceManager = voiceManager
+        )
 
         // Initialize Daily Study Notification Channel & Reschedule if active
         com.example.notification.NotificationHelper.createNotificationChannel(applicationContext)
@@ -141,23 +165,26 @@ class MainActivity : ComponentActivity() {
         val navTarget = intent?.getStringExtra(com.example.notification.NotificationHelper.EXTRA_NAV_DESTINATION)
 
         setContent {
-            val currentUser by authViewModel.currentUser.collectAsStateWithLifecycle()
             val isDarkTheme by authViewModel.appDarkMode.collectAsStateWithLifecycle()
 
             NexoraAiTheme(darkTheme = isDarkTheme) {
                 NexoraBrandedBackground {
-                    NexoraAiApp(
-                        authViewModel = authViewModel,
-                        chatViewModel = chatViewModel,
-                        dashboardViewModel = dashboardViewModel,
-                        adminViewModel = adminViewModel,
-                        platformViewModel = platformViewModel,
-                        nexarvisViewModel = nexarvisViewModel,
-                        aiRepository = aiRepository,
-                        deviceControlManager = deviceControlManager,
-                        automationEngine = automationEngine,
-                        initialNavTarget = navTarget
-                    )
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        NexoraAiApp(
+                            authViewModel = authViewModel,
+                            chatViewModel = chatViewModel,
+                            dashboardViewModel = dashboardViewModel,
+                            adminViewModel = adminViewModel,
+                            platformViewModel = platformViewModel,
+                            nexarvisViewModel = nexarvisViewModel,
+                            nexarvisCommandEngine = nexarvisCommandEngine,
+                            codeAcademyViewModel = codeAcademyViewModel,
+                            aiRepository = aiRepository,
+                            deviceControlManager = deviceControlManager,
+                            automationEngine = automationEngine,
+                            initialNavTarget = navTarget
+                        )
+                    }
                 }
             }
         }
@@ -172,10 +199,13 @@ fun NexoraAiApp(
     adminViewModel: AdminViewModel,
     platformViewModel: NexoraPlatformViewModel,
     nexarvisViewModel: NexarvisViewModel,
+    nexarvisCommandEngine: NexarvisCommandEngine,
+    codeAcademyViewModel: CodeAcademyViewModel,
     aiRepository: AiRepository,
     deviceControlManager: DeviceControlManager,
     automationEngine: AutomationWorkStudioEngine,
-    initialNavTarget: String? = null
+    initialNavTarget: String? = null,
+    onAuthenticated: () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val currentUser by authViewModel.currentUser.collectAsStateWithLifecycle()
@@ -217,9 +247,7 @@ fun NexoraAiApp(
             "study_mode" -> navController.navigate(Screen.StudyMode.route) { launchSingleTop = true }
             "voice_tutor" -> navController.navigate(Screen.VoiceTutor.route) { launchSingleTop = true }
             "agent_mode" -> navController.navigate(Screen.AgentMode.route) { launchSingleTop = true }
-            "music_studio" -> navController.navigate(Screen.MusicStudio.route) { launchSingleTop = true }
-            "image_studio" -> navController.navigate(Screen.ImageStudio.route) { launchSingleTop = true }
-            "video_studio" -> navController.navigate(Screen.VideoStudio.route) { launchSingleTop = true }
+            "prompt_generator", "music_studio", "image_studio", "video_studio" -> navController.navigate(Screen.PromptGenerator.route) { launchSingleTop = true }
             "voice_conversation" -> navController.navigate(Screen.VoiceConversation.route) { launchSingleTop = true }
             "audio_transcribe" -> navController.navigate(Screen.AudioTranscribe.route) { launchSingleTop = true }
             "profile" -> navController.navigate(Screen.Profile.route) { launchSingleTop = true }
@@ -235,6 +263,9 @@ fun NexoraAiApp(
             "nexora_labs" -> navController.navigate(Screen.NexoraLabs.route) { launchSingleTop = true }
             "nexora_academy" -> navController.navigate(Screen.NexoraAcademy.route) { launchSingleTop = true }
             "nexarvis" -> navController.navigate(Screen.Nexarvis.route) { launchSingleTop = true }
+            "date_planner" -> navController.navigate(Screen.DatePlanner.route) { launchSingleTop = true }
+            "code_academy" -> navController.navigate(Screen.CodeAcademy.route) { launchSingleTop = true }
+            "kids_learning" -> navController.navigate(Screen.KidsLearning.route) { launchSingleTop = true }
             else -> navController.navigate(route) { launchSingleTop = true }
         }
     }
@@ -248,6 +279,7 @@ fun NexoraAiApp(
             AuthScreen(
                 authViewModel = authViewModel,
                 onAuthSuccess = {
+                    onAuthenticated()
                     navController.navigate(Screen.Dashboard.route) {
                         popUpTo(Screen.Auth.route) { inclusive = true }
                     }
@@ -263,37 +295,30 @@ fun NexoraAiApp(
             )
         }
 
-        composable(Screen.MusicStudio.route) {
+        composable(Screen.PromptGenerator.route) {
             val userId = currentUser?.id ?: 1L
-            MusicStudioScreen(
+            PromptGeneratorScreen(
                 aiRepository = aiRepository,
                 userId = userId,
-                onBack = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.ImageStudio.route) {
-            val userId = currentUser?.id ?: 1L
-            ImageStudioScreen(
-                aiRepository = aiRepository,
-                userId = userId,
-                onBack = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.VideoStudio.route) {
-            val userId = currentUser?.id ?: 1L
-            VideoStudioScreen(
-                aiRepository = aiRepository,
-                userId = userId,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onSendToChat = { engineeredPrompt ->
+                    chatViewModel.startNewChat("CHAT", "General")
+                    chatViewModel.sendMessage(engineeredPrompt)
+                    navController.navigate(Screen.Chat.route) { launchSingleTop = true }
+                }
             )
         }
 
         composable(Screen.VoiceConversation.route) {
             LiveVoiceScreen(
                 chatViewModel = chatViewModel,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onSaveToChat = { title, transcript ->
+                    chatViewModel.appendTranscriptToChat(title, transcript)
+                    navController.navigate(Screen.Chat.route) { launchSingleTop = true }
+                },
+                onNavigate = navigateToRoute,
+                nexarvisCommandEngine = nexarvisCommandEngine
             )
         }
 
@@ -427,18 +452,34 @@ fun NexoraAiApp(
         }
 
         composable(Screen.CodeStudio.route) {
-            CodeStudioScreen(
-                aiRepository = aiRepository,
-                authViewModel = authViewModel,
-                onBack = { navController.popBackStack() },
-                onNavigateToUpgrade = { navController.navigate(Screen.Upgrade.route) }
-            )
+            NexoraProUpgradeGate(
+                moduleTitle = "Coding Studio",
+                moduleDescription = "Upgrade your NEXORA plan to unlock the multi-language AI Code Studio, debugger, and sandbox runner — or log in with your Lifetime Secret VIP account.",
+                isUnlocked = currentUser?.isUnlimited == true,
+                onUpgradeClick = { navController.navigate(Screen.Upgrade.route) { launchSingleTop = true } },
+                onBack = { navController.popBackStack() }
+            ) {
+                CodeStudioScreen(
+                    aiRepository = aiRepository,
+                    authViewModel = authViewModel,
+                    onBack = { navController.popBackStack() },
+                    onNavigateToUpgrade = { navController.navigate(Screen.Upgrade.route) }
+                )
+            }
         }
 
         composable(Screen.PluginHub.route) {
-            PluginHubScreen(
+            NexoraProUpgradeGate(
+                moduleTitle = "Plugin System",
+                moduleDescription = "Upgrade your NEXORA plan to activate modular AI plugins, connectors, and system integrations — or log in with your Lifetime Secret VIP account.",
+                isUnlocked = currentUser?.isUnlimited == true,
+                onUpgradeClick = { navController.navigate(Screen.Upgrade.route) { launchSingleTop = true } },
                 onBack = { navController.popBackStack() }
-            )
+            ) {
+                PluginHubScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(Screen.ProjectWorkspace.route) {
@@ -460,7 +501,8 @@ fun NexoraAiApp(
         composable(Screen.CreateCenter.route) {
             CreateCenterScreen(
                 onNavigate = navigateToRoute,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                aiRepository = aiRepository
             )
         }
 
@@ -480,12 +522,20 @@ fun NexoraAiApp(
         }
 
         composable(Screen.PythonSystem.route) {
-            PythonSystemScreen(
-                aiRepository = aiRepository,
-                authViewModel = authViewModel,
-                onBack = { navController.popBackStack() },
-                onNavigateToUpgrade = { navController.navigate(Screen.Upgrade.route) }
-            )
+            NexoraProUpgradeGate(
+                moduleTitle = "Python System",
+                moduleDescription = "Upgrade your NEXORA plan to run live Python code, scientific scripts, and interactive notebook drills — or log in with your Lifetime Secret VIP account.",
+                isUnlocked = currentUser?.isUnlimited == true,
+                onUpgradeClick = { navController.navigate(Screen.Upgrade.route) { launchSingleTop = true } },
+                onBack = { navController.popBackStack() }
+            ) {
+                PythonSystemScreen(
+                    aiRepository = aiRepository,
+                    authViewModel = authViewModel,
+                    onBack = { navController.popBackStack() },
+                    onNavigateToUpgrade = { navController.navigate(Screen.Upgrade.route) }
+                )
+            }
         }
 
         composable(Screen.OfficeTools.route) {
@@ -583,6 +633,13 @@ fun NexoraAiApp(
                 onBack = { navController.popBackStack() },
                 userName = currentUser?.name,
                 userEmail = currentUser?.email,
+                codeAcademyViewModel = codeAcademyViewModel,
+                aiRepository = aiRepository,
+                isProUnlocked = currentUser?.isUnlimited == true,
+                onReviewMistakesInChat = { prompt ->
+                    chatViewModel.sendMessage(prompt)
+                    navController.navigate(Screen.Chat.route) { launchSingleTop = true }
+                },
                 onStudyInFlashcards = { prompt ->
                     chatViewModel.sendMessage(prompt)
                     navController.navigate(Screen.Chat.route) { launchSingleTop = true }
@@ -596,6 +653,33 @@ fun NexoraAiApp(
                 viewModel = nexarvisViewModel,
                 operatorName = currentUser?.name,
                 onNavigate = navigateToRoute,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.DatePlanner.route) {
+            DatePlannerScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.CodeAcademy.route) {
+            NexoraProUpgradeGate(
+                moduleTitle = "Code Academy",
+                moduleDescription = "Upgrade your NEXORA plan to access all 20 programming languages, live Python IDE, and Cybersecurity Labs — or log in with your Lifetime Secret VIP account.",
+                isUnlocked = currentUser?.isUnlimited == true,
+                onUpgradeClick = { navController.navigate(Screen.Upgrade.route) { launchSingleTop = true } },
+                onBack = { navController.popBackStack() }
+            ) {
+                CodeAcademyScreen(
+                    viewModel = codeAcademyViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
+
+        composable(Screen.KidsLearning.route) {
+            KidsLearningScreen(
                 onBack = { navController.popBackStack() }
             )
         }
